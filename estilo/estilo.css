@@ -295,3 +295,6 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 #title .acceso .btn{padding:0 8px;height:52px;font-size:20px;line-height:1;white-space:nowrap;display:grid;place-items:center}
 
 #panel #pes{grid-template-columns:repeat(9,1fr)}#panel #pes button{font-size:13px;padding-left:2px;padding-right:2px}.voces{grid-template-columns:1fr 1fr}.voces .op.ps{height:104px;justify-items:center}.voces .op.ps svg{width:34px;height:34px}.nota_{margin-top:14px;font-size:18px;color:#cfc4e2}
+
+/* 20 de vida */
+.pas{gap:2.5px}.pas i{width:9.5px;height:17px;border-radius:3px}.pas small{font-size:26px;margin:0 8px}

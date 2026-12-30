@@ -3,16 +3,16 @@
    fx = lo que hace: imp empuja · vida · escudo · luz monedas · roba cartas · mal maleficio al rival · hurta monedas · quita destierra una carta tuya · elige [una, otra]
    b = bando de la carta · extra = efecto de más si eres de ese bando o tienes un aliado suyo */
 const CASAS={
-  clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#c98a1c',c2:'#ffe9a8',o:'#4a2f06',def:{n:'Amanecer',h:'amanecer',fig:'caracol',txt:'Empuja 5 pasos y recuperas 1',fx:{imp:5,vida:1}}},
-  oscu:{n:'Oscuridad',txt:'Maldiciones, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',def:{n:'Eclipse Total',h:'eclipse',fig:'astro',txt:'Empuja 5 pasos y echa 2 maldiciones',fx:{imp:5,mal:2}}}
+  clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#c98a1c',c2:'#ffe9a8',o:'#4a2f06',def:{n:'Amanecer',h:'amanecer',fig:'caracol',txt:'Quita 6 de vida y recuperas 2',fx:{imp:6,vida:2}}},
+  oscu:{n:'Oscuridad',txt:'Maldiciones, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',def:{n:'Eclipse Total',h:'eclipse',fig:'astro',txt:'Quita 6 de vida y echa 2 maldiciones',fx:{imp:6,mal:2}}}
 };
 const claro=k=>({clar:'#ffdf8a',oscu:'#c99bff'})[k], otro=k=>k==='clar'?'oscu':'clar';
 /* cada rareza pega lo suyo: común 1, rara 2, élite 3, legendaria 4 */
 const RAR={c:{n:'Común',copias:3},r:{n:'Rara',copias:2},e:{n:'Élite',copias:2},l:{n:'Legendaria',copias:2}};
 const TIPO={hec:{n:'Hechizo',s:'Hechizos',c:'#d63d3d',i:'varita',t:'Sale de tu varita, cada uno con su magia'},sab:{n:'Sabiduría',s:'Sabiduría',c:'#2f74d8',i:'libro',t:'Tu próximo hechizo hace más daño'},tra:{n:'Trabajo',s:'Trabajos',c:'#b9790f',i:'luz',t:'Te da monedas para la tienda'},ali:{n:'Aliado',s:'Aliados',c:'#7d4fdc',i:'pata',t:'Se queda y ayuda hasta que lo derriban'},poc:{n:'Poción',s:'Pociones',c:'#1f9a5a',i:'frasco',t:'Te cura'},mal:{n:'Maldición',s:'Maldiciones',c:'#a3237f',i:'ojo',t:'Fastidia el próximo turno del rival'}};
-const VIDA=8, TOPE=5, ESMAX=5;
+const VIDA=20, TOPE=8, ESMAX=6;
 /* lo que hace cada maldición en el siguiente turno de quien la recibe */
-const MALES={tropiezo:{n:'Tropiezo',txt:'Pierde 1 paso al empezar',y:'Pierdes 1 paso'},niebla:{n:'Niebla',txt:'Su primer hechizo pega 1 menos',y:'Tu primer hechizo pega 1 menos'},helada:{n:'Helada',txt:'No se puede curar',y:'No te puedes curar'},eco:{n:'Eco Burlón',txt:'Sus aliados no le ayudan',y:'Tus aliados no te ayudan'},olvido:{n:'Olvido',txt:'No puede comprar en la tienda',y:'No puedes comprar'},titere:{n:'Títere',txt:'Le tocan 2 cartas menos',y:'Te tocan 2 cartas menos'},ojo:{n:'Mal de Ojo',txt:'Pierde 1 paso por cada hechizo que lance',y:'Cada hechizo que lances te cuesta 1 paso'}};
+const MALES={tropiezo:{n:'Tropiezo',txt:'Pierde 2 de vida al empezar',y:'Pierdes 2 de vida'},niebla:{n:'Niebla',txt:'Su primer hechizo pega 1 menos',y:'Tu primer hechizo pega 1 menos'},helada:{n:'Helada',txt:'No se puede curar',y:'No te puedes curar'},eco:{n:'Eco Burlón',txt:'Sus aliados no le ayudan',y:'Tus aliados no te ayudan'},olvido:{n:'Olvido',txt:'No puede comprar en la tienda',y:'No puedes comprar'},titere:{n:'Títere',txt:'Le tocan 2 cartas menos',y:'Te tocan 2 cartas menos'},ojo:{n:'Mal de Ojo',txt:'Pierde 1 de vida por cada hechizo que lance',y:'Cada hechizo que lances te quita 1 de vida'}};
 const D={
   /* las de empezar */
   tajo:{n:'Tajo',k:'hec',ini:1,fx:{imp:1}},
@@ -118,7 +118,7 @@ const ICO={
 const NOMB={luz:'monedas',imp:'ataque',vida:'vida',roba:'cartas',escudo:'escudo',mal:'maleficio',hurta:'robar monedas',quita:'desterrar',poder:'más daño',varita:'hechizo',libro:'sabiduría',frasco:'poción',ojo:'maldición',pata:'aliado'};
 const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" role="img" aria-label="${NOMB[k]||CASAS[k]?.n||k}">${ICO[k]}</svg>`;
 /* cada efecto, con número, dibujo y una frase que dice lo que hace */
-const pl=(v,a)=>v>1?`${v} ${a}s`:`1 ${a}`, DICE={imp:v=>`Empuja ${pl(v,'paso')}`,vida:v=>v>=VIDA?'Vuelves arriba del todo':`Recuperas ${pl(v,'paso')}`,escudo:v=>`Escudo: para ${v} de daño`,luz:v=>`Ganas ${pl(v,'moneda')}`,roba:v=>`Robas ${pl(v,'carta')}`,mal:v=>v>1?`${v} maldiciones al rival`:'Una maldición al rival',hurta:v=>`Robas ${pl(v,'moneda')} al rival`,quita:()=>'Quitas de tu mazo una carta floja',poder:()=>'de daño en tu próximo hechizo'};
+const pl=(v,a)=>v>1?`${v} ${a}s`:`1 ${a}`, DICE={imp:v=>`Quita ${v} de vida`,vida:v=>`Recuperas ${v} de vida`,escudo:v=>`Escudo: para ${v} de daño`,luz:v=>`Ganas ${pl(v,'moneda')}`,roba:v=>`Robas ${pl(v,'carta')}`,mal:v=>v>1?`${v} maldiciones al rival`:'Una maldición al rival',hurta:v=>`Robas ${pl(v,'moneda')} al rival`,quita:()=>'Quitas de tu mazo una carta floja',poder:()=>'de daño en tu próximo hechizo'};
 const cif=(k,v)=>k==='quita'?'':k==='poder'?`+${v}`:v, fila_=([k,v])=>`<div class="ef k-${k}"><b>${cif(k,v)}${ic(k)}</b><span>${DICE[k](v)}</span></div>`;
 const extra_=d=>`<div class="com">${ic(d.b)}${CASAS[d.b].n}: ${Object.entries(d.extra).map(([k,v])=>`<b>${k==='poder'?'':'+'}${cif(k,v)}${ic(k)}</b>`).join('')}</div>`;
 function texto(id){ const d=D[id]; if(d.fx.mald) return `<div class="mtx"><small>En su próximo turno</small>${MALES[d.fx.mald].txt}</div>${d.extra?extra_(d):''}`; const q=d.fx.elige, e=q?q.flatMap(o=>Object.entries(o)):Object.entries(d.fx); return `<div class="efs n${e.length}">${q?e.map(fila_).join('<div class="oo">o</div>'):e.map(fila_).join('')}</div>${d.extra?extra_(d):''}${dibujada(id)?'<div class="tz">Se dibuja en el aire</div>':''}${d.k==='ali'?`<div class="cada">${d.dura?`Se queda ${d.dura} turnos`:'Se queda: cada turno'} · ${d.pv}${ic('vida')}</div>`:''}`; }
