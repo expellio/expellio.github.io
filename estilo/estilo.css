@@ -191,3 +191,11 @@ html,body,#stage{background:#030207}#stage{overflow:visible}body{overflow:hidden
 #diana{position:absolute;translate:-50% -50%;width:210px;height:300px;border-radius:120px;border:4px dashed #ff8a7a;background:#ff5a4a22;color:#fff;font-weight:800;font-size:24px;text-shadow:0 0 10px #000,0 0 10px #000;z-index:60;cursor:pointer}#diana:hover{background:#ff5a4a55}
 .apunta .ali{z-index:60}.apunta .who:not(.on)~.x{}.apunta #cards{opacity:.35;pointer-events:none}.apunta .med{outline:4px dashed #ff8a7a;outline-offset:4px}
 #carga,#lanza{display:none}
+
+/* bandos */
+.ban{position:absolute;left:5px;top:35px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid #ffe9a8;background:#6b4508}.ban.oscu{border-color:#e0b8ff;background:#2a0f4e}.ban .ic{width:23px;height:23px}
+.com .ic:first-child{width:19px;height:19px;margin-right:4px}.oo{font-size:15px;font-weight:800;line-height:.7;text-align:center;color:#cbbfe6}.efs:has(.oo){gap:4px}.efs:has(.oo) .ef b{font-size:31px}
+.cas.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cas.dos button{min-height:128px}.cas.fijo button:not(.on){opacity:.25}.cas.fijo button{pointer-events:none}
+.ov .opt .ef{flex-direction:column;text-align:center;gap:8px}.ov .opt .ef b{font:700 70px/1 'Grenze Gotisch',serif;width:auto}.ov .opt .ef .ic{width:58px;height:58px}.ov .opt .ef span{font-size:23px;line-height:1.15}
+.mtx+.cada{margin-top:8px}
+#cards .cmb .com .ic:first-child{background:#4a2f06;border-radius:50%;padding:2px;width:21px;height:21px}
