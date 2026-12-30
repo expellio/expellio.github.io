@@ -201,7 +201,7 @@ function titulo(solo){ limpia(); if(solo)return; if(INTRO)MUSICA.pon('inicio'); 
     principal:[['Perfil','persona',va(verPerfil)],['Cartas','cartas',va(coleccion)],['Jugar','duelo',a('jugar')],['Modos','estrella']],
     jugar:[['Contra el ordenador','chispas',va(()=>{ sel.amigo=false; crea(0); })],['Contra un amigo','duelo',va(()=>{ sel.amigo=true; crea(0); })],['Volver','atras',a('principal')]] };
   function pon(n,cambia){ M.className='menu m-'+n+(cambia?' cambia':''); M.innerHTML=MENUS[n].map(([t,i,f],k)=>`<button class="mbt${t==='Jugar'?' gran':''}" style="--i:${k}" ${f?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">${IMENU[i]}</svg><b>${t}</b>${f?'':'<small>Próximamente</small>'}</button>`).join('');
-    M.querySelectorAll('.mbt').forEach((b,k)=>{ const f=MENUS[n][k][2]; b.onpointerenter=()=>{ if(!f)return; S3.magos.forEach(m=>{m.brillo=3.4;m.agita=Math.max(m.agita,1);}); AURORA.f=Math.max(AURORA.f,.28); }; b.onclick=()=>{ if(yendo||!f||!s.classList.contains('listo'))return; f(); if(cambia!==undefined&&!yendo)M.querySelector('.mbt:not(:disabled)')?.focus({preventScroll:true}); }; }); }
+    M.querySelectorAll('.mbt').forEach((b,k)=>{ const f=MENUS[n][k][2]; b.onclick=()=>{ if(yendo||!f||!s.classList.contains('listo'))return; f(); if(cambia!==undefined&&!yendo)M.querySelector('.mbt:not(:disabled)')?.focus({preventScroll:true}); }; }); }
   pon(CUENTA.dentro?'principal':'portada');
   baile(s).catch(e=>{ if(e!=='fin') throw e; }); }
 /* la coreografía */
