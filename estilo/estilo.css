@@ -234,3 +234,20 @@ html,body,#stage{background:#030207}#stage{overflow:visible}body{overflow:hidden
 .play{position:absolute;left:800px;top:400px;translate:-50% -50%;width:210px;height:210px;border-radius:50%;display:none;place-items:center;border:3px solid #fff;background:radial-gradient(circle at 50% 35%,#a970ffd0,#3a1c8ae8 70%);box-shadow:0 0 90px #9a6bffb0,inset 0 0 40px #ffffff40;cursor:pointer;transition:scale .2s,filter .2s}.play svg{width:104px;height:104px;margin-left:8px}.play b{position:absolute;top:226px;font:700 44px/1 'Grenze Gotisch',serif;color:#fff;text-shadow:0 0 24px #a46bff,0 0 10px #000}.play i{position:absolute;inset:-3px;border-radius:50%;border:3px solid #cfb0ff;animation:onda 2.2s ease-out infinite}@keyframes onda{to{transform:scale(1.7);opacity:0}}.play:hover{scale:1.07;filter:brightness(1.2)}.play:focus-visible{outline:none;border-color:#fff}#title.espera .play{display:grid}#title.espera~*{}
 @media(prefers-reduced-motion:reduce){#fogonazo.va{animation:none}.play i{animation:none}}
 html,body{overflow:clip!important}body{position:fixed;inset:0}
+
+/* ═════════════ fondo en capas ═════════════ */
+#stage:before{display:none}.capa{position:absolute;z-index:1;pointer-events:none;will-change:transform;opacity:0;transition:opacity .9s}.mundo .capa{opacity:1}.capa img{display:block;max-width:none}.inv{transform:scaleX(-1)}
+#nubes{left:-460px;top:-150px;width:2520px;height:900px;overflow:hidden}.cinta{display:flex;width:max-content;animation:deriva 260s linear infinite}.cinta img{width:1700px;flex:none}@keyframes deriva{to{transform:translateX(-3400px)}}.mundo #nubes{opacity:.62}
+#pueblo{left:-300px;top:196px;width:2200px}#pueblo img{width:2200px}
+#bruma{left:-460px;top:330px;width:2520px;height:640px;overflow:hidden;-webkit-mask:linear-gradient(#0000,#000 40%,#000 60%,#0000);mask:linear-gradient(#0000,#000 40%,#000 60%,#0000)}.cinta.b{animation-duration:150s;animation-direction:reverse}.cinta.b img{width:1700px;height:640px}.mundo #bruma{opacity:.34}
+#arboles{left:-400px;top:-96px;width:2400px;height:900px}#arboles img{position:absolute;width:600px;top:0;left:205px}#arboles img.inv{left:auto;right:205px}
+@media(prefers-reduced-motion:reduce){.cinta{animation:none}}
+/* ═════════════ menú vertical ═════════════ placas de tinta con punta de varita */
+.menu{left:50%;right:auto;translate:-50% 0;bottom:74px;flex-direction:column;align-items:center;gap:11px}
+.mbt{width:316px;height:62px;padding:0 30px 0 26px;gap:13px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;isolation:isolate}
+.mbt:before,.mbt:after{content:'';position:absolute;z-index:-1;opacity:1;clip-path:polygon(0 50%,5% 12%,8.500% 0,91.500% 0,95% 12%,100% 50%,95% 88%,91.500% 100%,8.500% 100%,5% 88%);transition:background .25s,filter .25s}.mbt:before{inset:0;background:linear-gradient(95deg,#7a5cff,#e6c8ff 26%,#8fb4ff 60%,#7fe6ff)}.mbt:after{inset:2px 3px;background:linear-gradient(180deg,#1b1240,#0b0720)}
+.mbt svg{width:31px;height:31px;color:#d9c4ff}.mbt b{font-size:27px;line-height:1;flex:1;text-align:center;padding-right:18px;white-space:nowrap}
+.mbt:hover,.mbt:focus-visible{scale:1.06;box-shadow:none;outline:none}.mbt:hover:before,.mbt:focus-visible:before{opacity:1;filter:drop-shadow(0 0 10px #b08aff)}.mbt:hover:after,.mbt:focus-visible:after{background:linear-gradient(95deg,#5a2fd0,#a05cff 45%,#3f8fe0)}
+#pueblo:before{content:'';position:absolute;left:0;right:0;top:-190px;height:620px;background:radial-gradient(ellipse 760px 260px at 50% 58%,#7d6cff66,#3f7fae33 48%,#0000 74%)}#pueblo img{position:relative}
+.mundo #nubes{opacity:.46}.mundo:has(#mesa:not(.hid)) #nubes{opacity:.30}.mundo:has(#mesa:not(.hid)) #arboles{opacity:.78}.mundo:has(#mesa:not(.hid)) #bruma{opacity:.24}
+.play{width:168px;height:168px}.play svg{width:84px;height:84px}.play b{top:182px;font-size:40px}
