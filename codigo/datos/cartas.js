@@ -3,79 +3,95 @@
    fx = lo que hace: imp empuja · vida · escudo · luz monedas · roba cartas · mal maleficio al rival · hurta monedas · quita destierra una carta tuya · elige [una, otra]
    b = bando de la carta · extra = efecto de más si eres de ese bando o tienes un aliado suyo */
 const CASAS={
-  clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#c98a1c',c2:'#ffe9a8',o:'#4a2f06',def:{n:'Amanecer',h:'amanecer',fig:'caracol',txt:'Empuja 5 pasos y recuperas 3',fx:{imp:5,vida:3}}},
+  clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#c98a1c',c2:'#ffe9a8',o:'#4a2f06',def:{n:'Amanecer',h:'amanecer',fig:'caracol',txt:'Empuja 5 pasos y recuperas 1',fx:{imp:5,vida:1}}},
   oscu:{n:'Oscuridad',txt:'Maldiciones, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',def:{n:'Eclipse Total',h:'eclipse',fig:'astro',txt:'Empuja 5 pasos y echa 2 maldiciones',fx:{imp:5,mal:2}}}
 };
 const claro=k=>({clar:'#ffdf8a',oscu:'#c99bff'})[k], otro=k=>k==='clar'?'oscu':'clar';
-const RAR={c:{n:'Común',copias:3},r:{n:'Rara',copias:2},e:{n:'Élite',copias:2}};
+/* cada rareza pega lo suyo: común 1, rara 2, élite 3, legendaria 4 */
+const RAR={c:{n:'Común',copias:3},r:{n:'Rara',copias:2},e:{n:'Élite',copias:2},l:{n:'Legendaria',copias:2}};
 const TIPO={hec:{n:'Hechizo',s:'Hechizos',c:'#d63d3d',i:'varita',t:'Sale de tu varita, cada uno con su magia'},sab:{n:'Sabiduría',s:'Sabiduría',c:'#2f74d8',i:'libro',t:'Tu próximo hechizo hace más daño'},tra:{n:'Trabajo',s:'Trabajos',c:'#b9790f',i:'luz',t:'Te da monedas para la tienda'},ali:{n:'Aliado',s:'Aliados',c:'#7d4fdc',i:'pata',t:'Se queda y ayuda hasta que lo derriban'},poc:{n:'Poción',s:'Pociones',c:'#1f9a5a',i:'frasco',t:'Te cura'},mal:{n:'Maldición',s:'Maldiciones',c:'#a3237f',i:'ojo',t:'Fastidia el próximo turno del rival'}};
-const VIDA=10, TOPE=6;
+const VIDA=8, TOPE=5, ESMAX=5;
 /* lo que hace cada maldición en el siguiente turno de quien la recibe */
-const MALES={tropiezo:{n:'Tropiezo',txt:'Pierde 2 pasos al empezar',y:'Pierdes 2 pasos'},niebla:{n:'Niebla',txt:'Su primer hechizo hace la mitad de daño',y:'Tu primer hechizo hace la mitad'},helada:{n:'Helada',txt:'No se puede curar',y:'No te puedes curar'},eco:{n:'Eco Burlón',txt:'Sus aliados no le ayudan',y:'Tus aliados no te ayudan'},olvido:{n:'Olvido',txt:'No puede comprar en la tienda',y:'No puedes comprar'},titere:{n:'Títere',txt:'Le tocan 2 cartas menos',y:'Te tocan 2 cartas menos'},ojo:{n:'Mal de Ojo',txt:'Pierde 1 paso por cada hechizo que lance',y:'Cada hechizo que lances te cuesta 1 paso'}};
+const MALES={tropiezo:{n:'Tropiezo',txt:'Pierde 1 paso al empezar',y:'Pierdes 1 paso'},niebla:{n:'Niebla',txt:'Su primer hechizo pega 1 menos',y:'Tu primer hechizo pega 1 menos'},helada:{n:'Helada',txt:'No se puede curar',y:'No te puedes curar'},eco:{n:'Eco Burlón',txt:'Sus aliados no le ayudan',y:'Tus aliados no te ayudan'},olvido:{n:'Olvido',txt:'No puede comprar en la tienda',y:'No puedes comprar'},titere:{n:'Títere',txt:'Le tocan 2 cartas menos',y:'Te tocan 2 cartas menos'},ojo:{n:'Mal de Ojo',txt:'Pierde 1 paso por cada hechizo que lance',y:'Cada hechizo que lances te cuesta 1 paso'}};
 const D={
   /* las de empezar */
-  tajo:{n:'Tajo',k:'hec',ini:1,fx:{imp:2}},
+  tajo:{n:'Tajo',k:'hec',ini:1,fx:{imp:1}},
+  reves:{n:'Revés',k:'hec',ini:1,fx:{imp:1}},
+  guardia:{n:'Escudo de Luna',k:'hec',ini:1,fx:{escudo:2}},
   fregar:{n:'Fregar Calderos',k:'tra',ini:1,a:'caldero',fx:{luz:1}},
-  apuntes:{n:'Apuntes',k:'sab',ini:1,a:'pluma',fx:{poder:50}},
-  infusion:{n:'Infusión',k:'poc',ini:1,a:'tetera',fx:{vida:2}},
-  gato:{n:'Gato',k:'ali',ini:1,pv:2,fx:{imp:1}},
+  apuntes:{n:'Apuntes',k:'sab',ini:1,a:'pluma',fx:{poder:1}},
+  infusion:{n:'Infusión',k:'poc',ini:1,a:'tetera',fx:{vida:1}},
+  gato:{n:'Gato',k:'ali',ini:1,pv:1,fx:{imp:1}},
   rata:{n:'Rata',k:'ali',ini:1,pv:2,fx:{vida:1}},
   lechuza:{n:'Lechuza',k:'ali',ini:1,pv:2,fx:{luz:1}},
-  /* hechizos */
-  arrebato:{n:'Arrebato',k:'hec',coste:2,r:'c',fx:{imp:3}},
-  reves:{n:'Revés',k:'hec',coste:2,r:'c',fx:{elige:[{imp:3},{escudo:3}]}},
-  granegida:{n:'Égida',k:'hec',coste:2,r:'c',fx:{escudo:4}},
-  torbellino:{n:'Torbellino',k:'hec',coste:3,r:'c',fx:{imp:2,roba:1}},
-  llamarada:{n:'Llamarada',k:'hec',b:'oscu',coste:3,r:'c',fx:{imp:3},extra:{imp:2}},
-  alba:{n:'Alba',k:'hec',b:'clar',coste:3,r:'r',fx:{escudo:3},extra:{vida:2}},
-  escarchas:{n:'Escarcha',k:'hec',b:'clar',coste:4,r:'r',fx:{imp:3},extra:{escudo:3}},
-  fulgor:{n:'Fulgor',k:'hec',coste:5,r:'r',fx:{imp:5}},
-  zarzales:{n:'Zarzal',k:'hec',b:'oscu',coste:5,r:'e',fx:{imp:5},extra:{hurta:2}},
-  zarzas:{n:'Bosque de Espinas',k:'hec',coste:6,r:'e',fx:{imp:4,escudo:3}},
-  lanza:{n:'Lanza de Luz',k:'hec',b:'clar',coste:6,r:'e',fx:{imp:5},extra:{vida:3}},
-  ocaso:{n:'Ocaso',k:'hec',b:'oscu',coste:7,r:'e',fx:{imp:6},extra:{mal:1}},
+  /* hechizos comunes: 1 */
+  arrebato:{n:'Arrebato',k:'hec',coste:2,r:'c',fx:{imp:1,hurta:1}},
+  torbellino:{n:'Torbellino',k:'hec',coste:2,r:'c',fx:{imp:1,roba:1}},
+  viento:{n:'Corte de Viento',k:'hec',coste:2,r:'c',fx:{elige:[{imp:1},{escudo:2}]}},
+  chispa:{n:'Chispa',k:'hec',coste:2,r:'c',fx:{imp:1,poder:1}},
+  llamarada:{n:'Llamarada',k:'hec',b:'oscu',coste:2,r:'c',fx:{imp:1,luz:1},extra:{imp:1}},
+  rafaga:{n:'Ráfaga Dorada',k:'hec',b:'clar',coste:2,r:'c',fx:{imp:1,luz:1},extra:{vida:1}},
+  granegida:{n:'Égida',k:'hec',coste:2,r:'c',fx:{escudo:3}},
+  /* raros: 2 */
+  fulgor:{n:'Fulgor',k:'hec',coste:3,r:'r',fx:{imp:2,luz:1}},
+  azul:{n:'Fuego Azul',k:'hec',coste:3,r:'r',fx:{imp:2,roba:1}},
+  escarchas:{n:'Escarcha',k:'hec',b:'clar',coste:3,r:'r',fx:{imp:2},extra:{escudo:2}},
+  vahidos:{n:'Vahído',k:'hec',coste:3,r:'r',fx:{imp:2,mald:'niebla'}},
+  garra:{n:'Garra de Sombra',k:'hec',b:'oscu',coste:3,r:'r',fx:{imp:2},extra:{hurta:1,roba:1}},
+  alba:{n:'Alba',k:'hec',b:'clar',coste:3,r:'r',fx:{escudo:3},extra:{vida:1}},
+  /* élite: 3, se dibujan */
+  zarzas:{n:'Bosque de Espinas',k:'hec',coste:4,r:'e',fx:{imp:3,escudo:1}},
+  cristales:{n:'Lluvia de Cristal',k:'hec',coste:4,r:'e',fx:{imp:3,roba:1}},
+  hilos:{n:'Hilos de Plata',k:'hec',coste:5,r:'e',fx:{imp:3,mald:'tropiezo'}},
+  lanza:{n:'Lanza de Luz',k:'hec',b:'clar',coste:4,r:'e',fx:{imp:3},extra:{vida:1}},
+  zarzales:{n:'Zarzal',k:'hec',b:'oscu',coste:4,r:'e',fx:{imp:3},extra:{mal:1,hurta:1}},
+  /* legendarios: 4, se dibujan */
+  marioneta:{n:'La Marioneta',k:'hec',coste:6,r:'l',fx:{imp:4,mald:'titere'}},
+  dorada:{n:'Lanza del Alba',k:'hec',b:'clar',coste:6,r:'l',fx:{imp:4},extra:{vida:2}},
+  ocaso:{n:'Ocaso',k:'hec',b:'oscu',coste:6,r:'l',fx:{imp:4},extra:{mal:2}},
   /* sabiduría */
-  grimorios:{n:'Grimorio',k:'sab',coste:3,r:'c',arch:1,a:'grimorio',fx:{poder:100}},
+  grimorios:{n:'Grimorio',k:'sab',coste:3,r:'c',arch:1,a:'grimorio',fx:{poder:2}},
   mapaest:{n:'Mapa Estelar',k:'sab',coste:2,r:'c',fx:{roba:2}},
-  estudio:{n:'Noche de Estudio',k:'sab',coste:2,r:'c',a:'farol',fx:{poder:50,roba:1}},
+  estudio:{n:'Noche de Estudio',k:'sab',coste:2,r:'c',a:'farol',fx:{poder:1,roba:1}},
   tachar:{n:'Página Arrancada',k:'sab',coste:2,r:'c',a:'lengua',fx:{quita:1,roba:1}},
-  bola:{n:'Bola de Cristal',k:'sab',coste:4,r:'r',fx:{poder:50,roba:2}},
-  codice:{n:'Códice Solar',k:'sab',b:'clar',coste:4,r:'r',a:'destello',fx:{poder:100},extra:{vida:2}},
-  prohibido:{n:'Libro Prohibido',k:'sab',b:'oscu',coste:4,r:'r',a:'dama',fx:{poder:100},extra:{mal:1}},
-  maestro:{n:'Libro Maestro',k:'sab',coste:6,r:'e',a:'constelacion',fx:{poder:200}},
+  bola:{n:'Bola de Cristal',k:'sab',coste:3,r:'r',fx:{poder:1,roba:2}},
+  codice:{n:'Códice Solar',k:'sab',b:'clar',coste:3,r:'r',a:'destello',fx:{poder:2},extra:{escudo:1}},
+  prohibido:{n:'Libro Prohibido',k:'sab',b:'oscu',coste:3,r:'r',a:'dama',fx:{poder:2},extra:{mal:1,roba:1}},
+  tratado:{n:'Tratado de Duelo',k:'sab',coste:4,r:'e',a:'brujula',fx:{poder:2,roba:1}},
+  maestro:{n:'Libro Maestro',k:'sab',coste:5,r:'l',a:'constelacion',fx:{poder:3,roba:1}},
   /* trabajos */
   mensajero:{n:'Repartir Cartas',k:'tra',coste:2,r:'c',a:'escoba',fx:{luz:1,roba:1}},
   brebajes:{n:'Preparar Pociones',k:'tra',coste:2,r:'c',a:'balsamo',fx:{luz:2}},
-  criaturas:{n:'Cuidar Criaturas',k:'tra',coste:2,r:'c',a:'zorro',fx:{luz:1,vida:2}},
+  criaturas:{n:'Cuidar Criaturas',k:'tra',coste:2,r:'c',a:'zorro',fx:{luz:1,vida:1}},
   varitas:{n:'Tallar Varitas',k:'tra',coste:3,r:'c',a:'varilla',fx:{luz:3}},
-  bolsillos:{n:'Vaciar Bolsillos',k:'tra',b:'oscu',coste:3,r:'r',a:'cerrojo',fx:{hurta:2},extra:{luz:2}},
-  clases:{n:'Dar Clases',k:'tra',b:'clar',coste:4,r:'r',a:'astronomo',fx:{luz:3},extra:{poder:50}},
-  encargo:{n:'Encargo Real',k:'tra',coste:5,r:'e',a:'espada',fx:{luz:5}},
+  bolsillos:{n:'Vaciar Bolsillos',k:'tra',b:'oscu',coste:2,r:'r',a:'cerrojo',fx:{hurta:2},extra:{luz:2}},
+  clases:{n:'Dar Clases',k:'tra',b:'clar',coste:3,r:'r',a:'astronomo',fx:{luz:3},extra:{poder:1}},
+  encargo:{n:'Encargo Real',k:'tra',coste:4,r:'e',a:'espada',fx:{luz:4,vida:1}},
   /* pociones */
-  remiendo:{n:'Poción de Menta',k:'poc',coste:1,r:'c',a:'jarra',fx:{vida:3}},
-  oleada:{n:'Agua de Luna',k:'poc',b:'clar',coste:2,r:'c',a:'ola',fx:{vida:3},extra:{escudo:2}},
-  turbia:{n:'Poción Turbia',k:'poc',b:'oscu',coste:2,r:'c',a:'tinta',fx:{vida:3},extra:{hurta:2}},
-  valor:{n:'Poción de Valor',k:'poc',coste:3,r:'r',a:'cristal',fx:{vida:3,poder:50}},
-  nacar:{n:'Elixir de Nácar',k:'poc',coste:4,r:'r',a:'concha',fx:{vida:6}},
-  estanque:{n:'Manantial',k:'poc',coste:5,r:'e',fx:{vida:10}},
+  remiendo:{n:'Poción de Menta',k:'poc',coste:1,r:'c',a:'jarra',fx:{vida:2}},
+  oleada:{n:'Agua de Luna',k:'poc',b:'clar',coste:2,r:'c',a:'ola',fx:{vida:2},extra:{escudo:1}},
+  turbia:{n:'Poción Turbia',k:'poc',b:'oscu',coste:2,r:'c',a:'tinta',fx:{vida:2},extra:{hurta:2}},
+  valor:{n:'Poción de Valor',k:'poc',coste:3,r:'r',a:'cristal',fx:{vida:2,poder:1}},
+  nacar:{n:'Elixir de Nácar',k:'poc',coste:3,r:'r',a:'concha',fx:{vida:3}},
+  estanque:{n:'Manantial',k:'poc',coste:4,r:'e',fx:{vida:5,escudo:2}},
   /* aliados */
-  biblio:{n:'Bibliotecaria',k:'ali',b:'clar',coste:3,r:'c',a:'nilda',pv:3,fx:{poder:50}},
+  biblio:{n:'Bibliotecaria',k:'ali',b:'clar',coste:3,r:'c',a:'nilda',pv:2,fx:{poder:1}},
   cuervo:{n:'Cuervo Ladrón',k:'ali',b:'oscu',coste:3,r:'c',a:'cuervo',pv:3,fx:{hurta:1}},
-  carnero:{n:'Carnero Furioso',k:'ali',coste:3,r:'c',pv:4,dura:2,fx:{imp:3}},
-  nutria:{n:'Nutria',k:'ali',b:'clar',coste:3,r:'r',pv:3,fx:{vida:2}},
-  salamandra:{n:'Salamandra',k:'ali',b:'oscu',coste:3,r:'r',pv:3,fx:{imp:1}},
-  estatua:{n:'Estatua Animada',k:'ali',coste:4,r:'r',a:'golem',pv:6,fx:{escudo:1}},
-  susurros:{n:'Susurro',k:'ali',coste:5,r:'e',a:'susurro',pv:3,fx:{roba:1}},
-  fenix:{n:'Fénix',k:'ali',b:'clar',coste:6,r:'e',pv:4,fx:{imp:1,vida:2}},
-  lago:{n:'Criatura del Lago',k:'ali',b:'oscu',coste:6,r:'e',a:'leviatan',pv:5,fx:{imp:2}},
+  carnero:{n:'Carnero Furioso',k:'ali',coste:3,r:'c',pv:3,dura:2,fx:{imp:2}},
+  nutria:{n:'Nutria',k:'ali',b:'clar',coste:3,r:'r',pv:3,fx:{vida:1}},
+  salamandra:{n:'Salamandra',k:'ali',b:'oscu',coste:3,r:'r',pv:2,fx:{imp:1}},
+  estatua:{n:'Estatua Animada',k:'ali',coste:3,r:'r',a:'golem',pv:4,fx:{escudo:1}},
+  susurros:{n:'Susurro',k:'ali',coste:4,r:'e',a:'susurro',pv:2,fx:{roba:1}},
+  fenix:{n:'Fénix',k:'ali',b:'clar',coste:5,r:'l',pv:3,fx:{imp:1,vida:1}},
+  lago:{n:'Criatura del Lago',k:'ali',b:'oscu',coste:5,r:'l',a:'leviatan',pv:4,fx:{imp:2}},
   /* maldiciones */
   tropiezos:{n:'Tropiezo',k:'mal',coste:2,r:'c',a:'espina',fx:{mald:'tropiezo'}},
-  nieblas:{n:'Niebla',k:'mal',coste:2,r:'c',a:'niebla',fx:{mald:'niebla'}},
+  nieblas:{n:'Niebla',k:'mal',coste:1,r:'c',a:'niebla',fx:{mald:'niebla'}},
   heladas:{n:'Helada',k:'mal',coste:2,r:'c',a:'escarcha',fx:{mald:'helada'}},
   ecos:{n:'Eco Burlón',k:'mal',coste:2,r:'r',a:'eco',fx:{mald:'eco'},b:'oscu',extra:{hurta:1}},
-  olvidos:{n:'Olvido',k:'mal',coste:3,r:'r',a:'sed',fx:{mald:'olvido'}},
-  titeres:{n:'Títere',k:'mal',coste:4,r:'e',a:'marioneta',fx:{mald:'titere'}},
-  ojos:{n:'Mal de Ojo',k:'mal',b:'oscu',coste:4,r:'e',a:'eclipse',fx:{mald:'ojo'},extra:{roba:1}}
+  olvidos:{n:'Olvido',k:'mal',coste:2,r:'r',a:'sed',fx:{mald:'olvido'}},
+  titeres:{n:'Títere',k:'mal',coste:3,r:'e',a:'marioneta',fx:{mald:'titere'}},
+  ojos:{n:'Mal de Ojo',k:'mal',b:'oscu',coste:3,r:'e',a:'eclipse',fx:{mald:'ojo'},extra:{roba:1}}
 };
 const ICO={
   varita:'<path d="M4 21 16.500 7.500" stroke="#ffd9a0" stroke-width="3.200" stroke-linecap="round"/><path d="M18 1.500 19.300 4.700 22.500 6 19.300 7.300 18 10.500 16.700 7.300 13.500 6 16.700 4.700Z" fill="#fff"/><circle cx="9" cy="6" r="1.400" fill="#fff"/>',
@@ -103,11 +119,11 @@ const NOMB={luz:'monedas',imp:'ataque',vida:'vida',roba:'cartas',escudo:'escudo'
 const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" role="img" aria-label="${NOMB[k]||CASAS[k]?.n||k}">${ICO[k]}</svg>`;
 /* cada efecto, con número, dibujo y una frase que dice lo que hace */
 const pl=(v,a)=>v>1?`${v} ${a}s`:`1 ${a}`, DICE={imp:v=>`Empuja ${pl(v,'paso')}`,vida:v=>v>=VIDA?'Vuelves arriba del todo':`Recuperas ${pl(v,'paso')}`,escudo:v=>`Escudo: para ${v} de daño`,luz:v=>`Ganas ${pl(v,'moneda')}`,roba:v=>`Robas ${pl(v,'carta')}`,mal:v=>v>1?`${v} maldiciones al rival`:'Una maldición al rival',hurta:v=>`Robas ${pl(v,'moneda')} al rival`,quita:()=>'Quitas de tu mazo una carta floja',poder:()=>'de daño en tu próximo hechizo'};
-const cif=(k,v)=>k==='quita'?'':k==='poder'?`+${v}%`:v, fila_=([k,v])=>`<div class="ef k-${k}"><b>${cif(k,v)}${ic(k)}</b><span>${DICE[k](v)}</span></div>`;
+const cif=(k,v)=>k==='quita'?'':k==='poder'?`+${v}`:v, fila_=([k,v])=>`<div class="ef k-${k}"><b>${cif(k,v)}${ic(k)}</b><span>${DICE[k](v)}</span></div>`;
 const extra_=d=>`<div class="com">${ic(d.b)}${CASAS[d.b].n}: ${Object.entries(d.extra).map(([k,v])=>`<b>${k==='poder'?'':'+'}${cif(k,v)}${ic(k)}</b>`).join('')}</div>`;
 function texto(id){ const d=D[id]; if(d.fx.mald) return `<div class="mtx"><small>En su próximo turno</small>${MALES[d.fx.mald].txt}</div>${d.extra?extra_(d):''}`; const q=d.fx.elige, e=q?q.flatMap(o=>Object.entries(o)):Object.entries(d.fx); return `<div class="efs n${e.length}">${q?e.map(fila_).join('<div class="oo">o</div>'):e.map(fila_).join('')}</div>${d.extra?extra_(d):''}${dibujada(id)?'<div class="tz">Se dibuja en el aire</div>':''}${d.k==='ali'?`<div class="cada">${d.dura?`Se queda ${d.dura} turnos`:'Se queda: cada turno'} · ${d.pv}${ic('vida')}</div>`:''}`; }
 /* los hechizos élite de ataque los dibujas tú */
-const dibujada=id=>D[id].k==='hec'&&D[id].r==='e';
+const dibujada=id=>D[id].k==='hec'&&'el'.includes(D[id].r);
 const TONO={hec:['#d63d3d','#ffd0a8','#1d0508'],sab:['#2f74d8','#d3e8ff','#040d1f'],tra:['#c0851c','#fff0b8','#191003'],ali:['#7d4fdc','#e6dcff','#0e0722'],poc:['#1f9a62','#d6ffd9','#04160f'],mal:['#a3237f','#ffc4ec','#16040f']};
 const P=(d,f='url(#G)',x='')=>`<path d="${d}" fill="${f}" ${x}/>`, C=(x,y,r,f='url(#G)',e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
 const E=(x,y,a,b,f='url(#G)',e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`, L=(d,w=3,c='W',x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
