@@ -298,3 +298,17 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 
 /* 20 de vida */
 .pas{gap:2.5px}.pas i{width:9.5px;height:17px;border-radius:3px}.pas small{font-size:26px;margin:0 8px}
+
+/* mazo de 15 huecos */
+#cole{grid-template-columns:432px 1fr}.maz{gap:9px}.maz section{padding:8px 10px 9px}.maz h3{margin-bottom:6px}.maz section>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hue{flex-direction:column;gap:3px;height:92px;margin:0;padding:4px 4px 5px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 50%,#0a0816),#0d0a1a 80%)}.hue i{width:100%;height:50px}.hue b{font-size:15.5px;line-height:1;display:grid;place-items:center;flex:1}
+.todas{grid-template-columns:repeat(auto-fill,160px)}.tipos{gap:8px}.tipos button{padding:0 10px;font-size:16.5px}.tip4.seis{grid-template-columns:repeat(4,1fr)}
+
+.efs.con{margin-bottom:0}.efs.n1.con .ef b{font-size:34px}.efs.n1.con .ef span{font-size:15px}.efs.n1.con .ic{width:30px;height:30px}.mtx.min{font-size:15.5px;line-height:1.12;margin-top:3px}.mtx.min small{font-size:12px;margin-bottom:1px}
+
+/* antes del duelo */
+.antes{top:470px}.caja{width:640px;padding:16px 20px 18px;border-radius:22px;border:2px solid #8d7be8;background:#0a0718f2;animation:entra_ .35s both}.caja h3{font-size:22px;line-height:1;margin:12px 0 7px}.fila_{display:flex;gap:8px}.fila_ button{flex:1;height:46px;border-radius:12px;border:2px solid #5a4f9a;background:#140f2a;font:800 18.5px 'Alegreya Sans',sans-serif;cursor:pointer;white-space:nowrap}.fila_ [aria-pressed=true]{background:#5b3fc4;border-color:#fff}.fila_ button:hover,.lados button:hover{border-color:#fff}
+.lados{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lados button{display:flex;align-items:center;gap:12px;height:84px;padding:0 12px;border-radius:14px;text-align:left;cursor:pointer;border:2px solid color-mix(in srgb,var(--c) 65%,#fff1);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,#0a0816),#0b0818)}.lados [aria-pressed=true]{border-color:var(--c2);box-shadow:0 0 0 2px var(--c2),0 0 22px var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#0a0816),color-mix(in srgb,var(--c) 22%,#0b0818))}.lados svg{width:44px;height:52px;flex:none}.lados b{display:block;font-size:23px;line-height:1.1}.lados small{display:block;font-size:15px;line-height:1.1;color:#e0d8f2}
+.dos_{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}.dos_ p{font-size:20px;font-weight:800;line-height:46px;color:#d9ccff}.fin_{display:flex;gap:10px;margin-top:14px}#title .fin_ .btn{height:54px;padding:0 22px;font-size:21px;line-height:1;display:grid;place-items:center}#title .fin_ .pri{flex:1;font-size:25px}
+.op.masc{display:flex;align-items:center;gap:18px;height:110px;text-align:left;padding:0 16px;justify-content:flex-start}.masc i{width:120px;height:80px;border-radius:12px;overflow:hidden;flex:none}.masc i svg{width:100%;height:100%;display:block}
+
+.masc b,.masc small{display:block}.masc span{display:grid;gap:4px}
