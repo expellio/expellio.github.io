@@ -215,3 +215,6 @@ html,body,#stage{background:#030207}#stage{overflow:visible}body{overflow:hidden
 #title{transition:opacity .4s,scale .42s}#title.sale{opacity:0;scale:1.12}
 @media(prefers-reduced-motion:reduce){#title *,#title.listo h1,#title.listo .mbt{animation:none!important;opacity:1!important}.luzaza{display:none}}
 #title .logo{width:640px}#title h1{top:30px}.menu{bottom:92px;gap:22px}.mbt{width:362px;height:116px;padding:0 20px;gap:14px}.mbt svg{width:54px;height:54px}.mbt b{font-size:30px}.mbt small{font-size:17px}
+
+#title.vivo .logo{display:none}#title.vivo h1{top:-166px;height:720px}#logovivo{width:1420px;height:720px;display:block}#title:not(.vivo) .logo{width:760px}
+.pal{position:absolute;left:26px;bottom:20px;display:flex;opacity:0;transition:opacity 1s 1.2s}#title.listo .pal{opacity:1}.pal button{width:46px;height:46px;display:grid;place-items:center;cursor:pointer}.pal i{width:22px;height:22px;border-radius:50%;opacity:.65}.pal [aria-pressed=true] i{opacity:1;box-shadow:0 0 0 2px #05040c,0 0 0 3.5px #fff}.pal button:hover i{opacity:1}
