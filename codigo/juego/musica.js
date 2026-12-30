@@ -15,6 +15,6 @@ const MUSICA=(()=>{ const LISTA={inicio:[.50,1],crear:[.46,1],duelo:[.34,1],vict
   let pedida=null;
   return { get on(){return on;}, get suena(){return pista?.n;},
     pon(n,luego){ pedida=n; fin=luego||null; if(!on||pista?.n===n) return; suelta(pista,LISTA[n][1]?1.6:.7); let t=0; const g=saca('mus.t'); if(g){ const [m,s]=g.split('|'); if(m===n) t=+s||0; } pista=arranca(n,t,LISTA[n][1]?1.8:.25); },
-    activa(v){ on=v; try{localStorage.setItem('duelo.mus',v?'1':'0');}catch{} if(!v){ suelta(pista,.4); pista=null; } else if(pedida){ const n=pedida; this.pon(LISTA[n][1]?n:'inicio'); } },
+    activa(v){ on=v; try{localStorage.setItem('duelo.mus',v?'1':'0');}catch{} if(!v){ for(const o of vivas) suelta(o,.4); pista=null; } else if(pedida){ const n=pedida; this.pon(LISTA[n][1]?n:'inicio'); } },
     guarda(){ if(pista) pasa('mus.t',pista.n+'|'+pista.a.currentTime.toFixed(2)); } }; })();
 const ICO_MUS=v=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" width="25" height="25"><path d="M9 18V6l10-2.500V15.500"/><circle cx="6.500" cy="18" r="2.500" fill="currentColor"/><circle cx="16.500" cy="15.500" r="2.500" fill="currentColor"/>${v?'':'<path d="M3 3l18 18" stroke="#ff7d9a"/>'}</svg>`;

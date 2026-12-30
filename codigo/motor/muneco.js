@@ -100,6 +100,7 @@ const GESTO={guardia:[['guardia',.45]],
  cura:[['her0',.36],['her0',.30],['cur0',.34,0,'cura'],['cur1',1.35,0,0,'corazon'],['cur2',.42],['cur2',.40],['cur3',.32,1],['cur3',1.15],['guardia',.75]],
  /* lo que le pasa al rival */
  golpeado:[['dolor',.11,1],['dolor',.45],['guardia',.7]], ataca:[['atq0',.42],['atq0',.05],['atq1',.13,1],['atq1',.55],['guardia',.55]], mareado:[['mar1',.36],['mar2',.42],['mar1',.42],['mar2',.42],['guardia',.6]], quemado:[['dolor',.18,1],['que',.28],['dolor',.28],['que',.28],['maldito',.3],['guardia',.7]], titere:[['tit1',.34],['tit2',.36],['tit1',.36],['tit2',.36],['tit1',.36],['maldito',.22],['guardia',.7]], tortura:[['tor1',.10,1],['tor2',.17],['tor1',.17],['tor2',.17],['tor1',.17],['tor2',.17],['tor1',.17],['maldito',.32],['maldito',.25],['guardia',.7]], muerte:[['dolor',.12,1],['cae',.6],['cae',3]],
+ carga:[['ava0',.95],['ava0',9]],
  lanza:[['atq0',.46],['atq0',.10],['atq1',.13,1],['atq1',1.0,0,'lanza'],['guardia',.62]],
  luna:[['lun0',.40],['lun1',.30,0,'luna'],['lun2',.26,1],['lun2',1.65],['guardia',.7]],
  bandada:[['con0',.50],['con0',.10],['con1',.24,1,'bandada'],['con1',.35],['con2',.9],['guardia',.7]],
