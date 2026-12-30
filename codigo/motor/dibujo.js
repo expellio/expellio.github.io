@@ -21,7 +21,7 @@ class Escena{ an=1600; constructor(cv){ const g=this.g=cv.getContext('webgl2',{a
     if(uHu>.5){ o=vec4(c*(.55+.6*luz)*A,A)*mix(.42,1.,smoothstep(.95,.35,luz))+vec4(c,1.)*bo*m.a*1.6; return; }
     vec3 g=c*(max(bl-m.a*.9,0.)*.42+b2*.20)*(1.-A)*mix(1.,.0,uDi); 
     float td=length(r-uTip)*uZ; vec3 pt=(uN[1]*exp(-td*td/22.)*1.3+uN[0]*(exp(-td/7.)*.75+exp(-td/26.)*.20))*uBr*(1.-uDi)*smoothstep(170.,30.,td);
-    t*=uCa; g*=uCa; o=vec4(t*den+g+pt,min(1.,den+max(g.r,max(g.g,g.b))*.5)); }`);
+    vec2 oq=smoothstep(vec2(0.),vec2(.07),v)*smoothstep(vec2(0.),vec2(.07),1.-v); g*=oq.x*oq.y; pt*=oq.x*oq.y; t*=uCa; g*=uCa; o=vec4(t*den+g+pt,min(1.,den+max(g.r,max(g.g,g.b))*.5)); }`);
   this.pH=pr(VQ,V+SM+`in vec2 v;uniform vec4 uA;uniform vec3 uC[5];uniform float uTi,uSe;out vec4 o;
    vec3 humo(vec2 q){ float t=uTi*.13; vec2 p=q*vec2(2.7,1.7)+vec2(uSe,-t*1.2); p.y=-p.y; vec2 w=vec2(sm(p*1.1+vec2(t,1.7)),sm(p+vec2(8.3,-t*.9)))-.5; vec2 a=p*1.2+w*1.7;
     vec3 c=mix(mix(uC[0],uC[2],.42),uC[4],.42)*.90; c=mix(c,mix(uC[2],uC[4],.55),smoothstep(.30,.72,sm(a+2.3))); c=mix(c,mix(uC[0],uC[1],.45),smoothstep(.42,.74,sm(a*1.2+vec2(11.,4.)))*.85); c=mix(c,mix(uC[1],uC[4],.12),smoothstep(.50,.80,sm(a*1.15+vec2(5.,17.)))*.9); c=mix(c,mix(uC[3],uC[4],.30),smoothstep(.44,.78,sm(a*1.1+vec2(21.,9.)))*.9); c=mix(c,mix(uC[3],uC[2],.35)*.92,smoothstep(.54,.84,sm(a*1.25+vec2(31.,2.)))*.8); return c; }

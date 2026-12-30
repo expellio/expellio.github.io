@@ -88,6 +88,8 @@ const GESTO={guardia:[['guardia',.45]],
  llamarada:[['flob',.20],['flob',.62,0,0,'llama'],['inc0',.28],['inc1',.18,1],['inc1',.12,0,'llamarada'],['inc2',.55],['inc1',.55],['guardia',.65]],
  marioneta:[['flo',.20],['flo',.80,0,0,'corona'],['imp1',.30,0,'marioneta'],['imp2',.42],['imp1',.42],['imp2',.42],['imp1',.42],['guardia',.7]],
  zarzal:[['flo',.18],['flo',.58,0,0,'zeta'],['cru0',.26],['cru0',.05],['cru1',.13,1],['cru1',1.45,0,'zarzal'],['guardia',.65]],
+ amanecer:[['flob',.22],['flo',1.05,0,0,'caracol'],['luz1',.45],['ava0',.32],['ava0',.10],['ava1',.18,1],['ava1',2.1,0,'amanecer'],['guardia',.8]],
+ eclipse:[['flo',.22],['flo',1.05,0,0,'astro'],['imp1',.45],['ava0',.32],['ava0',.10],['ava1',.18,1],['ava1',2.1,0,'eclipse'],['guardia',.8]],
  ocaso:[['flo',.26],['flo',.95,0,0,'astro'],['ava0',.40],['ava0',.14],['ava1',.15,1],['ava1',1.3,0,'ocaso'],['guardia',.8]],
  tajo:[['taj0',.20],['taj0',.46,0,0,'molinete'],['taj0',.12],['taj1',.16,1,'tajo'],['taj1',.45],['guardia',.5]],
  reves:[['flob',.18],['flob',.46,0,0,'bucle'],['rev0',.14],['rev1',.17,1,'reves'],['rev1',.55],['guardia',.5]],
@@ -135,7 +137,7 @@ class Tinta{
  constructor(i){ this.i=i; this.ob=cop(POSE.guardia); this.p=cop(this.ob); this.ve=cero(); this.de=cop(this.ob); this.cola=[]; this.t=0; this.f=Math.random()*9; this.brillo=1; this.fl=0; this.dis=1; this.disO=0; this.agita=0; this.punta=[0,0]; this.obj={x:0,y:572,s:.36}; this.ver=false; this.col=[]; this.nuc=['#fff','#fff']; this.vi=[0,0]; this.gesto='guardia'; this.mal=0; this.mo=0; this.fr=0; this.an=0; this.vel=1; this.cae=null; }
  /* la guardia se va encogiendo con el daño */
  po(n,k,i,b){ return n==='guardia'?mez(POSE[ESPERA[this.est||0].p[b?1:0]][k][i],POSE[b?'cansado2':'cansado'][k][i],this.mo*.9):POSE[n][k][i]; }
- tropieza(){ this.cae={v:-250,y:0,t:0}; this.cola=[['dolor',.10,1],['cayendo',.42],['cayendo',9]]; this.de=cop(this.ob); this.t=0; this.agita=2.4; }
+ tropieza(){ this.cae={v:-560,y:0,t:0}; this.cola=[['dolor',.10,1],['cayendo',.42],['cayendo',9]]; this.de=cop(this.ob); this.t=0; this.agita=2.4; }
  levanta(){ this.cae=null; this.mal=this.mo=0; this.cola=[]; this.ob=cop(POSE.guardia); this.p=cop(this.ob); this.ve=cero(); this.dis=1; this.disO=0; this.suelta=null; this.o=null; for(const m of this.mallas||[])m.nuevo=true; }
  /* m = {cabeza,torso,varita,sombrero,bufanda,broche,tinta,nucleo}; en los accesorios 0 = ninguno */
  viste(m){ this.sel=m; this.est=m.pose||0; this.col=TINTAS[m.tinta].c; const n=NUC[m.nucleo]; this.nuc=[n.a,n.b]; const ant=Object.fromEntries((this.mallas||[]).map(a=>[a.id,a])); this.mallas=[];
@@ -154,8 +156,8 @@ class Tinta{
   else { const w=.5-.5*Math.cos(f*.55),z=1-Math.exp(-dt*2.4); for(const k of CP)O[k].forEach((_,i)=>O[k][i]=mez(O[k][i],mez(this.po('guardia',k,i),this.po('guardia',k,i,'guardia2'),w),z)); }
   const sub=Math.max(1,Math.ceil(dt/.017)),h=dt/sub; for(const k of CP){const [w,z]=MUE[k];O[k].forEach((o,i)=>{for(let s=0;s<sub;s++){this.ve[k][i]+=((o-P[k][i])*w*w-this.ve[k][i]*2*z*w)*h;P[k][i]+=this.ve[k][i]*h;}});}
   const e9=1-Math.exp(-dt*9); this.o??={...this.obj}; for(const k of ['x','y','s'])if(k!=='x'||!this.andar)this.o[k]=mez(this.o[k],this.obj[k],e9);
-  /* retrocede dando pasos */ let pv=0; if(this.andar){ const d=this.obj.x-this.o.x,st=Math.sign(d)*Math.min(Math.abs(d),(Math.abs(d)*2.6+45)*dt); this.o.x+=st; pv=dt?Math.min(1,Math.abs(st/dt)/70):0; this.an+=st/this.o.s/62; if(!this.cae)this.o.y=this.obj.y=this.andar(this.o.x); } this.mv=mez(this.mv||0,pv,1-Math.exp(-dt*12));
-  if(this.cae){ const c=this.cae; c.t+=dt; if(c.t>.22){c.v+=1500*dt;c.y+=c.v*dt;} this.o.y=this.obj.y+Math.max(-40,c.y); if(c.y>150)this.disO=1; }
+  /* retrocede dando pasos */ let pv=0; if(this.andar){ const d=this.obj.x-this.o.x,st=Math.sign(d)*Math.min(Math.abs(d),(Math.abs(d)*(this.cae?3.4:2.6)+(this.cae?170:45))*dt); this.o.x+=st; pv=dt?Math.min(1,Math.abs(st/dt)/70):0; this.an+=st/this.o.s/62; if(!this.cae)this.o.y=this.obj.y=this.andar(this.o.x); } this.mv=mez(this.mv||0,pv,1-Math.exp(-dt*12));
+  if(this.cae){ const c=this.cae; c.t+=dt; if(c.t>.22){c.v+=1500*dt;c.y+=c.v*dt;} this.o.y=this.obj.y+Math.max(-260,c.y); if(c.y>150)this.disO=1; }
   this.brillo=mez(this.brillo,1+Math.min(6,this.carga||0)*.26,1-Math.exp(-dt*2.6)); this.fl*=Math.exp(-dt*7); this.agita*=Math.exp(-dt*1.6); this.dis=mez(this.dis,this.disO>=1?1:Math.max(this.disO,this.mo**1.4*.36),1-Math.exp(-dt*(this.disO?2.2:4))); this.vi=this.vi.map(v=>v*Math.exp(-dt*1.9));
   /* huesos */ const re=Math.sin((this.f+this.fr)*1.8)*(1+1.3*this.mo), mas=(p,d)=>[p[0]+d[0],p[1]+d[1]], pol=(p,a,l)=>[p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l];
   const cad=[P.c[0],P.c[1]+re*4], inc=(P.t[0]+Math.sin(f*.9)*.8)*gr, pec=(P.t[1]+re*1.2)*gr, cab=(P.t[2]+Math.sin(f*.7)*2)*gr;

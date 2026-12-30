@@ -3,11 +3,11 @@
    fx = lo que hace: imp empuja · vida · escudo · luz monedas · roba cartas · mal maleficio al rival · hurta monedas · quita destierra una carta tuya · elige [una, otra]
    b = bando de la carta · extra = efecto de más si eres de ese bando o tienes un aliado suyo */
 const CASAS={
-  clar:{n:'Luz',txt:'Te curas, te proteges y limpias tu mazo',c:'#c98a1c',c2:'#ffe9a8',o:'#4a2f06',def:{n:'Amanecer',h:'lanza',txt:'Empuja 5 pasos y recuperas 5',fx:{imp:5,vida:5}}},
-  oscu:{n:'Oscuridad',txt:'Maleficios, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',def:{n:'Eclipse Total',h:'ocaso',txt:'Empuja 5 pasos y echa 2 maleficios',fx:{imp:5,mal:2}}}
+  clar:{n:'Luz',txt:'Te curas, te proteges y limpias tu mazo',c:'#c98a1c',c2:'#ffe9a8',o:'#4a2f06',def:{n:'Amanecer',h:'amanecer',fig:'caracol',txt:'Empuja 5 pasos y recuperas 5',fx:{imp:5,vida:5}}},
+  oscu:{n:'Oscuridad',txt:'Maleficios, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',def:{n:'Eclipse Total',h:'eclipse',fig:'astro',txt:'Empuja 5 pasos y echa 2 maleficios',fx:{imp:5,mal:2}}}
 };
 const claro=k=>({clar:'#ffdf8a',oscu:'#c99bff'})[k], otro=k=>k==='clar'?'oscu':'clar';
-const RAR={c:{n:'Común',copias:3},r:{n:'Rara',copias:2},e:{n:'Épica',copias:2},l:{n:'Legendaria',copias:1}};
+const RAR={c:{n:'Común',copias:3},r:{n:'Rara',copias:2},e:{n:'Élite',copias:2}};
 const TIPO={atq:{n:'Ataque',c:'#d63d3d',i:'imp'},def:{n:'Defensa',c:'#239a5c',i:'escudo'},obj:{n:'Objeto',c:'#b9790f',i:'luz'},ali:{n:'Aliado',c:'#7d4fdc',i:'pata'},mal:{n:'Maleficio',c:'#6b2160',i:'mal'}};
 const VIDA=10, TOPE=5;
 const D={
@@ -31,8 +31,8 @@ const D={
   titeres:{n:'Títere',k:'atq',b:'oscu',coste:5,r:'e',fx:{imp:4},extra:{mal:1}},
   cometas:{n:'Cometa',k:'atq',b:'clar',coste:5,r:'e',a:'cometa',fx:{imp:4},extra:{roba:1}},
   zarzales:{n:'Zarzal',k:'atq',b:'oscu',coste:6,r:'e',fx:{imp:5},extra:{hurta:2}},
-  zorroast:{n:'Zorro Astral',k:'atq',b:'clar',coste:6,r:'l',a:'zorro',fx:{imp:4},extra:{vida:3}},
-  ocaso:{n:'Ocaso',k:'atq',b:'oscu',coste:7,r:'l',fx:{imp:5},extra:{mal:1}},
+  zorroast:{n:'Zorro Astral',k:'atq',b:'clar',coste:6,r:'e',a:'zorro',fx:{imp:4},extra:{vida:3}},
+  ocaso:{n:'Ocaso',k:'atq',b:'oscu',coste:7,r:'e',fx:{imp:5},extra:{mal:1}},
   /* defensa */
   remiendo:{n:'Remiendo',k:'def',coste:1,r:'c',fx:{vida:2}},
   granegida:{n:'Égida',k:'def',coste:2,r:'c',a:'escudo',fx:{escudo:3}},
@@ -41,7 +41,7 @@ const D={
   espejo:{n:'Espejo Encantado',k:'def',coste:3,r:'r',fx:{escudo:2,roba:1}},
   alba:{n:'Alba',k:'def',b:'clar',coste:3,r:'r',fx:{vida:4},extra:{quita:1}},
   concha:{n:'Concha Eterna',k:'def',b:'clar',coste:4,r:'e',fx:{escudo:4},extra:{vida:2}},
-  estanque:{n:'Manantial',k:'def',coste:5,r:'l',fx:{vida:10}},
+  estanque:{n:'Manantial',k:'def',coste:5,r:'e',fx:{vida:10}},
   /* objetos */
   grimorios:{n:'Grimorio',k:'obj',coste:3,r:'c',arch:1,a:'grimorio',fx:{elige:[{luz:2},{roba:1}]}},
   hoguera:{n:'Hoguera',k:'obj',coste:2,r:'c',a:'lengua',fx:{luz:1,quita:1}},
@@ -52,7 +52,7 @@ const D={
   farolg:{n:'Farol de Guardia',k:'obj',b:'clar',coste:3,r:'r',a:'farol',fx:{luz:2},extra:{escudo:3}},
   bola:{n:'Bola de Cristal',k:'obj',coste:4,r:'r',fx:{roba:2,luz:1}},
   arena:{n:'Reloj de Arena',k:'obj',coste:5,r:'e',a:'reloj',fx:{roba:3}},
-  brujula:{n:'Brújula Dorada',k:'obj',coste:6,r:'l',fx:{luz:3,roba:2}},
+  brujula:{n:'Brújula Dorada',k:'obj',coste:6,r:'e',fx:{luz:3,roba:2}},
   /* aliados */
   biblio:{n:'Bibliotecaria',k:'ali',b:'clar',coste:3,r:'c',a:'nilda',pv:3,fx:{luz:2}},
   cuervo:{n:'Cuervo Mensajero',k:'ali',b:'oscu',coste:3,r:'c',pv:2,fx:{hurta:1}},
@@ -60,8 +60,8 @@ const D={
   salamandra:{n:'Salamandra',k:'ali',b:'oscu',coste:4,r:'r',pv:3,fx:{imp:1}},
   estatua:{n:'Estatua Animada',k:'ali',coste:4,r:'e',a:'golem',pv:5,fx:{escudo:1}},
   susurros:{n:'Susurro',k:'ali',b:'oscu',coste:5,r:'e',a:'susurro',pv:3,fx:{roba:1}},
-  fenix:{n:'Fénix',k:'ali',b:'clar',coste:6,r:'l',pv:4,fx:{imp:1,vida:1}},
-  lago:{n:'Criatura del Lago',k:'ali',b:'oscu',coste:7,r:'l',a:'leviatan',pv:5,fx:{imp:2}},
+  fenix:{n:'Fénix',k:'ali',b:'clar',coste:6,r:'e',pv:4,fx:{imp:1,vida:1}},
+  lago:{n:'Criatura del Lago',k:'ali',b:'oscu',coste:7,r:'e',a:'leviatan',pv:5,fx:{imp:2}},
   /* maleficios: se quedan en tu mazo y vuelven a salir hasta que los destierras */
   tropiezos:{n:'Tropiezo',k:'mal',a:'espina',txt:'Retrocedes 1 paso'},
   olvido:{n:'Olvido',k:'mal',a:'sed',txt:'Pierdes 2 monedas'},
@@ -93,7 +93,7 @@ const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" role="img" aria-lab
 const pl=(v,a)=>v>1?`${v} ${a}s`:`1 ${a}`, DICE={imp:v=>`Empuja ${pl(v,'paso')}`,vida:v=>v>=VIDA?'Vuelves arriba del todo':`Recuperas ${pl(v,'paso')}`,escudo:v=>`Escudo: para ${v} de daño`,luz:v=>`${pl(v,'moneda')} para la tienda`,roba:v=>`Robas ${pl(v,'carta')}`,mal:v=>v>1?`${v} maleficios al rival`:'Un maleficio al rival',hurta:v=>`Robas ${pl(v,'moneda')} al rival`,quita:()=>'Destierra una carta tuya'};
 const fila_=([k,v])=>`<div class="ef"><b>${k==='quita'?'':v}${ic(k)}</b><span>${DICE[k](v)}</span></div>`;
 const extra_=d=>`<div class="com">${ic(d.b)}${CASAS[d.b].n}: ${Object.entries(d.extra).map(([k,v])=>k==='quita'?`<b>destierra${ic(k)}</b>`:`<b>+${v}${ic(k)}</b>`).join('')}</div>`;
-function texto(id){ const d=D[id]; if(d.txt) return `<div class="mtx">${d.txt}</div><div class="cada">Vuelve hasta que lo destierres</div>`; const q=d.fx.elige, e=q?q.flatMap(o=>Object.entries(o)):Object.entries(d.fx); return `<div class="efs n${e.length}">${q?e.map(fila_).join('<div class="oo">o</div>'):e.map(fila_).join('')}</div>${d.extra?extra_(d):''}${d.k==='ali'?`<div class="cada">Cada turno · aguanta ${d.pv}${ic('vida')}</div>`:''}`; }
+function texto(id){ const d=D[id]; if(d.txt) return `<div class="mtx">${d.txt}</div><div class="cada">Vuelve hasta que lo destierres</div>`; const q=d.fx.elige, e=q?q.flatMap(o=>Object.entries(o)):Object.entries(d.fx); return `<div class="efs n${e.length}">${q?e.map(fila_).join('<div class="oo">o</div>'):e.map(fila_).join('')}</div>${d.extra?extra_(d):''}${d.r==='e'&&d.k==='atq'?'<div class="tz">Se dibuja en el aire</div>':''}${d.k==='ali'?`<div class="cada">Cada turno · aguanta ${d.pv}${ic('vida')}</div>`:''}`; }
 const TONO={atq:['#d63d3d','#ffd0a8','#1d0508'],def:['#1f9a62','#d6ffd9','#04160f'],obj:['#c0851c','#fff0b8','#191003'],ali:['#7d4fdc','#e6dcff','#0e0722'],mal:['#8a2a78','#ffb0dc','#12040f']};
 const P=(d,f='url(#G)',x='')=>`<path d="${d}" fill="${f}" ${x}/>`, C=(x,y,r,f='url(#G)',e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
 const E=(x,y,a,b,f='url(#G)',e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`, L=(d,w=3,c='W',x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
