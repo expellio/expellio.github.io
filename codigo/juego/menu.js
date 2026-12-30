@@ -197,12 +197,12 @@ function titulo(solo){ limpia(); if(solo)return; if(INTRO)MUSICA.pon('inicio'); 
   s.querySelectorAll('.pal button').forEach((b,i)=>{ const p=()=>s.querySelectorAll('.pal button').forEach((x,k)=>x.setAttribute('aria-pressed',k===(mem.get('paleta')==='1'?1:0))); p(); b.onpointerdown=e=>e.stopPropagation(); b.onclick=()=>{ mem.set('paleta',i); LOGO.color(); AURORA.color(); p(); S.carta(); }; });
   /* el menú cambia en el sitio: portada → principal → jugar */
   const M=s.querySelector('.menu'), va=f=>()=>{ yendo=true; CALLA=false; S.luz(); S.perfecto?.(); AURORA.f=1.2; s.classList.add('sale'); setTimeout(f,quieto?0:420); }, a=n=>()=>{ S.carta(); pon(n,true); };
-  const MENUS={ portada:[['Login','llave'],['Registrar','pluma'],['Invitado','sombrero',()=>{ CUENTA.entra('invitado'); S.luz(); AURORA.f=.9; S3.magos.forEach(m=>m.brillo=5); pon('principal',true); }]],
+  const MENUS={ portada:[['Login','llave',NUBE.lista&&(()=>acceso(M,false,()=>pon('principal',true),()=>pon('portada',true)))],['Registrar','pluma',NUBE.lista&&(()=>acceso(M,true,()=>pon('principal',true),()=>pon('portada',true)))],['Invitado','sombrero',()=>{ CUENTA.invitado(); S.luz(); AURORA.f=.9; S3.magos.forEach(m=>m.brillo=5); pon('principal',true); }]],
     principal:[['Perfil','persona',va(verPerfil)],['Cartas','cartas',va(coleccion)],['Jugar','duelo',a('jugar')],['Modos','estrella']],
     jugar:[['Contra el ordenador','chispas',va(()=>{ sel.amigo=false; crea(0); })],['Contra un amigo','duelo',va(()=>{ sel.amigo=true; crea(0); })],['Volver','atras',a('principal')]] };
   function pon(n,cambia){ M.className='menu m-'+n+(cambia?' cambia':''); M.innerHTML=MENUS[n].map(([t,i,f],k)=>`<button class="mbt${t==='Jugar'?' gran':''}" style="--i:${k}" ${f?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">${IMENU[i]}</svg><b>${t}</b>${f?'':'<small>Próximamente</small>'}</button>`).join('');
     M.querySelectorAll('.mbt').forEach((b,k)=>{ const f=MENUS[n][k][2]; b.onclick=()=>{ if(yendo||!f||!s.classList.contains('listo'))return; f(); if(cambia!==undefined&&!yendo)M.querySelector('.mbt:not(:disabled)')?.focus({preventScroll:true}); }; }); }
-  pon(CUENTA.dentro?'principal':'portada');
+  pon(CUENTA.dentro?'principal':'portada'); /* si ya habías entrado otro día, no hace falta volver a escribir nada */ if(!CUENTA.dentro&&NUBE.lista&&NUBE.ses) CUENTA.abre(true).catch(()=>{}).then(()=>{ if(CUENTA.dentro&&s.isConnected&&!yendo&&M.classList.contains('m-portada'))pon('principal',s.classList.contains('listo')); });
   baile(s).catch(e=>{ if(e!=='fin') throw e; }); }
 /* la coreografía */
 async function baile(s){ const M=S3.magos, sal_=()=>{ if(!s.classList.contains('listo'))prisa=true; }; let prisa=false; const E=async ms=>{ const t=performance.now(); while(!prisa&&performance.now()-t<ms) await W(40); await W(0); };
