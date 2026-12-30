@@ -13,6 +13,9 @@ const S={ carta:()=>soplo(2600,900,.07,{v:.12}), luz:()=>campanas([1180,1570],.0
  imp:n=>{ tono(170,.22,{f2:42,v:.30,tipo:'triangle'}); soplo(900,160,.18+n*.05,{v:.26}); if(n>2)soplo(300,60,.5,{v:.34,tipo:'lowpass'}); },
  vida:()=>campanas([523,659,784],.08,{v:.06}), sombra:()=>{tono(180,.5,{tipo:'sawtooth',v:.05,f2:90});tono(190,.5,{f2:85});}, turno:()=>campanas([392,587],.10,{d:.4,v:.07}),
  escudo:()=>{ tono(330,.7,{v:.11}); tono(495,.6,{v:.07,tipo:'triangle'}); soplo(500,3200,.22,{v:.10,q:2}); }, bloqueo:()=>{ campanas([1180,1570],.02,{d:.5,v:.11}); tono(220,.3,{f2:140,v:.16,tipo:'triangle'}); soplo(4200,1500,.12,{v:.16}); },
+ /* el logo: aire que crece, un golpe grave y una cola suave. Sin notas, para no chocar con la música */
+ sube:()=>{ soplo(180,2600,.16,{v:.34,q:.7,a:1.1}); soplo(3000,8500,.12,{v:.10,q:.8,a:1.15}); tono(38,.2,{f2:60,v:.22,a:1.05}); },
+ logo:()=>{ tono(78,2.4,{f2:31,v:.62,a:.012}); tono(52,3,{f2:29,v:.34,a:.05}); soplo(420,70,1.5,{v:.5,q:.5,a:.01,tipo:'lowpass'}); soplo(5200,1100,2.6,{v:.13,q:.5,a:.12}); soplo(9000,5200,3.2,{v:.05,q:.9,a:.5}); },
  perfecto:()=>{ campanas([784,1175,1568,2349],.035,{d:.8,v:.12}); soplo(700,7200,.3,{v:.16,q:2}); tono(110,.4,{f2:330,v:.14,tipo:'sawtooth'}); }, combo:()=>campanas([523,784,1047,1568],.045,{d:.6,v:.10}),
  stun:()=>{ tono(900,1.1,{f2:90,v:.10}); soplo(1500,120,1.2,{v:.20,a:.1}); tono(70,.6,{f2:30,v:.34,en:1.15,tipo:'triangle'}); soplo(240,60,.7,{v:.4,en:1.15,tipo:'lowpass'}); }, fin:()=>campanas([523,659,784,1047,1319],.12,{d:1.1,v:.11}),
  sobre:()=>{ soplo(5200,900,.5,{v:.22,q:.7}); campanas([523,784,1047,1568],.07,{en:.25,d:.9,v:.08}); }, rara:r=>({c:()=>tono(520,.2,{v:.08,tipo:'triangle'}),r:()=>campanas([659,988],.06,{d:.6}),e:()=>campanas([587,880,1175,1760],.06,{d:.9,v:.09}),l:()=>{campanas([523,784,1047,1319,1568,2093],.07,{d:1.4,v:.11});soplo(400,6000,.9,{v:.14,a:.5});}})[r]?.() };
