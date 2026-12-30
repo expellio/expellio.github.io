@@ -13,6 +13,17 @@ const TIPO={hec:{n:'Hechizo',s:'Hechizos',c:'#d63d3d',i:'varita',t:'Sale de tu v
 const VIDA=20, TOPE=7, ESMAX=6;
 /* lo que hace cada maldición en el siguiente turno de quien la recibe */
 const MALES={tropiezo:{n:'Tropiezo',txt:'Pierde 2 de vida al empezar',y:'Pierdes 2 de vida'},niebla:{n:'Niebla',txt:'Su primer hechizo pega 1 menos',y:'Tu primer hechizo pega 1 menos'},helada:{n:'Helada',txt:'No se puede curar',y:'No te puedes curar'},eco:{n:'Eco Burlón',txt:'Sus aliados no le ayudan',y:'Tus aliados no te ayudan'},olvido:{n:'Olvido',txt:'No puede comprar en la tienda',y:'No puedes comprar'},titere:{n:'Títere',txt:'Le tocan 2 cartas menos',y:'Te tocan 2 cartas menos'},ojo:{n:'Mal de Ojo',txt:'Pierde 1 de vida por cada hechizo que lance',y:'Cada hechizo que lances te quita 1 de vida'}};
+/* cada varita ayuda en algo, siempre para bien. p = probabilidad en % cada vez que lanzas un hechizo de ataque (parar: cada vez que te dan un golpe) */
+const VARITAS=[
+  {n:'Roble Firme',e:'fuerza',p:15,t:'de quitar 1 de vida más'},
+  {n:'Garfio Ladrón',e:'hurta',p:70,t:'de llevarte 1 moneda'},
+  {n:'Ojo Atento',e:'carta',p:10,t:'de robar 1 carta'},
+  {n:'Runas de Vida',e:'vida',p:20,t:'de recuperar 1 de vida'},
+  {n:'La Guardiana',e:'escudo',p:25,t:'de ganar 1 de escudo'},
+  {n:'Espina Negra',e:'mal',p:12,t:'de echar una maldición'},
+  {n:'Aguja de Plata',e:'atra',p:50,t:'de atravesar el escudo'},
+  {n:'Raíz Viva',e:'para',p:20,t:'de parar 1 de cada golpe que te den'},
+  {n:'La Duelista',e:'dibujo',p:45,t:'de quitar 1 más con élites y legendarios'}];
 const D={
   /* las de empezar */
   guardia:{n:'Escudo de Luna',k:'esc',ini:1,fx:{escudo:2}},

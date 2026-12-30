@@ -312,3 +312,6 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 .op.masc{display:flex;align-items:center;gap:18px;height:110px;text-align:left;padding:0 16px;justify-content:flex-start}.masc i{width:120px;height:80px;border-radius:12px;overflow:hidden;flex:none}.masc i svg{width:100%;height:100%;display:block}
 
 .masc b,.masc small{display:block}.masc span{display:grid;gap:4px}
+
+/* varitas con poder */
+.lvar{display:grid;grid-template-columns:1fr;gap:7px}.op.vara{display:flex;align-items:center;gap:16px;height:62px;padding:0 14px;border-radius:14px;text-align:left;justify-content:flex-start}.vara img{width:150px;height:46px;object-fit:contain;flex:none}.vara b{display:block;font:600 22px/1.05 'Grenze',serif}.vara small{display:block;font:500 17px/1.15 'Alegreya Sans',sans-serif;color:#d9d0ee}.vara em{font-style:normal;font-weight:800;color:#ffdf8a}.mv{display:grid!important;place-items:center;background:#0a0816}.mv img{width:92%;object-fit:contain}.rv{font-size:18px;color:#d9d0ee;margin:4px 0 8px}.dato small{line-height:1.1}
