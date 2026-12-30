@@ -3,7 +3,7 @@ let TIEMPO=1;
 const BANDO={clar:['#ff9a1e','#fff3c4','#ff7a3c','#ffdf7a','#fffbe8'],oscu:['#6a12c8','#ff4fd8','#3a1aa8','#b45cff','#f3d8ff']};
 const CINE={ on:false,
   /* acerca la cámara a un punto de la escena */
-  cam(x,y,z,ms,curva='cubic-bezier(.3,.7,.2,1)'){ const tx=Math.max(-(z-1)*800,Math.min((z-1)*800,(800-x)*z)), ty=Math.max(-(z-1)*450,Math.min((z-1)*450,(440-y)*z)); this.v=[x,y,z,tx,ty]; for(const [q,k] of [['#tres',1],['#fx',1],['#auro',.15],['#estr',.12],['#nubes',.28],['#pueblo',.42],['#bruma',.55],['#arboles',.8]]){ const e=$(q); if(!e)continue; e.style.transition=`scale ${ms}ms ${curva},translate ${ms}ms ${curva}`; e.style.scale=1+(z-1)*k; e.style.translate=`${tx*k}px ${ty*k}px`; } },
+  cam(x,y,z,ms,curva='cubic-bezier(.3,.7,.2,1)'){ const tx=Math.max(-(z-1)*800,Math.min((z-1)*800,(800-x)*z)), ty=Math.max(-(z-1)*450,Math.min((z-1)*450,(440-y)*z)); this.v=[x,y,z,tx,ty]; for(const [q,k] of [['#tres',1],['#fx',1],['#auro',.15],['#estr',.12],['#nubes',.18],['#pueblo',.24],['#bruma',.3],['#arboles',.42]]){ const e=$(q); if(!e)continue; e.style.transition=`scale ${ms}ms ${curva},translate ${ms}ms ${curva}`; e.style.scale=1+(z-1)*k; e.style.translate=`${tx*k}px ${ty*k}px`; } },
   /* dónde cae en pantalla un punto de la escena */
   pan(x,y){ const [,,z,tx,ty]=this.v; return [800+z*(x-800)+tx,450+z*(y-450)+ty]; },
   abre(casa){ this.on=true; $('#stage').classList.add('cine'); if(casa){ AURORA.color(BANDO[casa]); AURORA.pon(true); } MUSICA.baja?.(.35); },
