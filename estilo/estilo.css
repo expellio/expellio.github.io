@@ -179,3 +179,15 @@ html,body,#stage{background:#030207}#stage{overflow:visible}body{overflow:hidden
 .sc.no>.card{width:200px;height:280px;border:0;border-radius:0;display:block;opacity:1;place-content:normal}.sc.no .ef b{font:700 34px/1 'Grenze Gotisch',serif;color:inherit}.sc.no .n1 b{font-size:50px}.sc.no .efs:has(+.cada).n1 b{font-size:38px}
 #rul .opts{margin-top:22px}#rul .tip4+.opts{justify-content:flex-start}
 .op.ps{height:94px}.op.ps b{font-size:26px}
+
+/* ═════════════ combate carta a carta ═════════════ */
+.com{width:100%;padding:5px 4px;border-radius:8px;font-size:14px;font-weight:800;line-height:1.1;text-align:center;color:#cbbfe6;background:#ffffff14;border:1.5px dashed #ffffff40;white-space:nowrap}.com .ic{width:17px;height:17px;vertical-align:-4px}.com b{font-size:17px;margin-left:2px}#cards .cmb .com{color:#2a1700;background:#ffdc86;border:1.5px solid #fff;box-shadow:0 0 16px #ffc84a}
+.efs:has(+.com).n1 b{font-size:40px}.efs:has(+.com).n1 .ic{width:34px;height:34px}.cada .ic{width:15px;height:15px;vertical-align:-3px}.mtx{font-size:21px;font-weight:800;line-height:1.15;text-align:center}
+.card.riv.ant{opacity:.45!important}
+.who{height:106px}.pas i{width:17px}.pas small{font-size:20px;font-weight:800;color:#fff}.inf{position:relative}
+.defi{position:absolute;left:104px;bottom:9px;width:212px;height:17px;border-radius:9px;background:#ffffff14;overflow:hidden}#w1 .defi{left:auto;right:104px}.defi i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#a45cff,#ff8ad8);transition:width .5s}.defi span{position:absolute;inset:0;font-size:13px;line-height:17px;font-weight:800;text-align:center;color:#fff}.defi.lleno{box-shadow:0 0 16px #ff8ad8}.who .inf{margin-bottom:16px}
+.ali{top:134px}.med em{position:absolute;right:-5px;bottom:-5px;min-width:28px;height:28px;border-radius:14px;background:#239a5c;border:2px solid #fff;font:800 17px/24px 'Alegreya Sans',sans-serif;font-style:normal;color:#fff}
+#defi{position:absolute;right:18px;top:534px;width:216px;min-height:100px;padding:12px;border-radius:18px;border:2px solid #fff;background:linear-gradient(130deg,#8a3cff,#ff5fae);color:#fff;z-index:22;box-shadow:0 0 40px #d060ffb0;cursor:pointer}#defi.hid,#diana.hid{display:none}#defi b{display:block;font:700 29px/1 'Grenze Gotisch',serif}#defi small{display:block;margin-top:6px;font-size:15px;line-height:1.15;font-weight:800}#defi:hover{filter:brightness(1.12)}.comprando #defi{display:none}
+#diana{position:absolute;translate:-50% -50%;width:210px;height:300px;border-radius:120px;border:4px dashed #ff8a7a;background:#ff5a4a22;color:#fff;font-weight:800;font-size:24px;text-shadow:0 0 10px #000,0 0 10px #000;z-index:60;cursor:pointer}#diana:hover{background:#ff5a4a55}
+.apunta .ali{z-index:60}.apunta .who:not(.on)~.x{}.apunta #cards{opacity:.35;pointer-events:none}.apunta .med{outline:4px dashed #ff8a7a;outline-offset:4px}
+#carga,#lanza{display:none}
