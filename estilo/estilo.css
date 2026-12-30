@@ -315,3 +315,7 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 
 /* varitas con poder */
 .lvar{display:grid;grid-template-columns:1fr;gap:7px}.op.vara{display:flex;align-items:center;gap:16px;height:62px;padding:0 14px;border-radius:14px;text-align:left;justify-content:flex-start}.vara img{width:150px;height:46px;object-fit:contain;flex:none}.vara b{display:block;font:600 22px/1.05 'Grenze',serif}.vara small{display:block;font:500 17px/1.15 'Alegreya Sans',sans-serif;color:#d9d0ee}.vara em{font-style:normal;font-weight:800;color:#ffdf8a}.mv{display:grid!important;place-items:center;background:#0a0816}.mv img{width:92%;object-fit:contain}.rv{font-size:18px;color:#d9d0ee;margin:4px 0 8px}.dato small{line-height:1.1}
+
+/* doble y esquivar */
+.ef.k-doble b{width:auto;min-width:72px}.efs.n1 .ef.k-doble b{font-size:52px}.efs.n1 .ef.k-esquiva .ic{width:58px;height:58px}.mald .esq_{background:#3a2470e8;border-color:#c9b2ff}
+.efs.n1:has(+.com) .ef.k-esquiva .ic{width:34px;height:34px}.efs.n1:has(+.com) .ef.k-esquiva span{font-size:15.5px;line-height:1.1}
