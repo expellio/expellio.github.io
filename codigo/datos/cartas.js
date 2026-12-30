@@ -13,7 +13,7 @@ const D={
   tajo:{n:'Tajo',t:'h',ini:1,fx:[{imp:1}]},
   reves:{n:'Revés',t:'h',ini:1,fx:[{imp:1},{luz:1}]},
   caldero:{n:'Caldero',t:'o',ini:1,fx:[{elige:[[{luz:2}],[{vida:2}]]}]},
-  gato:{n:'Gato',t:'a',ini:1,cond:'h3',fx:[{imp:1}]},
+  gato:{n:'Gato',t:'a',ini:1,cond:'h2',fx:[{imp:1}]},
   rata:{n:'Rata',t:'a',ini:1,fx:[{elige:[[{vida:1}],[{luz:1}]]}]},
   lechuza:{n:'Lechuza',t:'a',ini:1,fx:[{luz:1}]},
   grimorios:{n:'Grimorio',t:'o',coste:3,r:'c',arch:1,a:'grimorio',fx:[{luz:2}]},
@@ -45,8 +45,8 @@ const D={
   espada:{n:'Espada Candente',t:'o',o:'brasa',coste:5,r:'l',fx:[{imp:4}],bonus:[{imp:1}]},
   oleada:{n:'Oleada',t:'h',o:'raiz',coste:2,r:'c',a:'ola',fx:[{vida:2}],bonus:[{luz:1},{roba:1}]},
   tetera:{n:'Tetera Encantada',t:'o',o:'raiz',coste:2,r:'c',fx:[{luz:1},{vida:1}],bonus:[{imp:1}]},
-  granegida:{n:'Gran Égida',t:'h',o:'raiz',coste:3,r:'r',a:'escudo',fx:[{imp:2},{vida:1}],bonus:[{vida:2}]},
-  nutria:{n:'Nutria',t:'a',o:'raiz',coste:3,r:'r',fx:[{vida:1},{salida:[{luz:1}]}]},
+  granegida:{n:'Gran Égida',t:'h',o:'raiz',coste:3,r:'r',a:'escudo',fx:[{imp:2},{vida:1}],bonus:[{imp:1},{vida:1}]},
+  nutria:{n:'Nutria',t:'a',o:'raiz',coste:3,r:'r',fx:[{vida:2},{salida:[{luz:1}]}]},
   lago:{n:'Criatura del Lago',t:'a',o:'raiz',coste:5,r:'l',a:'leviatan',fx:[{imp:1},{vida:2}]},
   serpientet:{n:'Serpiente de Tinta',t:'h',o:'ponzo',coste:2,r:'c',a:'serpiente',fx:[{sombra:'d'}],bonus:[{imp:1}]},
   mudaformas:{n:'Poción Mudaformas',t:'o',o:'ponzo',coste:3,r:'c',a:'tinta',fx:[{luz:2}],bonus:[{sombra:'d'}]},
@@ -88,7 +88,7 @@ function describe(fx){ return fx.map(f=>{ const k=Object.keys(f)[0],v=f[k];
   :k==='roba'?`<b>+${v}${ic(k)}</b> ${v>1?'cartas':'carta'}`:k==='sombra'?`<b>${ic(k)}</b> ${v==='m'?'maleficio a su mano':'maleficio al rival'}`
   :k==='destierra'?`<b>${ic(k)}</b> elimina 1 carta tuya`:k==='descarta'?`descarta 1${ic(k)}`:k==='salida'?`sin daño: ${describe(v)}`
   :k==='elige'?v.map(q=>`<span>${describe(q)}</span>`).join(' <em>o</em> '):''; }).map(x=>`<span>${x}</span>`).join(''); }
-function texto(id){ const d=D[id]; if(d.txt) return `<span style="white-space:normal">${d.txt.replace(/\{(\w+)\}/g,(_,k)=>ic(k))}</span>`; return (d.t==='a'?`<i>${d.cond==='h3'?'Si lanzas 3 hechizos':'Cada turno'}</i>`:'')+describe(d.fx); }
+function texto(id){ const d=D[id]; if(d.txt) return `<span style="white-space:normal">${d.txt.replace(/\{(\w+)\}/g,(_,k)=>ic(k))}</span>`; return (d.t==='a'?`<i>${d.cond==='h2'?'Si lanzas 2 hechizos':'Cada turno'}</i>`:'')+describe(d.fx); }
 const TONO={brasa:['#e85f2f','#ffd9a0','#1d0a04'],ponzo:['#9a45d8','#d8ffb0','#14061f'],vendaval:['#2b9be0','#d6f6ff','#04141f'],raiz:['#62a84e','#f3ecb4','#08150a'],n:['#8a63ee','#dcecff','#0d0922'],s:['#7a2a86','#ff9ade','#0d0412']};
 const P=(d,f='url(#G)',x='')=>`<path d="${d}" fill="${f}" ${x}/>`, C=(x,y,r,f='url(#G)',e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
 const E=(x,y,a,b,f='url(#G)',e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`, L=(d,w=3,c='W',x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
