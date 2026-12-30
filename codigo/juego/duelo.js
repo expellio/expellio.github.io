@@ -114,7 +114,7 @@ async function efectos(j,f,c,ali){ const d=c&&D[c.id]; if(f.elige){ const o=f.el
   if(f.mald) await maldice(j,1,f.mald,!f.imp); if(f.mal) await maldice(j,f.mal); if(f.roba) await roba(j,f.roba); if(f.quita) await quita(j); }
 /* desterrar: una carta tuya sale del duelo para siempre */
 async function quita(j){ const q=[...j.mano,...j.desc,...j.mesa].filter(c=>D[c.id].ini); if(!q.length) return; const x=await cerebro(j).destierra(q,j); if(!x) return; for(const z of [j.mano,j.desc,j.mesa]){ const k=z.indexOf(x); if(k>=0) z.splice(k,1); } S.sombra(); flota(...enc(j),`${ic('quita')} ${D[x.id].n} fuera`,'#ffc98a'); pinta(); await W(550); }
-async function juega(j,c){ const d=D[c.id], on=hayCombo(j,c.id), f={...d.fx}; j.mano.splice(j.mano.indexOf(c),1); j.fila.push(c); if(j.hum) hacia(c,...enc(j,60)); S.carta(); pinta(); await W(j.hum?140:560);
+async function juega(j,c){ const d=D[c.id], on=hayCombo(j,c.id), f={...d.fx}; j.mano.splice(j.mano.indexOf(c),1); j.fila.push(c); if(j.i===0&&j.hum&&!SIM)CUENTA.usa(c.id); if(j.hum) hacia(c,...enc(j,60)); S.carta(); pinta(); await W(j.hum?140:560);
   if(on){ for(const k in d.extra) f[k]=k==='mald'?d.extra[k]:(f[k]||0)+d.extra[k]; S.combo(); flota(800,300,`${ic(d.b)} ¡Extra de ${CASAS[d.b].n}!`,claro(d.b)); await W(260); }
   if(d.k==='ali'){ j.aliados.push(c); pinta(); await W(200); await efectos(j,f,c,true); if(j.aliados.length>3){ const v=j.aliados.shift(); v.pv=D[v.id].pv; v.dur=D[v.id].dura||0; j.desc.push(v); } if(d.dura)c.dur=d.dura-1; } else { j.mesa.push(c); await efectos(j,f,c); if(j.ojo&&d.k==='hec'&&!G.ronda_fin&&j.pos<VIDA-1){ flota(...enc(j),'Mal de Ojo: −1','#ff9fe0'); await cae(j,1); } } pinta(); await W(j.hum?60:220); }
 /* el definitivo del clan, una vez por duelo */
