@@ -43,6 +43,7 @@ Object.assign(POSE,{
  ser1:{c:[100,140],t:[26,18,-20],D:[16,10,4],I:[206,248,262],pD:[910,1165,0],pI:[324,1160,20]},
  sol1:{c:[-34,46],t:[-8,-9,-14],D:[-26,-44,-34],I:[-14,-50,-66],pD:[745,1165,0],pI:[345,1160,4]},
  sol2:{c:[-22,20],t:[-9,-11,-16],D:[-46,-62,-58],I:[198,232,254],pD:[735,1165,0],pI:[355,1159,3]},
+ orb:{c:[-6,34],t:[-3,-3,2],D:[64,-22,-54],I:[92,-18,-62],pD:[735,1165,0],pI:[365,1158,2]},
  ora:{c:[-10,14],t:[-5,-6,-4],D:[46,-52,-80],I:[70,-28,-62],pD:[735,1165,0],pI:[365,1158,2]},
  /* lo que le pasa a quien lo recibe */
  empu1:{c:[-140,92],t:[-20,-4,14],D:[-10,-30,-40],I:[14,-10,-20],pD:[590,1160,-12],pI:[230,1163,-6]},
@@ -124,6 +125,7 @@ for(const k in NUEVOS){ const {i,...h}=NUEVOS[k]; HECHIZOS[k]={r:1,m:5,...h}; DU
 /* el pinocho se queda, en violeta oscuro */
 Object.assign(HECHIZOS.marioneta,{n:'Marionettum',c:['#2c0a6a','#e4b8ff','#5a1cb8','#9a5cf0','#f4e6ff'],l:['#a04cff','#f0dcff'],m:5});
 const at=(t,a,d)=>c01((t-a)/d);
+HECHIZOS.muestra={h:1,d:2.0}; DUR.muestra=2.0; IMPACTO.muestra=.5; GESTO.muestra=[['ora',.34,0,'muestra'],['guardia',.7]]; SALE.muestra=0;
 /* para que no acaben todos igual: r sin aros, e sin estrella, p sin púas */
 for(const [k,z] of Object.entries({empuje:'e',espectral:'e',sello:'er',electro:'r',prision:'pe',grilletes:'rp',danza:'e',juicio:'r',ruptura:'r',trampa:'p',cortes:'rp',espiral:'e',simbolos:'p',ejecucion:'r',carmesi:'re',carcel:'e',fuegosol:'e'}))HECHIZOS[k].z=z;
 /* letras inventadas: trazos en un cuadro de −1 a 1 */
@@ -270,6 +272,9 @@ Object.assign(Magia.prototype,{
   if(t<1.0){ this.junta(A,t,.7+1.1*v,300,26); const R=(16+58*v*v)*(1+.08*Math.sin(t*40)); for(let q=0;q<5;q++)this.aro(A[0],A[1],R*(.15+.19*q),R*(.15+.19*q),t*(q%2?-6:6),t*(q%2?-6:6)+6.283,()=>R*.13,{l:q>2?.7:1.4,se:q,nu:q>2?0:1,he:q>2?.2:1},36); for(let k=0;k<4;k++)this.aro(A[0],A[1],R*(1.5+.35*k),R*(.45+.14*k),t*7+k*1.5,t*7+k*1.5+3.4,u=>5*Math.sin(Math.PI*u)+.2,{l:.9,se:k+9,nu:k%2,he:.4},30,k*.8); for(let k=0;k<2+3*v;k++)this.zig(A,[A[0]+(az(z+k)-.5)*360*v,A[1]+(az(z+k*3)-.5)*360*v],z+k,{w:5,am:18,n:8,ra:0}); }
   if(t>.97&&di<1){ const w=66*(1+.10*Math.sin(t*38)); this.chorro(A,C,{g,c:co,w,t,di,fil:4,fa:1.25,am:5}); for(let k=0;k<7;k++){const u=(t*2.3+k/7)%1;if(u<g&&u>co)this.aro(mez(A[0],C[0],u),mez(A[1],C[1],u),24,92+18*Math.sin(t*20+k),-2.3,2.3,q=>9*Math.sin(Math.PI*q)+.2,{l:.9,se:k+12,nu:k%2,he:.4,di},30);} this.zig(A,[mez(A[0],C[0],g),mez(A[1],C[1],g)],z,{w:7,am:96,ra:4,di:Math.max(di,co),l:.8}); }
   if(i>0){ this.estallido(C[0],C[1],i,1.75*Math.max(.6,e),115); if(t<1.75)for(let k=0;k<11;k++){const a=(k/10-.5)*3.6,L=(130+260*az(z+k))*e;this.pua(C[0],C[1],a,L,L*.07+5,(az(k)-.5)*.8,{lf:u=>1.3-1.2*u,se:k+z,nu:k%2,he:.6});} this.estrella(C[0],C[1],(400*(1-at(i,.12,.5))+130*(1-at(i,.6,.4)))*sal(i/.07)*e,0,{l:1.4,se:9,nu:1,he:1}); this.estrella(C[0],C[1],340*sal(i/.09)*(1-at(i,.2,.6))*e,.785,{l:1.4,se:10,nu:1,he:1}); for(let k=0;k<4;k++)this.onda(C[0],C[1],(300+120*k)*e,i-k*.12,.85,1,19-3*k,{nu:k%2,he:.5}); this.onda(c.x,c.y,460*e,i,.9,.18,14); } this.estrella(A[0],A[1],(80+90*v)*(1-at(t,1.7,.3)),t*2,{l:1.4,se:3,nu:1,he:1}); this.luz(f.mago,i>0?C[0]:A[0],i>0?C[1]:A[1],i>0?19*(1-di):3+9*v); },
+
+ /* para probar en el creador: un símbolo de luz en la varita, con tus colores */
+ pinta_muestra(f){ const t=f.t,A=this.tip(f),v=reb(t/.5),di=at(t,1.25,.55),k=f.g??=Math.floor(Math.random()*8); this.circ(A[0],A[1],98*v,1,t*1.5,sal(t/.5),{di},[5,6,7][k%3],2); this.glifo(A[0],A[1],38*v,k,Math.sin(t*3)*.12,{nu:1,he:.6,di},1,6); for(let q=0;q<6;q++){const a=q/6*6.283-t*2.1,r=150*v*(1+.35*di);this.glifo(A[0]+Math.cos(a)*r,A[1]+Math.sin(a)*r,14*v,k+q+1,a+1.57,{nu:q%2,he:.5,di:Math.max(di,1-at(t,.15+q*.05,.2))},1,2.6);} for(let q=0;q<14;q++){const T=(t*.8+az(q))%1,a=q*2.4+t*.8,r=40+170*T;this.estrella(A[0]+Math.cos(a)*r,A[1]+Math.sin(a)*r*.9-40*T,(16-9*T)*v*Math.sin(Math.PI*T),t*3+q,{l:1.4,se:q,nu:q%2,he:.7,di});} this.estrella(A[0],A[1],(64+10*Math.sin(t*9))*v*(1-di),t*.8,{l:1.4,se:4,nu:1,he:1}); if(t>1.25){const i=t-1.25;this.onda(A[0],A[1],210,i,.7,1,8);this.gotas(A[0],A[1],26,i,420,{a:-1.57,ab:5,g:170,se:3});} this.luz(f.mago,A[0],A[1],7*v*(1-di)); },
 
  /* ═══ DEFINITIVOS ═══ */
  pinta_aniquila(f){ const t=f.t,A=this.tip(f),C=this.viva(f,'pec'),c=this.cu(f),o=this.O(f.mago),z=Math.floor(t*21),v=sal(t/.5),cr=at(t,.80,1.15),g=sal((t-.74)/.13),co=sal((t-2.02)/.25),di=at(t,2.10,.4),i=t-2.0; this.una(f,'z',t>.86,()=>this.toca(f,'arrastrado',12)); this.una(f,'g',i>0,()=>{this.toca(f,'golpeado',26);f.riv.fl=1.5;}); if(t>.86&&t<2)this.golpe=Math.max(this.golpe||0,2.5+5*cr);
