@@ -521,3 +521,4 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 #defi.lista{box-shadow:0 0 0 1.5px #ffe3fa,0 0 20px 1px #b46bffb0}.comprando #defi{z-index:46}
 #pulso h2{animation-fill-mode:backwards}#stage:has(#pulso) #bandas{opacity:0}
 .resp .tmp{position:static!important;width:100%;translate:none}#pulso h2{top:668px}#pulso p{top:752px}
+.resp .tmp{margin:20px 0 0!important;left:auto!important;transform:none!important}
