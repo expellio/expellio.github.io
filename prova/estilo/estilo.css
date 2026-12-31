@@ -522,3 +522,4 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 #pulso h2{animation-fill-mode:backwards}#stage:has(#pulso) #bandas{opacity:0}
 .resp .tmp{position:static!important;width:100%;translate:none}#pulso h2{top:668px}#pulso p{top:752px}
 .resp .tmp{margin:20px 0 0!important;left:auto!important;transform:none!important}
+.msc_{font-size:17px;line-height:1.25;color:#cfc4e2;margin:4px 0 12px}

@@ -30,9 +30,9 @@ const D={
   fregar:{n:'Repartir Cartas',k:'tra',ini:1,a:'caldero',fx:{luz:2}},
   apuntes:{n:'Página Arrancada',k:'sab',ini:1,a:'pluma',fx:{poder:2}},
   infusion:{n:'Mesa de Pociones',k:'poc',ini:1,a:'tetera',fx:{vida:3}},
-  gato:{n:'Gato',k:'ali',ini:1,pv:1,fx:{imp:1}},
-  rata:{n:'Rata',k:'ali',ini:1,pv:2,fx:{vida:1}},
-  lechuza:{n:'Lechuza',k:'ali',ini:1,pv:2,fx:{luz:1}},
+  gato:{n:'Gato',k:'ali',ini:1,pv:3,fx:{imp:1}},
+  rata:{n:'Rata',k:'ali',ini:1,pv:3,fx:{vida:1}},
+  lechuza:{n:'Lechuza',k:'ali',ini:1,pv:3,fx:{luz:1}},
   /* ── hechizos: 6 de cada rareza, cada jugador elige 3 ── */
   /* comunes, quitan 1 */
   arcano:{n:'Vexaris',k:'hec',coste:1,r:'c',fx:{imp:1,luz:1}},
