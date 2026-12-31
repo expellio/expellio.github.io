@@ -344,3 +344,10 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 #crea{background:radial-gradient(ellipse 560px 90px at 480px 800px,color-mix(in srgb,var(--c0) 26%,transparent),transparent 72%)!important}#crea>input{top:840px;height:48px;left:320px;width:320px;font-size:26px}
 
 #crea .vol_{position:absolute;left:40px;top:28px;z-index:5}#crea .tit{left:42px;top:100px}
+
+/* varita: una luz por hechizo; al llenarse, salta su poder */
+.var_{position:absolute;left:326px;bottom:8px;display:flex;align-items:center;gap:4px;height:20px}#w1 .var_{left:auto;right:326px}.var_ .ic{width:19px;height:19px;margin-right:2px}.var_ i{width:11px;height:11px;border-radius:50%;background:#ffffff1c;border:1.5px solid #a08cd8;transition:.3s}.var_ i.x{background:#ffe08a;border-color:#fff;box-shadow:0 0 9px #ffc84a}.var_.casi .ic{animation:casi 1s infinite alternate;filter:drop-shadow(0 0 5px #ffd35a)}@keyframes casi{to{transform:scale(1.25)}}
+#hint .va_{border-color:#ffdf8a;color:#fff3cf}
+.antes .defs_ button{min-height:0;padding:9px 16px}
+.op.vara{height:61px}.lvar{gap:7px!important}
+.antes .lados button{height:66px}.antes .defs_ button{height:52px;padding:0 16px}.antes .caja{padding:14px 20px 14px}.antes .caja h3{margin:9px 0 5px}.antes .fila_ button{height:42px}

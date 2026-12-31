@@ -15,10 +15,10 @@ const CINE={ on:false,
 async function llega(i,h,ms,t=IMPACTO[h]){ const f0=performance.now(),idj=juego; await W(ms*.6); while(performance.now()-f0<ms*2.2+500){ if(idj!==juego)throw 'fin'; const f=S3.mags[i].fx.find(f=>f.tipo===h&&!f.corta); if(f&&f.t>=t-.01) return; await W(16); } }
 /* ataque de película: plano al que lanza, viaje a cámara lenta, impacto congelado */
 async function hechizaCine(j,h,casa){ const m=S3.magos[j.i],r=rival(j),p=CUERPO(j.i),q=CUERPO(r.i),v=.95,idj=juego; CINE.abre(casa); m.vel=m.vel2=v; m.ocupado=true; S3.mags[j.i].velFx=v; m.haz(h);
-  /* si ya lo has dibujado tú, el mago no repite la figura */ let cg=SALE[h]/v; if(j.dibujado){ const i=m.cola.findLastIndex(c=>c[4]); if(i>=0){ cg-=m.cola.slice(0,i+1).reduce((s,c)=>s+c[1],0)/v; m.cola=m.cola.slice(i+1); } j.dibujado=false; }
-  S.traza(HECHIZOS[h]?h:'ocaso',cg); m.brillo=5; m.agita=2; CINE.cam(p.x+(j.i?-70:70),p.y-40,1.75,Math.max(420,cg*620)); await W(Math.max(0,cg*1000-240));
-  const lejos=Math.abs(q.x-p.x)>760; CINE.cam((p.x*.35+q.x*.65),(p.y+q.y)/2-20,lejos?1.12:1.3,560); await llega(j.i,h,240,0); if(idj!==juego)return; m.ocupado=false; if(m.grita){m.grita=false;VOCES.lanza(j.i);} (VOZ[h]||{amanecer:VOZ.fulgor,eclipse:VOZ.ocaso}[h]||(()=>{}))(); if(h==='amanecer'){VOZ.alba();VOZ.ocaso();} if(h==='eclipse')VOZ.fulgor();
-  const real=Math.max(620,Math.min(1250,IMPACTO[h]/v*1500)); TIEMPO=IMPACTO[h]/v/(real/1000); setTimeout(()=>{ if(idj===juego) CINE.cam(q.x,q.y-10,1.55,real*.55,'ease-in'); },real*.45); await llega(j.i,h,real); await CINE.impacto(q.x,q.y,true); }
+  /* si ya lo has dibujado tú, el mago no repite la figura */ let cg=sale(j.i,h)/v; sinTrazo(j.i,m,h);
+  S.traza(h,Math.max(.2,cg)); m.brillo=5; m.agita=2; CINE.cam(p.x+(j.i?-70:70),p.y-40,1.75,Math.max(420,cg*620)); await W(Math.max(0,cg*1000-240));
+  const lejos=Math.abs(q.x-p.x)>760; CINE.cam((p.x*.35+q.x*.65),(p.y+q.y)/2-20,lejos?1.12:1.3,560); await llega(j.i,h,240,0); if(idj!==juego)return; m.ocupado=false; if(m.grita){m.grita=false;VOCES.lanza(j.i);} suena(h,v/1);
+  /* los largos van a su velocidad; los rápidos, a cámara lenta */ const real=Math.max(620,IMPACTO[h]/v*(IMPACTO[h]<.7?1500:1050)); TIEMPO=IMPACTO[h]/v/(real/1000); setTimeout(()=>{ if(idj===juego) CINE.cam(q.x,q.y-10,1.55,real*.55,'ease-in'); },real*.45); await llega(j.i,h,real); await CINE.impacto(q.x,q.y,true); }
 /* ── dibujar en el aire ── sigue la figura con el ratón o el dedo */
 const FIGURA=id=>figura(HZ[id]);
 function dibuja(j,fig,nom,casa){ if(SIM) return Promise.resolve('bien'); return new Promise(fin=>{ const N=90,B=Array.from({length:N+1},(_,i)=>TRAZO[fig](i/N)),xs=B.map(p=>p[0]),ys=B.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,e=Math.min(640/w,430/h),P=B.map(p=>[800+(p[0]-x0-w/2)*e*(j.i?-1:1),440+(p[1]-y0-h/2)*e]);

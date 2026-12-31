@@ -22,10 +22,10 @@ const LO={sD:dis(J.hoD,J.coD),fD:dis(J.coD,J.muD),sI:dis(J.hoI,J.coI),fI:dis(J.c
 const POSE={
  guardia:{c:[0,26],t:[3,2,0],D:[74,-14,-30],I:[126,104,96],pD:[690,1165,0],pI:[395,1158,2]},
  guardia2:{c:[-10,36],t:[5,4,-3],D:[79,-27,-46],I:[134,94,84],pD:[690,1165,0],pI:[395,1158,2]},
- serena:{c:[-8,-4],t:[-3,-3,-4],D:[58,-76,-91],I:[82,-6,-24],pD:[652,1165,0],pI:[492,1156,0]},
- serena2:{c:[-12,4],t:[-2,-2,-7],D:[62,-72,-86],I:[86,-2,-20],pD:[652,1165,0],pI:[492,1156,0]},
- alto:{c:[14,70],t:[-5,-6,-3],D:[-122,-24,8],I:[4,-6,-22],pD:[850,1165,0],pI:[345,1160,8]},
- alto2:{c:[4,84],t:[-7,-7,-1],D:[-117,-29,3],I:[9,-11,-29],pD:[850,1165,0],pI:[345,1160,8]},
+ serena:{c:[8,50],t:[2,1,-4],D:[40,-56,-32],I:[206,264,292],pD:[785,1165,0],pI:[358,1160,4]},
+ serena2:{c:[-6,60],t:[4,3,-6],D:[46,-48,-22],I:[202,256,282],pD:[785,1165,0],pI:[358,1160,4]},
+ alto:{c:[-10,70],t:[-4,-3,-2],D:[-100,-40,-6],I:[14,-20,-44],pD:[800,1165,0],pI:[340,1160,5]},
+ alto2:{c:[-20,82],t:[-6,-4,0],D:[-105,-45,-11],I:[19,-26,-52],pD:[800,1165,0],pI:[340,1160,5]},
  apunta:{c:[8,46],t:[2,1,-5],D:[4,-3,1],I:[128,86,80],pD:[800,1165,0],pI:[352,1160,6]},
  apunta2:{c:[0,56],t:[3,2,-7],D:[9,-7,-3],I:[124,80,74],pD:[800,1165,0],pI:[352,1160,6]},
  fiero:{c:[34,92],t:[14,11,-13],D:[28,-4,-6],I:[204,262,286],pD:[812,1165,0],pI:[326,1160,10]},
@@ -81,7 +81,7 @@ const POSE={
  tor2:{c:[-26,78],t:[-10,-28,-20],D:[8,52,60],I:[182,146,130],pD:[705,1163,0],pI:[350,1162,0]},
  zar1:{c:[84,196],t:[27,20,-14],D:[50,62,66],I:[166,204,214],pD:[900,1165,0],pI:[330,1160,26]}};
 /* cómo espera cada mago */
-const ESPERA=[{n:'Firme',t:'En guardia, sin tonterías',p:['guardia','guardia2']},{n:'Serena',t:'Varita recta ante la cara',p:['serena','serena2']},{n:'Amenazante',t:'Agachado y apuntándote',p:['fiero','fiero2']},{n:'Varita en alto',t:'La otra mano por delante',p:['alto','alto2']},{n:'Apuntando',t:'Brazo recto hacia el rival',p:['apunta','apunta2']}];
+const ESPERA=[{n:'Firme',t:'En guardia, sin tonterías',p:['guardia','guardia2']},{n:'Esgrima',t:'De lado, con el brazo atrás',p:['serena','serena2']},{n:'Amenazante',t:'Agachado y apuntándote',p:['fiero','fiero2']},{n:'Varita en alto',t:'Sobre la cabeza y apuntando',p:['alto','alto2']},{n:'Apuntando',t:'Brazo recto hacia el rival',p:['apunta','apunta2']}];
 /* [pose, segundos, tipo de avance(1 = golpe seco), qué pasa al empezar] */
 const GESTO={guardia:[['guardia',.45]],
  arrebata:[['flo',.20],['flo',.66,0,0,'lazo'],['atq0',.24],['atq0',.05],['atq1',.13,1],['atq1',1.05,0,'arrebata'],['guardia',.62]],
@@ -154,7 +154,7 @@ class Tinta{
  haz(n){ if(this.cae)return; this.gesto=n; this.suelta=null; if(this.disO<1)this.disO=n==='cura'&&!this.andar?.43:0; if(HECHIZOS[n])this.nucV=HECHIZOS[n].l||null; this.cola=GESTO[n].map(a=>[...a]); this.de=cop(this.ob); this.t=0; this.agita=Math.max(this.agita,.5); }
  efecto(e){ this.al?.(e); if(this.vel2)this.vel=this.vel2; this.brillo=3.6; const [a,x,y]={arrebata:[1.7,-50,-8],egida:[1.2,-26,-20],vahido:[1,-18,-14],llamarada:[1.8,-54,-14],marioneta:[1.2,-10,-34],zarzal:[1.8,-52,-10],ocaso:[2.6,-74,-20],tajo:[1.5,-40,-34],reves:[1.5,-30,38],alba:[1,-6,-40],cura:[.8,-8,-10],escarchas:[1.6,-46,-10],fulgor:[2,-20,-50],torbellino:[1.8,-60,-20],escudo:[1,-24,-14],lanza:[1.7,-50,-8],luna:[1.2,-26,-20],bandada:[2.2,-14,-62],zarzas:[2,-20,-54]}[e]||[1,-20,-20]; this.agita=a; this.vi=[x,y]; }
  paso(dt,T){ this.mo+=(this.mal-this.mo)*(1-Math.exp(-dt*2.2)); this.fr+=dt*(1+.8*this.mo); const f=this.f+T, O=this.ob, P=this.p;
-  if(this.cola.length){ const c=this.cola[0],[n,d,g]=c; if(c[3]){this.efecto(c[3]);c[3]=0;} this.t+=dt*this.vel; const dd=g?Math.max(d,.24):d,u=Math.min(1,this.t/dd),s3=u*u*(3-2*u),e=g?mez(s3,1-(1-u)**2,.55):mez(u,s3,.7); for(const k of CP)O[k].forEach((_,i)=>O[k][i]=mez(this.de[k][i],this.po(n,k,i),e)); if(c[4]){ floreo(c[4],POSE[n],O,u,this); if(c[4]!=='corazon'){ if(!this.tz||this.tz.c!==c)this.tz={c,P:[],t:0,fin:0,g:this.gesto}; } } if(u>=1){this.cola.shift();this.de=cop(O);this.t=0;if(!this.cola.length)this.gesto='guardia';} }
+  if(this.cola.length){ const c=this.cola[0],[n,d,g]=c; if(c[3]){this.efecto(c[3]);c[3]=0;} this.t+=dt*this.vel; const dd=g?Math.max(d,.24):d,u=Math.min(1,this.t/dd),s3=u*u*(3-2*u),e=g?mez(s3,1-(1-u)**2,.55):mez(u,s3,.7); for(const k of CP)O[k].forEach((_,i)=>O[k][i]=mez(this.de[k][i],this.po(n,k,i),e)); if(c[4]){ floreo(c[4],POSE[n],O,u,this); if(c[4]!=='corazon'&&!c[5]){ if(!this.tz||this.tz.c!==c)this.tz={c,P:[],t:0,fin:0,g:this.gesto}; } } if(u>=1){this.cola.shift();this.de=cop(O);this.t=0;if(!this.cola.length)this.gesto='guardia';} }
   else { const w=.5-.5*Math.cos(f*.55),z=1-Math.exp(-dt*2.4); for(const k of CP)O[k].forEach((_,i)=>O[k][i]=mez(O[k][i],mez(this.po('guardia',k,i),this.po('guardia',k,i,'guardia2'),w),z)); }
   const sub=Math.max(1,Math.ceil(dt/.017)),h=dt/sub; for(const k of CP){const [w,z]=MUE[k];O[k].forEach((o,i)=>{for(let s=0;s<sub;s++){this.ve[k][i]+=((o-P[k][i])*w*w-this.ve[k][i]*2*z*w)*h;P[k][i]+=this.ve[k][i]*h;}});}
   const e9=1-Math.exp(-dt*9); this.o??={...this.obj}; for(const k of ['x','y','s'])if(k!=='x'||!this.andar)this.o[k]=mez(this.o[k],this.obj[k],e9);

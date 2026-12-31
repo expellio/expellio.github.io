@@ -3,8 +3,8 @@
    fx = lo que hace: imp empuja · vida · escudo · luz monedas · roba cartas · mal maleficio al rival · hurta monedas · quita destierra una carta tuya · elige [una, otra]
    b = bando de la carta · extra = efecto de más si eres de ese bando o tienes un aliado suyo */
 const CASAS={
-  clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#c98a1c',c2:'#ffe9a8',o:'#4a2f06',def:{n:'Amanecer',h:'amanecer',fig:'caracol',txt:'Quita 6 de vida y recuperas 2',fx:{imp:6,vida:2}}},
-  oscu:{n:'Oscuridad',txt:'Maldiciones, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',def:{n:'Eclipse Total',h:'eclipse',fig:'astro',txt:'Quita 6 de vida y echa 2 maldiciones',fx:{imp:6,mal:2}}}
+  clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#c98a1c',c2:'#ffe9a8',o:'#4a2f06',defs:[{n:'Furia Arcana',h:'furia',t:'Tres rayos enormes'},{n:'Annihilatio',h:'aniquila',t:'Un rayo verde que no para'}],def:{txt:'Quita 6 de vida y recuperas 2',fx:{imp:6,vida:2}}},
+  oscu:{n:'Oscuridad',txt:'Maldiciones, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',defs:[{n:'Serpentia',h:'serpentia',t:'Una serpiente gigante'},{n:'Damnatio Aeterna',h:'condena',t:'Cadenas que salen del suelo'}],def:{txt:'Quita 6 de vida y echa 2 maldiciones',fx:{imp:6,mal:2}}}
 };
 const claro=k=>({clar:'#ffdf8a',oscu:'#c99bff'})[k], otro=k=>k==='clar'?'oscu':'clar';
 /* cada rareza pega lo suyo: común 1, rara 2, élite 3, legendaria 4 */
@@ -13,17 +13,17 @@ const TIPO={hec:{n:'Hechizo',s:'Hechizos',c:'#d63d3d',i:'varita',t:'Sale de tu v
 const VIDA=20, TOPE=8, ESMAX=8;
 /* lo que hace cada maldición en el siguiente turno de quien la recibe */
 const MALES={tropiezo:{n:'Tropiezo',txt:'Pierde 3 de vida al empezar',y:'Pierdes 3 de vida'},niebla:{n:'Niebla',txt:'Su primer hechizo pega 2 menos',y:'Tu primer hechizo pega 2 menos'},helada:{n:'Helada',txt:'No se puede curar',y:'No te puedes curar'},eco:{n:'Eco Burlón',txt:'Sus aliados no le ayudan',y:'Tus aliados no te ayudan'},titere:{n:'Títere',txt:'Solo puede usar 2 cartas',y:'Solo puedes usar 2 cartas'},ojo:{n:'Mal de Ojo',txt:'Cada hechizo que lance le quita 1 de vida',y:'Cada hechizo que lances te quita 1 de vida'}};
-/* cada varita ayuda en algo, siempre para bien. p = probabilidad en % cada vez que lanzas un hechizo de ataque (parar: cada vez que te dan un golpe) */
+/* cada varita tiene un poder fijo: se carga con tus hechizos y al lanzar el número n salta solo. Nada de suerte */
 const VARITAS=[
-  {n:'Roble Firme',e:'fuerza',p:15,t:'de quitar 1 de vida más'},
-  {n:'Garfio Ladrón',e:'hurta',p:70,t:'de llevarte 1 moneda'},
-  {n:'Ojo Atento',e:'carta',p:10,t:'de robar 1 carta'},
-  {n:'Runas de Vida',e:'vida',p:20,t:'de recuperar 1 de vida'},
-  {n:'La Guardiana',e:'escudo',p:25,t:'de ganar 1 de escudo'},
-  {n:'Espina Negra',e:'mal',p:12,t:'de echar una maldición'},
-  {n:'Aguja de Plata',e:'atra',p:50,t:'de atravesar el escudo'},
-  {n:'Raíz Viva',e:'para',p:20,t:'de parar 1 de cada golpe que te den'},
-  {n:'La Duelista',e:'dibujo',p:45,t:'de quitar 1 más con élites y legendarios'}];
+  {n:'Roble Firme',e:'fuerza',c:3,v:1,t:'uno quita 1 más',i:'imp'},
+  {n:'Garfio Ladrón',e:'hurta',c:2,v:3,t:'ganas 3 monedas',i:'luz'},
+  {n:'Ojo Atento',e:'carta',c:7,v:1,t:'robas 1 carta y la puedes usar',i:'roba'},
+  {n:'Runas de Vida',e:'vida',c:3,v:1,t:'recuperas 1 de vida',i:'vida'},
+  {n:'La Guardiana',e:'escudo',c:3,v:1,t:'ganas 1 de escudo',i:'escudo'},
+  {n:'Espina Negra',e:'mal',c:5,v:1,t:'echas una maldición al rival',i:'mal'},
+  {n:'Aguja de Plata',e:'atra',c:4,v:1,t:'uno quita 1 más y atraviesa escudos',i:'imp'},
+  {n:'Raíz Viva',e:'esquiva',c:7,v:1,t:'esquivas el próximo hechizo',i:'esquiva'},
+  {n:'La Duelista',e:'doble',c:5,v:1,t:'uno quita el doble',i:'varita'}], CADA=v=>`Cada ${v.c} hechizos,`;
 const D={
   /* las de empezar */
   guardia:{n:'Escudo de Luna',k:'esc',ini:1,fx:{escudo:3}},
@@ -33,34 +33,35 @@ const D={
   gato:{n:'Gato',k:'ali',ini:1,pv:1,fx:{imp:1}},
   rata:{n:'Rata',k:'ali',ini:1,pv:2,fx:{vida:1}},
   lechuza:{n:'Lechuza',k:'ali',ini:1,pv:2,fx:{luz:1}},
-  /* ── hechizos: 6 de cada rareza, cada jugador elige 3 ── comunes, quitan 1 */
-  tajo:{n:'Tajo',k:'hec',coste:1,r:'c',fx:{imp:1,luz:1}},
-  reves:{n:'Revés',k:'hec',coste:1,r:'c',fx:{imp:1,escudo:1}},
-  arrebato:{n:'Arrebato',k:'hec',coste:1,r:'c',fx:{imp:1,hurta:1}},
-  torbellino:{n:'Torbellino',k:'hec',coste:1,r:'c',fx:{imp:1,roba:1}},
-  chispa:{n:'Chispa',k:'hec',coste:1,r:'c',fx:{imp:1,poder:1}},
-  viento:{n:'Corte de Viento',k:'hec',coste:1,r:'c',fx:{elige:[{imp:1},{escudo:3}]}},
+  /* ── hechizos: 6 de cada rareza, cada jugador elige 3 ── */
+  /* comunes, quitan 1 */
+  arcano:{n:'Vexaris',k:'hec',coste:1,r:'c',fx:{imp:1,luz:1}},
+  atadura:{n:'Vinculum',k:'hec',coste:1,r:'c',fx:{imp:1,hurta:1}},
+  empuje:{n:'Repulsio',k:'hec',coste:1,r:'c',fx:{elige:[{imp:1},{escudo:3}]}},
+  espectral:{n:'Sectaris',k:'hec',coste:1,r:'c',fx:{imp:1,roba:1}},
+  sello:{n:'Ignis Sigillum',k:'hec',coste:1,r:'c',fx:{imp:1,escudo:1}},
+  electro:{n:'Fulminis',k:'hec',coste:1,r:'c',fx:{imp:1,poder:1}},
   /* raros, quitan 2 */
-  fulgor:{n:'Fulgor',k:'hec',coste:2,r:'r',fx:{imp:2,luz:1}},
-  llamarada:{n:'Llamarada',k:'hec',coste:2,r:'r',fx:{imp:2,roba:1}},
-  vahidos:{n:'Vahído',k:'hec',coste:2,r:'r',fx:{imp:2,mald:'niebla'}},
-  escarchas:{n:'Escarcha',k:'hec',b:'clar',coste:2,r:'r',fx:{imp:2},extra:{escudo:3}},
-  rafaga:{n:'Ráfaga Dorada',k:'hec',b:'clar',coste:2,r:'r',fx:{imp:2},extra:{vida:2}},
-  garra:{n:'Garra de Sombra',k:'hec',b:'oscu',coste:2,r:'r',fx:{imp:2},extra:{hurta:1,roba:1}},
+  marioneta:{n:'Marionettum',k:'hec',coste:2,r:'r',fx:{imp:2,mald:'niebla'}},
+  prision:{n:'Crystallum',k:'hec',b:'clar',coste:2,r:'r',fx:{imp:2},extra:{escudo:3}},
+  grilletes:{n:'Catena Obscura',k:'hec',b:'oscu',coste:2,r:'r',fx:{imp:2},extra:{hurta:1,roba:1}},
+  lazo:{n:'Serpentis Vincula',k:'hec',coste:2,r:'r',fx:{imp:2,luz:1}},
+  danza:{n:'Spinae',k:'hec',coste:2,r:'r',fx:{imp:2,roba:1}},
+  energia:{n:'Fulmen Arcanum',k:'hec',b:'clar',coste:2,r:'r',fx:{imp:2},extra:{vida:2}},
   /* élite, quitan 3 y se dibujan */
-  zarzas:{n:'Bosque de Espinas',k:'hec',coste:3,r:'e',fx:{imp:3,escudo:2}},
-  cristales:{n:'Lluvia de Cristal',k:'hec',coste:3,r:'e',fx:{imp:3,roba:1}},
-  azul:{n:'Fuego Azul',k:'hec',coste:3,r:'e',fx:{imp:3,poder:1}},
-  hilos:{n:'Hilos de Plata',k:'hec',coste:3,r:'e',fx:{imp:3,mald:'eco'}},
-  lanza:{n:'Lanza de Luz',k:'hec',b:'clar',coste:3,r:'e',fx:{imp:3},extra:{vida:3}},
-  zarzales:{n:'Zarzal',k:'hec',b:'oscu',coste:3,r:'e',fx:{imp:3},extra:{mal:1,hurta:1}},
+  juicio:{n:'Tempestas Fulminis',k:'hec',coste:3,r:'e',fx:{imp:3,roba:1}},
+  ruptura:{n:'Fractura Arcana',k:'hec',b:'oscu',coste:3,r:'e',fx:{imp:3},extra:{mal:1,hurta:1}},
+  trampa:{n:'Vincula Mortis',k:'hec',coste:3,r:'e',fx:{imp:3,mald:'eco'}},
+  perforante:{n:'Lux Perforans',k:'hec',b:'clar',coste:3,r:'e',fx:{imp:3},extra:{vida:3}},
+  cortes:{n:'Sectum Furor',k:'hec',coste:3,r:'e',fx:{imp:3,escudo:2}},
+  espiral:{n:'Turbinis',k:'hec',coste:3,r:'e',fx:{imp:3,poder:1}},
   /* legendarios, quitan 4 y se dibujan */
-  marioneta:{n:'La Marioneta',k:'hec',coste:4,r:'l',fx:{imp:4,mald:'titere'}},
-  tormenta:{n:'Gran Tormenta',k:'hec',coste:4,r:'l',fx:{imp:4,roba:2}},
-  cero:{n:'Cero Absoluto',k:'hec',coste:4,r:'l',fx:{imp:4,mald:'helada'}},
-  dragon:{n:'Fuego de Dragón',k:'hec',coste:4,r:'l',fx:{imp:4,mald:'tropiezo'}},
-  dorada:{n:'Lanza del Alba',k:'hec',b:'clar',coste:4,r:'l',fx:{imp:4},extra:{vida:3}},
-  ocaso:{n:'Ocaso',k:'hec',b:'oscu',coste:4,r:'l',fx:{imp:4},extra:{mal:2}},
+  simbolos:{n:'Sigillum Arcanum',k:'hec',b:'oscu',coste:4,r:'l',fx:{imp:4},extra:{mal:2}},
+  ejecucion:{n:'Astralis Ruina',k:'hec',b:'clar',coste:4,r:'l',fx:{imp:4},extra:{vida:3}},
+  carmesi:{n:'Tempestas Rubra',k:'hec',coste:4,r:'l',fx:{imp:4,roba:2}},
+  carcel:{n:'Stasis Aeterna',k:'hec',coste:4,r:'l',fx:{imp:4,mald:'titere'}},
+  fuegosol:{n:'Sol Ignis',k:'hec',coste:4,r:'l',fx:{imp:4,mald:'tropiezo'}},
+  impacto:{n:'Impetus Maximus',k:'hec',coste:4,r:'l',fx:{imp:4,mald:'helada'}},
   /* escudos */
   velo:{n:'Velo de Humo',k:'esc',coste:3,r:'c',fx:{esquiva:1}},
   muralla:{n:'Muralla de Tinta',k:'esc',coste:3,r:'r',fx:{escudo:7}},
