@@ -256,7 +256,7 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 .ef.k-poder b{font-size:25px;width:auto;min-width:72px}.efs.n1 .ef.k-poder b{font-size:44px}.efs.n1:has(+.com) .ef.k-poder b,.efs.n1:has(+.cada) .ef.k-poder b{font-size:33px}.ef.k-poder .ic{width:24px;height:24px}.efs.n2 .ef.k-poder span{font-size:14.5px}
 .mtx small{display:block;font-size:14px;font-weight:800;color:#ffb0e4;margin-bottom:5px}.mtx{font-size:20px}
 #cards .card[data-p]:after{content:attr(data-p);position:absolute;right:-12px;top:128px;min-width:50px;height:50px;border-radius:25px;display:grid;place-items:center;background:#2f74d8;border:3px solid #fff;color:#fff;font:700 34px/1 'Grenze Gotisch',serif;box-shadow:0 0 22px #5aa8ff}
-.mald{position:absolute;top:132px;display:flex;flex-direction:column;gap:6px;z-index:21}#m0{left:460px;top:20px}#m1{right:460px;top:20px;align-items:flex-end}.mald span{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;border-radius:16px;background:#4a0f3ae8;border:1.5px solid #ff7fd4;font-size:16px;font-weight:800;color:#fff;white-space:nowrap}.mald .pod{background:#12336ee8;border-color:#7fc0ff}.mald .ic{width:20px;height:20px}.cine .mald,.comprando .mald{opacity:0}
+.mald{position:absolute;top:132px;display:flex;flex-direction:column;gap:6px;z-index:21}#m0{left:460px;top:20px}#m1{right:460px;top:20px;align-items:flex-end}.mald button{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;border-radius:16px;background:#4a0f3ae8;border:1.5px solid #ff7fd4;font-size:16px;font-weight:800;color:#fff;white-space:nowrap}.mald .pod{background:#12336ee8;border-color:#7fc0ff}.mald .ic{width:20px;height:20px}.cine .mald,.comprando .mald{opacity:0}
 .tip4.seis{grid-template-columns:repeat(3,1fr)}#rul{max-width:1240px}.tipos button{padding:0 13px;font-size:17.5px;height:46px}
 
 /* ═════════════ fondo a oscuras: manda la aurora; los árboles gigantes solo asoman por los lados ═════════════ */
@@ -465,8 +465,8 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 #mazo .mz{border:0;border-radius:6px;background:radial-gradient(circle at 50% 50%,#8a63ff,#0000 60%),#120b28;box-shadow:inset 0 0 0 1px #c9b0ff,5px 4px 0 -1px #120b28,5px 4px 0 0 #8f7bd0,0 0 18px #7a4be070}#mazo:hover b{color:#fff;text-shadow:0 0 12px #b48cff}
 .med{border:0;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 30%,#fff),0 0 20px 1px var(--c)}.med.act{box-shadow:0 0 0 2px #fff,0 0 28px 4px #a98bff}
 .med em{border:0;background:#0d0a1e;box-shadow:0 0 0 1.5px #ffb3e6,0 0 10px #ff8fd8;color:#ffd9f3;line-height:28px}
-.mald span{border:0;border-radius:0;background:linear-gradient(90deg,#5a1247f0 55%,#5a124700);padding-right:30px;box-shadow:inset 2px 0 0 #ff96e2}.mald .pod{background:linear-gradient(90deg,#14376ef0 55%,#14376e00);box-shadow:inset 2px 0 0 #8fd0ff}.mald .esq_{background:linear-gradient(90deg,#3a2470f0 55%,#3a247000)}
-#m1 span{background:linear-gradient(270deg,#5a1247f0 55%,#5a124700);padding:0 8px 0 30px;box-shadow:inset -2px 0 0 #ff96e2}#m1 .pod{background:linear-gradient(270deg,#14376ef0 55%,#14376e00);box-shadow:inset -2px 0 0 #8fd0ff}
+.mald button{border:0;border-radius:0;background:linear-gradient(90deg,#5a1247f0 55%,#5a124700);padding-right:30px;box-shadow:inset 2px 0 0 #ff96e2}.mald .pod{background:linear-gradient(90deg,#14376ef0 55%,#14376e00);box-shadow:inset 2px 0 0 #8fd0ff}.mald .esq_{background:linear-gradient(90deg,#3a2470f0 55%,#3a247000)}
+#m1 button{background:linear-gradient(270deg,#5a1247f0 55%,#5a124700);padding:0 8px 0 30px;box-shadow:inset -2px 0 0 #ff96e2}#m1 .pod{background:linear-gradient(270deg,#14376ef0 55%,#14376e00);box-shadow:inset -2px 0 0 #8fd0ff}
 #diario b{font:700 20px/1 'Grenze Gotisch',serif;color:#ffa9bb}#diario span{border:0;border-radius:0;box-shadow:inset 2px 0 0 #ff7f98;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 48%,#0a0716f0),#0a071600)}
 #defi,#defi.ft{border:0;border-radius:18px;box-shadow:0 0 0 1.5px #ffd6f6,0 0 44px #b46bff}
 .defs_ .ft{border-radius:16px}
@@ -487,7 +487,7 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 #dice span{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 60px;font-size:22px;font-weight:800;color:#fff;text-shadow:0 1px 4px #000;background:var(--hilo) 0 100%/100% 3px no-repeat,linear-gradient(90deg,#0a071600,#0a0716f2 18% 82%,#0a071600)}#dice .ic{width:25px;height:25px;flex:none;filter:drop-shadow(0 0 6px var(--k))}.cine #dice,.dibujando #dice{opacity:0}
 .flo{font:700 50px/1 'Grenze Gotisch',serif;text-shadow:0 2px 4px #000,0 0 18px #000;display:flex;align-items:center;gap:4px}.flo .ic{width:38px;height:38px}
 .mald em{font:800 14px/1 'Alegreya Sans',sans-serif;font-style:normal;color:#ffb8ea;padding-left:4px}#m1 em{text-align:right;padding:0 4px 0 0}
-.mald span{padding-right:18px}#m1 span{padding-left:18px}
+.mald button{padding-right:18px}#m1 button{padding-left:18px}
 /* los estados, junto a los aliados de cada uno: así el centro queda libre para la frase */
 #m0{left:116px;top:228px}#m1{right:116px;top:228px}
 /* antes de empezar se ve el mundo: nubes, pueblo y árboles; al salir el logo se apagan */
@@ -495,3 +495,15 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 .mundo:has(#title.espera) #nubes{opacity:.30}.mundo:has(#title.espera) #bruma{opacity:.17}.mundo:has(#title.espera) #pueblo{opacity:.82}.mundo:has(#title.espera) #pueblo img{filter:brightness(.55)}.mundo:has(#title.espera) #pueblo:before{opacity:.35}.mundo:has(#title.espera) #arboles{opacity:.92}.mundo:has(#title.espera) #arboles img{filter:brightness(.30) saturate(.8)}
 .play:after{inset:-300px -900px}
 .med em{box-shadow:0 0 0 1.5px #7dffc0,0 0 10px #3fe39a;color:#dcffee}
+/* — el definitivo, siempre en su sitio encima de las monedas: apagado, cargándose, encendido — */
+#defi,#defi.ft{left:18px;right:auto;top:520px;width:200px;min-height:0;height:116px;padding:58px 8px 0;border-radius:16px;overflow:hidden;text-align:center;filter:saturate(.35) brightness(.78);box-shadow:0 0 0 1px #c4a8ff50;cursor:default;transition:filter .5s,box-shadow .5s,scale .2s,opacity .3s}
+#defi b{font-size:25px}#defi small{margin-top:3px;font-size:13.5px;line-height:1.05}#defi>i{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,#7a4be0,#c98bff 60%,#7fe0ff);transition:width .5s}
+#defi.espera{filter:saturate(.75) brightness(.85)}#defi.lista{filter:none;cursor:pointer;box-shadow:0 0 0 1.5px #ffe3fa,0 0 38px 4px #b46bff;animation:llama 1.7s ease-in-out infinite alternate}#defi.lista:hover{scale:1.05;filter:brightness(1.12)}#defi.usada{filter:grayscale(1) brightness(.38)}
+#defi:hover:not(.lista){filter:saturate(.35) brightness(.78)}#defi.espera:hover{filter:saturate(.75) brightness(.85)!important}#defi.usada:hover{filter:grayscale(1) brightness(.38)!important}
+@keyframes llama{from{opacity:.88}to{opacity:1}}.cine #defi,.dibujando #defi{opacity:0;animation:none!important}@media(prefers-reduced-motion:reduce){#defi{animation:none!important}}
+/* — tocar un estado enseña de dónde sale — */
+.mald button{cursor:pointer;font-family:'Alegreya Sans',sans-serif;transition:filter .15s}.mald button:hover{filter:brightness(1.35)}
+#previa{position:absolute;z-index:710;width:230px;display:grid;justify-items:center;gap:26px;animation:entra_ .22s both}#previa p{font:800 18px/1.15 'Alegreya Sans',sans-serif;color:#fff;text-align:center;text-shadow:0 1px 4px #000,0 0 10px #000}#previa .sc{width:200px;height:280px}#previa .sc .card{transform:none}#previa:before{content:'';position:absolute;inset:-26px -34px;z-index:-1;border-radius:30px;background:radial-gradient(closest-side,#05030cf5 72%,#05030c00)}
+#previa .otra{width:210px;height:150px;border-radius:16px;background:#120b28 50%/cover;box-shadow:0 0 0 1.5px #d9c6ff,0 0 30px #8f6bff80;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:12px;text-align:center}#previa .otra b{font:700 24px/1 'Grenze Gotisch',serif}#previa .otra small{font-size:15px;line-height:1.15}#previa .otra img{width:180px;margin:auto}
+/* en la entrada el paisaje se ve abajo; de la mitad para arriba, casi negro, para que los magos destaquen */
+#stage:after{content:'';position:absolute;left:-400px;right:-400px;z-index:1;pointer-events:none;top:-300px;height:1500px;background:linear-gradient(180deg,#010106e6 0,#010106e0 48%,#01010680 62%,#01010600 76%);opacity:0;transition:opacity 2.4s ease}#stage:has(#title.espera):after{opacity:1}
