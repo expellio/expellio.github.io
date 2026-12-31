@@ -512,3 +512,5 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 /* en la entrada el paisaje se ve abajo; de la mitad para arriba, casi negro, para que los magos destaquen */
 #stage:after{content:'';position:absolute;left:-400px;right:-400px;z-index:1;pointer-events:none;top:-300px;height:1500px;background:linear-gradient(180deg,#010106b8 0,#01010690 34%,#01010640 56%,#01010600 74%);opacity:0;transition:opacity 1.6s ease}#stage:has(#title.espera):after{opacity:1}
 .mundo:has(#title:not(.listo)):not(:has(#title.espera)) .capa,#stage:has(#title:not(.listo)):not(:has(#title.espera)):after{transition-delay:.75s}
+/* el vuelo de la estrella */
+.play .estela{position:absolute;inset:auto;left:-740px;top:-20px;width:2400px;height:900px;pointer-events:none}.play canvas{will-change:transform}

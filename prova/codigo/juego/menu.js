@@ -216,7 +216,8 @@ const VIAJE={ curva:'cubic-bezier(.56,.03,.2,1)', capas:{'#tres':3.1,'#fx':3.1,'
     $('#delante')?.animate([{transform:'scale(3.4)',opacity:0},{transform:'scale(2.5)',opacity:1,offset:.25},{transform:'scale(1.35)',opacity:1,offset:.62},{transform:'scale(1.02)',opacity:0}],o).finished.then(()=>$('#delante')?.remove(),()=>0);
     $('#tres').animate([{opacity:0},{opacity:0,offset:.34},{opacity:1,offset:.56},{opacity:1}],{duration:2100,easing:'linear'});
     /* el paisaje sigue encendido mientras pasa y se apaga al llegar */ for(const [q,v] of [['#nubes',.34],['#bruma',.19],['#pueblo',.86],['#arboles',.9]])$(q)?.animate([{opacity:v},{opacity:v,offset:.42},{}],{duration:2600,easing:'linear'});
-    /* la estrella se queda lejos, justo donde van a chocar los hechizos */ s.querySelector('.play canvas').animate([{transform:'none',opacity:1},{transform:'translateY(-64px) scale(.2)',opacity:1,offset:.72},{transform:'translateY(-64px) scale(.12)',opacity:0}],{duration:2000,easing:this.curva,fill:'both'}); } };
+    /* la estrella echa a volar y pasa de largo; el mundo se balancea un poco con ella */ s.querySelector('.play').vuela(); campanas([1568,2093,2637,3136],.09,{d:.8,v:.045}); setTimeout(()=>{ if(s.isConnected)soplo(420,3200,.55,{v:.2,q:1,a:.3}); },1150);
+    for(const [q,k] of [['#nubes',.5],['#pueblo',.8],['#bruma',.9],['#arboles',1],['#tres',1.1]])$(q)?.animate([{rotate:'0deg'},{rotate:1.5*k+'deg',offset:.34},{rotate:-1.3*k+'deg',offset:.7},{rotate:'0deg'}],{duration:2300,easing:'ease-in-out'}); } };
 /* la coreografía */
 async function baile(s){ const M=S3.magos, sal_=()=>{ if(!s.classList.contains('listo'))prisa=true; }; let prisa=false; const E=async ms=>{ const t=performance.now(); while(!prisa&&performance.now()-t<ms) await W(40); await W(0); };
   const nace=()=>{ s.classList.add('listo'); INTRO=true; };
