@@ -427,11 +427,11 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 .mbt:disabled:before,.mbt:disabled:hover:before{background:var(--nie);opacity:.6}.mbt:disabled:after,.mbt:disabled:hover:after{background:var(--hilo) 0 0/100% 4px no-repeat,var(--hilo) 0 100%/100% 4px no-repeat;opacity:.22;inset:0}.mbt:disabled small{background:none;color:#b7a9d8;padding:0 0 0 4px;font-size:15px}
 .mbt small.sob_{right:24px;top:-9px;background:#e9dcff;color:#24104e}
 /* entrada: una luz entre las dos varitas */
-.play{display:block;left:340px;top:-70px;width:920px;height:660px;translate:none;border:0;border-radius:0;background:none;box-shadow:none;opacity:0;visibility:hidden;transition:opacity .55s,scale .55s,visibility .55s;scale:1.25}
+.play{display:block;left:340px;top:20px;width:920px;height:660px;translate:none;border:0;border-radius:0;background:none;box-shadow:none;opacity:0;visibility:hidden;transition:opacity .55s,scale .55s,visibility .55s;scale:1.25}
 #title.espera .play{display:block;opacity:1;visibility:visible;scale:1}.play:hover{scale:1;filter:none}
 .play canvas{position:absolute;inset:0;width:100%;height:100%}
 .play:after{content:'';position:absolute;inset:-400px -900px;}
-.play b{left:0;right:0;top:470px;text-align:center;font:700 52px/1 'Grenze Gotisch',serif;color:#fff;text-shadow:0 0 22px #b48cff,0 0 46px #7a4dff,0 1px 6px #000;transition:letter-spacing .4s,text-shadow .3s}.play b:after{content:'';position:absolute;left:50%;top:60px;width:380px;height:26px;translate:-50% 0;background:var(--rub) 50%/100% 100% no-repeat;opacity:.8}
+.play b{left:0;right:0;top:500px;text-align:center;font:700 52px/1 'Grenze Gotisch',serif;color:#fff;text-shadow:0 0 22px #b48cff,0 0 46px #7a4dff,0 1px 6px #000;transition:letter-spacing .4s,text-shadow .3s}.play b:after{content:'';position:absolute;left:50%;top:60px;width:380px;height:26px;translate:-50% 0;background:var(--rub) 50%/100% 100% no-repeat;opacity:.8}
 .play:hover b,.play:focus-visible b{letter-spacing:.05em;text-shadow:0 0 22px #e6d2ff,0 0 60px #9a6cff,0 1px 6px #000}
 /* — paneles — */
 .pan,.caja,.ov .pan{border:0;border-radius:22px;background:linear-gradient(180deg,#150d2ef0,#0a0716f2);box-shadow:inset 0 0 0 1px #c4a8ff2e,inset 0 1px 0 #d9c6ff70,0 0 60px #6a3fe026}
@@ -490,9 +490,13 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 .mald button{padding-right:18px}#m1 button{padding-left:18px}
 /* los estados, junto a los aliados de cada uno: así el centro queda libre para la frase */
 #m0{left:116px;top:228px}#m1{right:116px;top:228px}
-/* antes de empezar se ve el mundo: nubes, pueblo y árboles; al salir el logo se apagan */
-.capa{transition:opacity 2.4s ease}#pueblo img,#arboles img{transition:filter 2.4s ease}
-.mundo:has(#title.espera) #nubes{opacity:.30}.mundo:has(#title.espera) #bruma{opacity:.17}.mundo:has(#title.espera) #pueblo{opacity:.82}.mundo:has(#title.espera) #pueblo img{filter:brightness(.55)}.mundo:has(#title.espera) #pueblo:before{opacity:.35}.mundo:has(#title.espera) #arboles{opacity:.92}.mundo:has(#title.espera) #arboles img{filter:brightness(.30) saturate(.8)}
+/* el paisaje: misma luz de siempre, pero solo se cambia la opacidad (los filtros animados van a tirones) */
+.capa{transition:opacity 1.7s ease}#pueblo img{filter:brightness(.55)}#arboles img{filter:brightness(.30) saturate(.75)}
+.mundo #pueblo,.mundo:has(#mesa:not(.hid)) #pueblo{opacity:.175}.mundo #arboles{opacity:.31}.mundo:has(#mesa:not(.hid)) #arboles{opacity:.255}
+.mundo:has(#title.espera) #nubes{opacity:.34}.mundo:has(#title.espera) #bruma{opacity:.19}.mundo:has(#title.espera) #pueblo{opacity:.86}.mundo:has(#title.espera) #pueblo:before{opacity:.3}.mundo:has(#title.espera) #arboles{opacity:.9}
+#stage:has(#title.espera) #tres{opacity:0}
+#delante{position:absolute;left:-400px;top:-300px;width:2400px;height:1500px;z-index:3;pointer-events:none;opacity:0;transform-origin:50% 50%;will-change:transform,opacity}#delante img{position:absolute;width:1300px;top:-200px;left:-330px;filter:brightness(.36) saturate(.8)}#delante img.inv{left:auto;right:-330px}
+.play{transition:visibility 2.2s}#title.espera .play{transition:none}.play b{transition:opacity .35s,letter-spacing .4s,text-shadow .3s}#title:not(.espera) .play{opacity:1;pointer-events:none;scale:1}#title:not(.espera) .play b{opacity:0}#title.ya .play{display:none!important}
 .play:after{inset:-300px -900px}
 .med em{box-shadow:0 0 0 1.5px #7dffc0,0 0 10px #3fe39a;color:#dcffee}
 /* — el definitivo, siempre en su sitio encima de las monedas: apagado, cargándose, encendido — */
@@ -506,4 +510,5 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 #previa{position:absolute;z-index:710;width:230px;display:grid;justify-items:center;gap:26px;animation:entra_ .22s both}#previa p{font:800 18px/1.15 'Alegreya Sans',sans-serif;color:#fff;text-align:center;text-shadow:0 1px 4px #000,0 0 10px #000}#previa .sc{width:200px;height:280px}#previa .sc .card{transform:none}#previa:before{content:'';position:absolute;inset:-26px -34px;z-index:-1;border-radius:30px;background:radial-gradient(closest-side,#05030cf5 72%,#05030c00)}
 #previa .otra{width:210px;height:150px;border-radius:16px;background:#120b28 50%/cover;box-shadow:0 0 0 1.5px #d9c6ff,0 0 30px #8f6bff80;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:12px;text-align:center}#previa .otra b{font:700 24px/1 'Grenze Gotisch',serif}#previa .otra small{font-size:15px;line-height:1.15}#previa .otra img{width:180px;margin:auto}
 /* en la entrada el paisaje se ve abajo; de la mitad para arriba, casi negro, para que los magos destaquen */
-#stage:after{content:'';position:absolute;left:-400px;right:-400px;z-index:1;pointer-events:none;top:-300px;height:1500px;background:linear-gradient(180deg,#010106e6 0,#010106e0 48%,#01010680 62%,#01010600 76%);opacity:0;transition:opacity 2.4s ease}#stage:has(#title.espera):after{opacity:1}
+#stage:after{content:'';position:absolute;left:-400px;right:-400px;z-index:1;pointer-events:none;top:-300px;height:1500px;background:linear-gradient(180deg,#010106b8 0,#01010690 34%,#01010640 56%,#01010600 74%);opacity:0;transition:opacity 1.6s ease}#stage:has(#title.espera):after{opacity:1}
+.mundo:has(#title:not(.listo)):not(:has(#title.espera)) .capa,#stage:has(#title:not(.listo)):not(:has(#title.espera)):after{transition-delay:.75s}
