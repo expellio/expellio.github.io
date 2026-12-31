@@ -5,7 +5,7 @@ const NUBE=(()=>{ const URL_=window.NUBE_URL||'https://sxgmucqfmbtejkpnyrsu.supa
     const t=await r.text(); let j=null; try{j=t?JSON.parse(t):null;}catch{} if(!r.ok) throw {estado:r.status,txt:ERR[j?.error_code||j?.code]||'Algo ha fallado. Vuelve a probar en un momento'}; return j; }
   const toma=j=>pon({a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000,id:j.user.id,correo:j.user.email});
   let ren=null; const token=async()=>{ if(!ses)throw {txt:'Tienes que entrar otra vez',estado:401}; if(Date.now()>ses.x) await (ren??=pide('/auth/v1/token?grant_type=refresh_token',{d:{refresh_token:ses.r}}).then(toma).catch(e=>{ if(!e.red&&e.estado<500)pon(null); throw e; }).finally(()=>ren=null)); return ses.a; };
-  return { get lista(){return !!URL_;}, get ses(){return ses;},
+  return { get lista(){return !!URL_&&!window.PROVA;}, get ses(){return ses;},
     /* devuelve false si Supabase pide confirmar el correo antes de entrar */
     async registra(correo,clave){ const j=await pide('/auth/v1/signup',{d:{email:correo,password:clave}}); if(!j.access_token)return false; toma(j); return true; },
     async entra(correo,clave){ toma(await pide('/auth/v1/token?grant_type=password',{d:{email:correo,password:clave}})); },

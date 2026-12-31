@@ -1,8 +1,8 @@
 /* ═════════════ MUÑECO DE TINTA ═════════════
    Coordenadas = píxeles del dibujo montado (1407×1287). El sitio de cada pieza está en PIEZAS_META. */
-const CAPAS=['capa','pieI','musloI','rodillaI','pieD','musloD','rodillaD','varita','manoD','brazoD','hombroD','torso','manoI','brazoI','hombroI','broche','bufanda','cabeza','gafas','sombrero'];
+const CAPAS=['capa','pieD','musloD','rodillaD','pieI','musloI','rodillaI','varita','manoD','brazoD','hombroD','torso','manoI','brazoI','hombroI','broche','bufanda','cabeza','gafas','sombrero'];
 /* cuánto oscurece cada pieza lo que tapa: sin esto lo blanco de detrás se come el dibujo de delante */
-const TAPA={varita:0,manoD:.3,manoI:.6,brazoI:.6,hombroI:.6,pieI:.2,musloI:.35,rodillaI:.55,pieD:.55,musloD:.6,rodillaD:.55,torso:.75,brazoD:.55,hombroD:.6,broche:.88,capa:.9,bufanda:.9,cabeza:.8,gafas:.5,sombrero:.92};
+const TAPA={varita:0,manoD:.3,manoI:.6,brazoI:.6,hombroI:.6,pieD:.2,musloD:.35,rodillaD:.55,pieI:.6,musloI:.65,rodillaI:.65,torso:.75,brazoD:.55,hombroD:.6,broche:.88,capa:.9,bufanda:.9,cabeza:.8,gafas:.5,sombrero:.92};
 const J={pel:[555,650],cin:[555,500],cue:[534,186],nuc:[545,250],bro:[425,318],hoD:[640,325],coD:[722,478],muD:[968,573],hoI:[425,330],coI:[335,480],muI:[322,682],caD:[628,672],roD:[660,850],toD:[655,1165],caI:[500,672],roI:[482,838],toI:[405,1152]};
 /* eje y radios: lo que queda lejos del hueso ondea como tela */
 const EJE={hombroD:['hoD','coD',52,120],hombroI:['hoI','coI',50,115],brazoD:['coD','muD',36,120],brazoI:['coI','muI',42,110],musloD:['caD','roD',62,150],musloI:['caI','roI',62,150],rodillaD:['roD','toD',48,105],rodillaI:['roI','toI',48,105],pieD:['roD','toD',44,95],pieI:['roI','toI',44,95]};
@@ -149,7 +149,7 @@ class Tinta{
     if(k==='torso')d=y>560?suav(70,170,Math.hypot((x-560)*.9,Math.max(0,y-640))):0; if(k==='musloD'||k==='musloI')d=Math.max(d,suav(930,1060,y)); if((k==='pieD'||k==='pieI')&&y>1130)d=0; if(k==='brazoI')d*=1-suav(600,670,y);
     if(TELA[k])d=TELA[k][v](me.tw*q/NU,me.th*j/NV); if(me.rot){const g=gira([x,y],[me.rot[1],me.rot[2]],me.rot[0]*gr);x=g[0];y=g[1];} pr.push([x,y]); W.push(d); }
    this.mallas.push({k,id,im,pr,W,q:pr.map(a=>[...a]),v:pr.map(()=>[0,0]),nuevo:true}); }
-  const mv=PIEZAS_META['varita_'+(m.varita+1)]; this.pv=gira(mv.punta,[mv.rot[1],mv.rot[2]],mv.rot[0]*gr); this.gorro=m.sombrero?PIEZAS_META['sombrero_'+m.sombrero].ala:0; }
+  const mv=PIEZAS_META['varita_'+(m.varita+1)]; this.pv=gira(mv.punta,[mv.rot[1],mv.rot[2]],mv.rot[0]*gr); /* el sombrero esconde el pelo de arriba; la bandana lo deja a la vista */ this.gorro=m.sombrero&&m.sombrero!==5?PIEZAS_META['sombrero_'+m.sombrero].ala:0; }
  sufre(n){ this.fl=Math.max(this.fl,.75); this.agita=Math.max(this.agita,1.6); if(this.ocupado||this.esc)return; this.vel=1; this.haz(n); }
  haz(n){ if(this.cae)return; this.gesto=n; this.suelta=null; if(this.disO<1)this.disO=n==='cura'&&!this.andar?.43:0; if(HECHIZOS[n])this.nucV=HECHIZOS[n].l||null; this.cola=GESTO[n].map(a=>[...a]); this.de=cop(this.ob); this.t=0; this.agita=Math.max(this.agita,.5); }
  efecto(e){ this.al?.(e); if(this.vel2)this.vel=this.vel2; this.brillo=3.6; const [a,x,y]={arrebata:[1.7,-50,-8],egida:[1.2,-26,-20],vahido:[1,-18,-14],llamarada:[1.8,-54,-14],marioneta:[1.2,-10,-34],zarzal:[1.8,-52,-10],ocaso:[2.6,-74,-20],tajo:[1.5,-40,-34],reves:[1.5,-30,38],alba:[1,-6,-40],cura:[.8,-8,-10],escarchas:[1.6,-46,-10],fulgor:[2,-20,-50],torbellino:[1.8,-60,-20],escudo:[1,-24,-14],lanza:[1.7,-50,-8],luna:[1.2,-26,-20],bandada:[2.2,-14,-62],zarzas:[2,-20,-54]}[e]||[1,-20,-20]; this.agita=a; this.vi=[x,y]; }

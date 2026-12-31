@@ -374,3 +374,5 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 /* suelo del perfil: se desliza lo mismo que avanzan los pies */
 #suelo{position:absolute;left:-560px;top:733px;width:2720px;height:409px;overflow:hidden;pointer-events:none}#suelo canvas{display:block;will-change:transform;animation:anda 4.52s linear infinite;animation-name:anda}@keyframes anda{to{transform:translate3d(-708px,0,0)}}
 #ops .prb{width:100%;height:58px;margin:2px 0 22px;font-size:22px}
+
+.ret.cara_{background-size:cover!important;background-position:50% 38%}
