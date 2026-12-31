@@ -4,8 +4,8 @@ const CALLE={ w:1640, x:-20, y:-14, f:1640/2720 }; /* el dibujo mide 2720×1530 
 /* zona = esquinas de cada tienda en el dibujo · p = puerta · luz = de qué color es su magia */
 const TIENDAS=[
   {k:'ropa',n:'Ropa',t:'Sombreros, capas y túnicas',luz:'#ffb27a',p:[412,1000],zona:[[84,100],[758,180],[716,1378],[102,1456]],abre:()=>tienda('ropa')},
-  {k:'varitas',n:'Varitas',t:'Abre muy pronto',luz:'#b9a4ff',p:[968,1040],zona:[[758,180],[1169,103],[1128,1353],[716,1378]]},
-  {k:'pociones',n:'Pociones',t:'Abre muy pronto',luz:'#7dffb8',p:[1571,1010],zona:[[1256,107],[1662,171],[1643,1384],[1220,1300]]},
+  {k:'varitas',n:'Varitas',t:'Pruébalas antes de comprar',luz:'#b9a4ff',p:[968,1040],zona:[[758,180],[1169,103],[1128,1353],[716,1378]],abre:()=>tienda('varitas')},
+  {k:'pociones',n:'Pociones',t:'Ven a mirar',luz:'#7dffb8',p:[1571,1010],zona:[[1256,107],[1662,171],[1643,1384],[1220,1300]],abre:()=>pocimas()},
   {k:'cartas',n:'Cartas',t:'Abre muy pronto',luz:'#ff9be0',p:[1920,1030],zona:[[1662,171],[2098,92],[2058,1405],[1643,1384]]},
   {k:'escobas',n:'Escobas',t:'Pruébalas antes de comprar',luz:'#8fd0ff',p:[2453,1060],zona:[[2098,92],[2680,30],[2684,1343],[2058,1405]],abre:()=>tienda('escobas')}];
 /* rótulos: la tabla de cada fachada tal como está dibujada, para que la letra huya con ella · [x izq, arriba, abajo, x der, arriba, abajo, clara, aire entre letras] */
