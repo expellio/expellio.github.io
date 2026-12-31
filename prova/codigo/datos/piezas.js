@@ -52,7 +52,8 @@ const PIEZAS_IMG={
  "escoba_2": "imagenes/personaje/escoba_2.webp?v=280b983c",
  "escoba_3": "imagenes/personaje/escoba_3.webp?v=fdb4e3bd",
  "escoba_4": "imagenes/personaje/escoba_4.webp?v=a57b75f0",
- "escoba_5": "imagenes/personaje/escoba_5.webp?v=6998ea92"
+ "escoba_5": "imagenes/personaje/escoba_5.webp?v=6998ea92",
+ "varita_10": "imagenes/personaje/varita_10.webp?v=887f3c6c"
 },
 PIEZAS_META={"torso_1": {"w": 304.1, "h": 583.9, "tw": 548, "th": 1052, "x": 381.6, "y": 176.4},
  "torso_2": {"w": 313.0, "h": 602.2, "tw": 564, "th": 1085, "x": 357.4, "y": 178.7, "ala": 182},
@@ -106,4 +107,5 @@ PIEZAS_META={"torso_1": {"w": 304.1, "h": 583.9, "tw": 548, "th": 1052, "x": 381
  "escoba_2": {"w": 1190, "h": 224.1, "tw": 2613, "th": 492, "x": -67.9, "y": 587.0, "asa": [765.1, 702.4]},
  "escoba_3": {"w": 1190, "h": 218.8, "tw": 2480, "th": 456, "x": -67.9, "y": 593.7, "asa": [765.1, 693.0]},
  "escoba_4": {"w": 1190, "h": 194.7, "tw": 2567, "th": 420, "x": -67.9, "y": 610.2, "asa": [765.1, 703.1]},
- "escoba_5": {"w": 1190, "h": 199.9, "tw": 2500, "th": 420, "x": -67.9, "y": 605.9, "asa": [765.1, 699.0]}};
+ "escoba_5": {"w": 1190, "h": 199.9, "tw": 2500, "th": 420, "x": -67.9, "y": 605.9, "asa": [765.1, 699.0]},
+ "varita_10": {"w": 305.2, "h": 17.0, "tw": 550, "th": 31, "x": 978.0, "y": 597.0, "rot": [-3, 1003, 606], "punta": [1282.5, 602.5]}};

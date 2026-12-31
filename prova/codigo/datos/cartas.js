@@ -23,7 +23,8 @@ const VARITAS=[
   {n:'Espina Negra',e:'mal',c:5,v:1,t:'echas una maldición al rival',i:'mal'},
   {n:'Aguja de Plata',e:'atra',c:4,v:1,t:'uno quita 1 más y atraviesa escudos',i:'imp'},
   {n:'Raíz Viva',e:'esquiva',c:7,v:1,t:'esquivas el próximo hechizo',i:'esquiva'},
-  {n:'La Duelista',e:'doble',c:5,v:1,t:'uno quita el doble',i:'varita'}], CADA=v=>`Cada ${v.c} hechizos,`;
+  {n:'La Duelista',e:'doble',c:5,v:1,t:'uno quita el doble',i:'varita'},
+  /* la que te elige al empezar */ {n:'Primera Chispa',e:'fuerza',c:5,v:1,t:'uno quita 1 más',i:'imp'}], CADA=v=>`Cada ${v.c} hechizos,`;
 const D={
   /* las de empezar */
   guardia:{n:'Escudo Espejo',k:'esc',ini:1,fx:{escudo:3}},
