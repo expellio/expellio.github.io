@@ -342,3 +342,5 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 
 /* el mago posa sobre su base */
 #crea{background:radial-gradient(ellipse 560px 90px at 480px 800px,color-mix(in srgb,var(--c0) 26%,transparent),transparent 72%)!important}#crea>input{top:840px;height:48px;left:320px;width:320px;font-size:26px}
+
+#crea .vol_{position:absolute;left:40px;top:28px;z-index:5}#crea .tit{left:42px;top:100px}
