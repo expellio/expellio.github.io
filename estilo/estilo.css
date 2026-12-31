@@ -339,3 +339,6 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 /* creador con más piezas */
 #ops{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8d7be8 #0000;padding-right:6px}.rej.cabeza .op{height:180px}.rej.cabeza .op img{height:150px}.rej.sombrero{grid-template-columns:repeat(3,1fr)}.rej.sombrero .op{height:180px}.rej.sombrero .op img{width:100%;height:150px;object-fit:contain;padding:0 6px}.rej.acc{grid-template-columns:repeat(4,1fr)}.rej.acc .op{height:128px}.rej.acc .op img{height:112px;object-fit:contain;padding:0 4px}
 .rej.acc .op.nada{grid-column:auto;font-size:16px}.rej.acc .op{height:114px}.rej.acc .op img{height:98px}.rej.acc+h3,#ops h3{margin:6px 0 8px}
+
+/* el mago posa sobre su base */
+#crea{background:radial-gradient(ellipse 560px 90px at 480px 800px,color-mix(in srgb,var(--c0) 26%,transparent),transparent 72%)!important}#crea>input{top:840px;height:48px;left:320px;width:320px;font-size:26px}
