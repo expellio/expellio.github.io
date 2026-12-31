@@ -6,10 +6,10 @@ const CINE={ on:false,
   cam(x,y,z,ms,curva='cubic-bezier(.3,.7,.2,1)'){ const tx=Math.max(-(z-1)*800,Math.min((z-1)*800,(800-x)*z)), ty=Math.max(-(z-1)*450,Math.min((z-1)*450,(440-y)*z)); this.v=[x,y,z,tx,ty]; for(const [q,k] of [['#tres',1],['#fx',1],['#auro',.15],['#estr',.12],['#nubes',.18],['#pueblo',.24],['#bruma',.3],['#arboles',.42]]){ const e=$(q); if(!e)continue; e.style.transition=`scale ${ms}ms ${curva},translate ${ms}ms ${curva}`; e.style.scale=1+(z-1)*k; e.style.translate=`${tx*k}px ${ty*k}px`; } },
   /* dónde cae en pantalla un punto de la escena */
   pan(x,y){ const [,,z,tx,ty]=this.v; return [800+z*(x-800)+tx,450+z*(y-450)+ty]; },
-  abre(casa){ this.on=true; $('#stage').classList.add('cine'); if(casa){ AURORA.color(BANDO[casa]); AURORA.pon(true); } MUSICA.baja?.(.35); },
+  abre(casa){ this.on=true; this.len=lento; lento=1; $('#stage').classList.add('cine'); if(casa){ AURORA.color(BANDO[casa]); AURORA.pon(true); } MUSICA.baja?.(.35); },
   /* fogonazo con líneas de velocidad y un instante congelado */
   async impacto(x,y,fuerte){ const [X,Y]=this.pan(x,y),e=$('#fogonazo'); e.style.setProperty('--x',X+'px'); e.style.setProperty('--y',Y+'px'); e.className=''; e.offsetWidth; e.className=fuerte?'va fuerte':'va'; TIEMPO=.02; AURORA.f=1.4; await W(fuerte?190:120); TIEMPO=.24; },
-  async cierra(ms=700){ TIEMPO=1; this.cam(800,440,1,ms,'cubic-bezier(.5,0,.2,1)'); AURORA.pon(false); MUSICA.baja?.(1); await W(ms*.6); $('#stage').classList.remove('cine'); this.on=false; },
+  async cierra(ms=700){ TIEMPO=1; this.cam(800,440,1,ms,'cubic-bezier(.5,0,.2,1)'); AURORA.pon(false); MUSICA.baja?.(1); await W(ms*.6); $('#stage').classList.remove('cine'); this.on=false; lento=this.len||1; },
   limpia(){ TIEMPO=1; if(this.on||this.v){ for(const q of ['#tres','#fx','#auro','#estr','#nubes','#pueblo','#bruma','#arboles']){const e=$(q); if(e){e.style.transition='';e.style.scale='';e.style.translate='';}} } this.on=false; this.v=null; $('#stage').classList.remove('cine','dibujando'); const f=$('#fogonazo'); if(f)f.className=''; MUSICA.baja?.(1); } };
 /* espera a que el hechizo llegue de verdad, por el reloj de la escena y no por el del ordenador */
 async function llega(i,h,ms,t=IMPACTO[h]){ const f0=performance.now(),idj=juego; await W(ms*.6); while(performance.now()-f0<ms*2.2+500){ if(idj!==juego)throw 'fin'; const f=S3.mags[i].fx.find(f=>f.tipo===h&&!f.corta); if(f&&f.t>=t-.01) return; await W(16); } }

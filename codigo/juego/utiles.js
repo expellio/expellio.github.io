@@ -1,5 +1,5 @@
 /* ═════════════ UTILIDADES ═════════════ */
 const $=s=>document.querySelector(s), rnd=n=>Math.floor(Math.random()*n), mezcla=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}, limpio=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let SIM=false, juego=0, uid=0, G=null, escala=1, bloqueado=true, lento=1; const MANO=5, ATQS=2, TIENDA=4, CARGA=12; /* cartas por turno, cuántas son ataques, cartas a la venta y lo que cuesta cargar el definitivo */
+let SIM=false, juego=0, uid=0, G=null, escala=1, bloqueado=true, lento=1; const USOS=3, MANO=5, ATQS=2, TIENDA=4, CARGA=12; /* cartas por turno, cuántas son ataques, cartas a la venta y lo que cuesta cargar el definitivo */
 const W=ms=>{ if(SIM) return Promise.resolve(); const id=juego; return new Promise((r,j)=>setTimeout(()=>id===juego?r():j('fin'),ms*lento)); };
 const mem={get(k){try{return localStorage.getItem('duelo.'+k);}catch{return null;}},set(k,v){try{localStorage.setItem('duelo.'+k,v);}catch{} if(/^(col|est|mago2)/.test(k))this.oye?.();}}, visto={};
