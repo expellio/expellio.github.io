@@ -582,3 +582,9 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 @media(prefers-reduced-motion:reduce){.rueda_,.rueda_ img,.rsp_{animation:none}}
 .ov:has(.falta_){background:#06030ff5}.falta_ h2{font-size:64px}.falta_ p{font-size:22px;color:#e0d6f5}
 #crea.elec .preg_ h3{font-size:32px!important}#crea.elec .preg_ .gran_{font-size:52px!important}
+.dosc_ .op{cursor:default}.dosc_ .op:hover{background:linear-gradient(#1a1233,#0b0818)}.dosc_ .ya{opacity:.55}.dosc_ .ya small{color:#9ceaff}.falta_ .fin{width:100%;margin-top:6px}
+/* la caja de la varita */
+.elg_ img{display:block;width:100%}.estu_{position:absolute;left:910px;top:361px;width:660px;height:78px;pointer-events:none;z-index:5}.estu_>*{position:absolute}.estu_ canvas{left:0;top:0;width:100%;height:100%}.estu_ .bas_{filter:drop-shadow(0 16px 20px #000c)}.estu_ .tap_{will-change:transform;filter:drop-shadow(0 5px 5px #0009)}.estu_.tras .tap_{z-index:-1;filter:brightness(.62)}
+.estu_ img{left:50%;top:46%;width:468px;translate:-50% -50%}.estu_ i{left:4%;right:4%;top:10%;height:72%;background:radial-gradient(closest-side,#fff6,#cda8ff70 40%,#8fd8ff00);mix-blend-mode:screen;opacity:0;transition:opacity .7s}.estu_.abre i{opacity:1}.estu_.mia i{opacity:.35}
+.estu_ u{left:6%;right:6%;bottom:56%;height:330px;background:linear-gradient(0deg,#d9c2ffb0,#a98bff40 34%,#7fd8ff14 66%,#0000);clip-path:polygon(9% 100%,91% 100%,112% 0,-12% 0);-webkit-mask:linear-gradient(90deg,#0000,#000 28% 72%,#0000);mask:linear-gradient(90deg,#0000,#000 28% 72%,#0000);opacity:0;transform:scaleY(.2);transform-origin:50% 100%;transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.3,1);z-index:-2}.estu_.abre u{opacity:.85;transform:none}.mia_ .estu_ u{opacity:.16}
+.mia_ .preg_{justify-content:flex-start;padding-top:392px}
