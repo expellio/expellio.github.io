@@ -47,7 +47,12 @@ const PIEZAS_IMG={
  "bufanda_4": "imagenes/personaje/bufanda_4.webp?v=483a98f2",
  "bufanda_5": "imagenes/personaje/bufanda_5.webp?v=ae3eebfc",
  "gafas_1": "imagenes/personaje/gafas_1.webp?v=b111da55",
- "capa_1": "imagenes/personaje/capa_1.webp?v=a9722526"
+ "capa_1": "imagenes/personaje/capa_1.webp?v=a9722526",
+ "escoba_1": "imagenes/personaje/escoba_1.webp?v=7db36039",
+ "escoba_2": "imagenes/personaje/escoba_2.webp?v=280b983c",
+ "escoba_3": "imagenes/personaje/escoba_3.webp?v=fdb4e3bd",
+ "escoba_4": "imagenes/personaje/escoba_4.webp?v=a57b75f0",
+ "escoba_5": "imagenes/personaje/escoba_5.webp?v=6998ea92"
 },
 PIEZAS_META={"torso_1": {"w": 304.1, "h": 583.9, "tw": 548, "th": 1052, "x": 381.6, "y": 176.4},
  "torso_2": {"w": 313.0, "h": 602.2, "tw": 564, "th": 1085, "x": 357.4, "y": 178.7, "ala": 182},
@@ -96,4 +101,9 @@ PIEZAS_META={"torso_1": {"w": 304.1, "h": 583.9, "tw": 548, "th": 1052, "x": 381
  "bufanda_4": {"w": 607.9, "h": 217.9, "tw": 1141, "th": 409, "x": 61.3, "y": 174.1, "ala": 254},
  "bufanda_5": {"w": 669.5, "h": 160.5, "tw": 1231, "th": 295, "x": 17.1, "y": 186.2, "ala": 246},
  "gafas_1": {"w": 130.2, "h": 131.3, "tw": 230, "th": 232, "x": -108.5, "y": -72.2, "ala": 0},
- "capa_1": {"w": 970.0, "h": 813.2, "tw": 1986, "th": 1665, "x": -322.0, "y": 196.0, "ala": 196}};
+ "capa_1": {"w": 970.0, "h": 813.2, "tw": 1986, "th": 1665, "x": -322.0, "y": 196.0, "ala": 196},
+ "escoba_1": {"w": 1190, "h": 186.2, "tw": 2569, "th": 402, "x": -67.9, "y": 611.0, "asa": [765.1, 693.2]},
+ "escoba_2": {"w": 1190, "h": 224.1, "tw": 2613, "th": 492, "x": -67.9, "y": 587.0, "asa": [765.1, 702.4]},
+ "escoba_3": {"w": 1190, "h": 218.8, "tw": 2480, "th": 456, "x": -67.9, "y": 593.7, "asa": [765.1, 693.0]},
+ "escoba_4": {"w": 1190, "h": 194.7, "tw": 2567, "th": 420, "x": -67.9, "y": 610.2, "asa": [765.1, 703.1]},
+ "escoba_5": {"w": 1190, "h": 199.9, "tw": 2500, "th": 420, "x": -67.9, "y": 605.9, "asa": [765.1, 699.0]}};

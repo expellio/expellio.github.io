@@ -3,9 +3,9 @@
    Hoy el invitado se guarda en este navegador; cuando haya sesión, ese mismo paquete irá a la base de datos. */
 const EST0=()=>({duelos:0,victorias:0,racha:0,mejor:0,amigo:0,usos:{}}), EST=(()=>{ let e={}; try{e=JSON.parse(mem.get('est')||'{}');}catch{} if(e.usos&&mem.get('nom')!=='2')e.usos=renombra(e.usos); mem.set('nom','2'); return {...EST0(),...e}; })();
 const CUENTA={ tipo:null, estado:'', get dentro(){ return !!this.tipo; },
-  progreso(){ return {v:1,nom:2,col:COL.v,magos:sel.p,mazos:COL.maz,cartas:COL.c,sobres:COL.sob,estadisticas:EST}; },
-  aplica(p){ if(p?.v!==1)return false; const c=JSON.parse(JSON.stringify(p)); (c.magos||[]).slice(0,2).forEach((m,i)=>mem.set('mago2.'+i,JSON.stringify(m))); sel.p=[perfil(0),perfil(1)]; Object.assign(COL,saneaCol({v:c.col,nom:c.nom,maz:c.mazos,c:c.cartas||{},sob:c.sobres??3})); Object.assign(EST,EST0(),c.estadisticas); if(c.nom!==2)EST.usos=renombra(EST.usos); this.guarda(); return true; },
-  guarda(){ mem.set('est',JSON.stringify(EST)); guardaCol(); sel.p.forEach((p,i)=>mem.set('mago2.'+i,JSON.stringify(p))); },
+  progreso(){ return {v:1,nom:2,col:COL.v,magos:sel.p,mazos:COL.maz,cartas:COL.c,sobres:COL.sob,estadisticas:EST,bolsa:BOL}; },
+  aplica(p){ if(p?.v!==1)return false; const c=JSON.parse(JSON.stringify(p)); (c.magos||[]).slice(0,2).forEach((m,i)=>mem.set('mago2.'+i,JSON.stringify(m))); Object.assign(BOL,saneaBol(c.bolsa)); sel.p=[perfil(0),perfil(1)]; Object.assign(COL,saneaCol({v:c.col,nom:c.nom,maz:c.mazos,c:c.cartas||{},sob:c.sobres??3})); Object.assign(EST,EST0(),c.estadisticas); if(c.nom!==2)EST.usos=renombra(EST.usos); this.guarda(); return true; },
+  guarda(){ mem.set('est',JSON.stringify(EST)); guardaCol(); guardaBol(); sel.p.forEach((p,i)=>mem.set('mago2.'+i,JSON.stringify(p))); },
   usa(id){ EST.usos[id]=(EST.usos[id]||0)+1; },
   acaba(gana,amigo){ if(amigo)EST.amigo++; else { EST.duelos++; if(gana){ EST.victorias++; EST.racha++; EST.mejor=Math.max(EST.mejor,EST.racha); } else EST.racha=0; } this.guarda(); },
   invitado(){ if(mem.get('dueno')&&!mem.get('pend')) this.suelta(); this.tipo='invitado'; },
