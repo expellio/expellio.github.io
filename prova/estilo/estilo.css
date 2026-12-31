@@ -544,3 +544,4 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 .ent_{position:absolute;margin-left:400px!important;translate:-50% 0;padding:9px 40px 10px;font:800 20px/1 'Alegreya Sans',sans-serif;color:#fff;white-space:nowrap;pointer-events:none;opacity:0;text-shadow:0 1px 4px #000,0 0 14px var(--l);background:var(--hilo) 0 100%/100% 3px no-repeat,linear-gradient(90deg,#07051200,#070512d8 24% 76%,#07051200);transition:opacity .25s}.ent_.ve{opacity:1}.ent_.no{color:#cfc3ea}.ent_.no_{animation:nono .4s}@keyframes nono{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
 #mercado:after{transition:opacity .75s .42s}
 .esc_ .sa_.z_ab{opacity:.5}
+#perfil .pest_{left:738px;gap:0}#perfil .pest_ button{padding:0 14px;font-size:17px}#perfil .pest_ button:disabled small{display:none}
