@@ -3,10 +3,10 @@
    fx = lo que hace: imp empuja · vida · escudo · luz monedas · roba cartas · mal maleficio al rival · hurta monedas · quita destierra una carta tuya · elige [una, otra]
    b = bando de la carta · extra = efecto de más si eres de ese bando o tienes un aliado suyo */
 const CASAS={
-  clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#c98a1c',c2:'#ffe9a8',o:'#4a2f06',defs:[{n:'Furia Arcana',h:'furia',t:'Tres rayos enormes'},{n:'Annihilatio',h:'aniquila',t:'Un rayo verde que no para'}],def:{txt:'Quita 6 de vida y recuperas 2',fx:{imp:6,vida:2}}},
+  clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#3a9cc4',c2:'#dbf7ff',o:'#0a3346',defs:[{n:'Furia Arcana',h:'furia',t:'Tres rayos enormes'},{n:'Annihilatio',h:'aniquila',t:'Un rayo verde que no para'}],def:{txt:'Quita 6 de vida y recuperas 2',fx:{imp:6,vida:2}}},
   oscu:{n:'Oscuridad',txt:'Maldiciones, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',defs:[{n:'Serpentia',h:'serpentia',t:'Una serpiente gigante'},{n:'Damnatio Aeterna',h:'condena',t:'Cadenas que salen del suelo'}],def:{txt:'Quita 6 de vida y echa 2 maldiciones',fx:{imp:6,mal:2}}}
 };
-const claro=k=>({clar:'#ffdf8a',oscu:'#c99bff'})[k], otro=k=>k==='clar'?'oscu':'clar';
+const claro=k=>({clar:'#a6ecff',oscu:'#c99bff'})[k], otro=k=>k==='clar'?'oscu':'clar';
 /* cada rareza pega lo suyo: común 1, rara 2, élite 3, legendaria 4 */
 const RAR={c:{n:'Común',copias:3},r:{n:'Rara',copias:2},e:{n:'Élite',copias:2},l:{n:'Legendaria',copias:2}};
 const TIPO={hec:{n:'Hechizo',s:'Hechizos',c:'#d63d3d',i:'varita',t:'Sale de tu varita, cada uno con su magia'},sab:{n:'Sabiduría',s:'Sabiduría',c:'#2f74d8',i:'libro',t:'Tu próximo hechizo hace más daño'},tra:{n:'Trabajo',s:'Trabajos',c:'#b9790f',i:'luz',t:'Te da monedas para la tienda'},ali:{n:'Aliado',s:'Aliados',c:'#7d4fdc',i:'pata',t:'Se queda y ayuda hasta que lo derriban'},poc:{n:'Poción',s:'Pociones',c:'#1f9a5a',i:'frasco',t:'Te cura'},esc:{n:'Escudo',s:'Escudos',c:'#6f7fa8',i:'escudo',t:'Para golpes y dura hasta que se gasta'},mal:{n:'Maldición',s:'Maldiciones',c:'#a3237f',i:'ojo',t:'Fastidia el próximo turno del rival'}};
@@ -96,14 +96,14 @@ const D={
   ojos:{n:'Mal de Ojo',k:'mal',b:'oscu',coste:3,r:'e',a:'eclipse',fx:{mald:'ojo'},extra:{roba:1}}
 };
 const ICO={
-  varita:'<path d="M4 21 16.500 7.500" stroke="#ffd9a0" stroke-width="3.200" stroke-linecap="round"/><path d="M18 1.500 19.300 4.700 22.500 6 19.300 7.300 18 10.500 16.700 7.300 13.500 6 16.700 4.700Z" fill="#fff"/><circle cx="9" cy="6" r="1.400" fill="#fff"/>',
+  varita:'<path d="M4 21 16.500 7.500" stroke="#e3ccff" stroke-width="3.200" stroke-linecap="round"/><path d="M18 1.500 19.300 4.700 22.500 6 19.300 7.300 18 10.500 16.700 7.300 13.500 6 16.700 4.700Z" fill="#fff"/><circle cx="9" cy="6" r="1.400" fill="#fff"/>',
   libro:'<path d="M12 6C9 4 5.500 3.800 2 4.800V19c3.500-1 7-.8 10 1.200 3-2 6.500-2.200 10-1.200V4.800C18.500 3.800 15 4 12 6Z" fill="#fff"/><path d="M12 6v14M5 9c1.700-.3 3.200-.2 4.600.4M5 12.500c1.700-.3 3.200-.2 4.600.4M19 9c-1.700-.3-3.200-.2-4.600.4M19 12.500c-1.700-.3-3.200-.2-4.600.4" stroke="#2f74d8" stroke-width="1.400" fill="none"/>',
   frasco:'<path d="M9 2h6v2l-1 1v4l5.500 9.500A2.400 2.400 0 0 1 17.400 22H6.600a2.400 2.400 0 0 1-2.100-3.500L10 9V5L9 4Z" fill="#eafff2"/><path d="M8.300 14h7.400l2.600 4.600a1.200 1.200 0 0 1-1 1.900H6.700a1.200 1.200 0 0 1-1-1.900Z" fill="#2fd07c"/>',
   ojo:'<path d="M1.500 12C5 6.500 8.500 4.500 12 4.500S19 6.500 22.500 12C19 17.500 15.500 19.500 12 19.500S5 17.500 1.500 12Z" fill="#fff"/><circle cx="12" cy="12" r="5" fill="#a3237f"/><ellipse cx="12" cy="12" rx="1.500" ry="4" fill="#12040f"/>',
   doble:'<path d="M7 1.500 13 8.500H9.800V13H4.200V8.500H1ZM17 9 23 16h-3.200v5.500h-5.600V16H11Z" fill="#7fc0ff"/>',
   esquiva:'<path d="M2 8c4-4 7 3 11-1 2-2 5-2 8 0M2 13c4-4 7 3 11-1 2-2 5-2 8 0M2 18c4-4 7 3 11-1 2-2 5-2 8 0" fill="none" stroke="#c9b2ff" stroke-width="2.600" stroke-linecap="round"/>',
   poder:'<path d="M12 1.500 20 10h-4.500v5h-7v-5H4Z" fill="#7fc0ff"/><path d="M8.500 17.500h7M8.500 21h7" stroke="#7fc0ff" stroke-width="2.600" stroke-linecap="round"/>',
-  luz:'<circle cx="12" cy="12" r="10.500" fill="#e2a73a"/><circle cx="12" cy="12" r="8.300" fill="#ffd976"/><path d="M12 5.500 13.700 10.300 18.500 12 13.700 13.700 12 18.500 10.300 13.700 5.500 12 10.300 10.300Z" fill="#a66d12"/>',
+  luz:'<circle cx="12" cy="12" r="10.500" fill="#b78bf0"/><circle cx="12" cy="12" r="8.600" fill="#ffe6fa"/><path d="M12 5.500 13.700 10.300 18.500 12 13.700 13.700 12 18.500 10.300 13.700 5.500 12 10.300 10.300Z" fill="#8a4fc4"/>',
   imp:'<path d="M14.500 1 4 13.600h6.300L8.600 23 20 9.600h-6.700Z" fill="#ff7a6b"/>',
   vida:'<path d="M12 21.600C4 16 1.600 11.700 1.600 8.100 1.600 4.900 4 2.900 6.700 2.900c2.200 0 4 1.200 5.300 3.300 1.300-2.100 3.100-3.300 5.300-3.300 2.700 0 5.100 2 5.100 5.200 0 3.600-2.400 7.900-10.400 13.500Z" fill="#6fe39a"/>',
   roba:'<rect x="3" y="5" width="11" height="16" rx="2" fill="#6085ff"/><rect x="9" y="2.500" width="11.500" height="16.500" rx="2" fill="#dfe8ff"/><path d="M14.700 7v7.500M11 10.800h7.500" stroke="#3a49a8" stroke-width="2.200"/>',
@@ -111,12 +111,12 @@ const ICO={
   lia:'<rect x="4" y="2" width="13" height="18" rx="2.200" fill="#d9b3ff"/><path d="M7 11h7" stroke="#4a1d78" stroke-width="2.600" stroke-linecap="round"/><circle cx="18" cy="18" r="5" fill="#ff5f7a"/><path d="M15.500 18h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
   pata:'<g fill="#fff"><ellipse cx="12" cy="16.500" rx="5.600" ry="4.800"/><circle cx="5" cy="10.500" r="2.300"/><circle cx="9.400" cy="6.200" r="2.500"/><circle cx="14.600" cy="6.200" r="2.500"/><circle cx="19" cy="10.500" r="2.300"/></g>',
   mal:'<path d="M12 2c5.600 0 8.500 3.800 8.500 8.600V22l-2.900-2.300L14.900 22 12 19.700 9.100 22l-2.700-2.300L3.500 22V10.600C3.500 5.800 6.400 2 12 2Z" fill="#d9a8ff"/><circle cx="8.700" cy="10.500" r="1.900" fill="#1a1030"/><circle cx="15.300" cy="10.500" r="1.900" fill="#1a1030"/>',
-  hurta:'<circle cx="9" cy="13" r="8" fill="#e2a73a"/><circle cx="9" cy="13" r="5.800" fill="#ffd976"/><path d="M14 5h7m0 0-3-3m3 3-3 3" fill="none" stroke="#ff7d9a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>',
+  hurta:'<circle cx="9" cy="13" r="8" fill="#b78bf0"/><circle cx="9" cy="13" r="6" fill="#ffe6fa"/><path d="M14 5h7m0 0-3-3m3 3-3 3" fill="none" stroke="#ff7d9a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>',
   sombra:'<path d="M12 2c5.600 0 8.500 3.800 8.500 8.600V22l-2.900-2.300L14.900 22 12 19.700 9.100 22l-2.700-2.300L3.500 22V10.600C3.500 5.800 6.400 2 12 2Z" fill="#c79bff"/><circle cx="8.700" cy="10.500" r="1.900" fill="#1a1030"/><circle cx="15.300" cy="10.500" r="1.900" fill="#1a1030"/>',
   destierra:'<path d="M12 2c1 4 5.500 5.600 5.500 11.200A5.600 5.600 0 0 1 12 19a5.600 5.600 0 0 1-5.500-5.800C6.500 10 9 9.500 12 2Z" fill="#ffb35c"/><path d="M4 21.500h16" stroke="#ffb35c" stroke-width="2.400" stroke-linecap="round"/>',
   descarta:'<rect x="5" y="2.500" width="14" height="19" rx="2.400" fill="none" stroke="#cfc8f2" stroke-width="2"/><path d="M12 7v9m-3.600-3.500L12 16l3.600-3.500" fill="none" stroke="#cfc8f2" stroke-width="2.200" stroke-linecap="round"/>',
   quita:'<path d="M12 2c1 4 5.500 5.600 5.500 11.200A5.600 5.600 0 0 1 12 19a5.600 5.600 0 0 1-5.500-5.800C6.500 10 9 9.500 12 2Z" fill="#ffb35c"/><path d="M4 21.500h16" stroke="#ffb35c" stroke-width="2.400" stroke-linecap="round"/>',
-  clar:'<g stroke="#ffdf6e" stroke-width="2.600" stroke-linecap="round"><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M19.400 4.600l-2.100 2.100M6.700 17.300l-2.100 2.100"/></g><circle cx="12" cy="12" r="5.400" fill="#fff3c4"/>',
+  clar:'<g stroke="#a6ecff" stroke-width="2.600" stroke-linecap="round"><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M19.400 4.600l-2.100 2.100M6.700 17.300l-2.100 2.100"/></g><circle cx="12" cy="12" r="5.400" fill="#ffffff"/>',
   oscu:'<path d="M15.500 2.200A10 10 0 1 0 21.800 15.500 8.300 8.300 0 0 1 15.500 2.200Z" fill="#c99bff"/><path d="M18 4.500l.9 2.300 2.300.9-2.300.9-.9 2.300-.9-2.300-2.300-.9 2.300-.9Z" fill="#fff"/>'
 };
 const NOMB={luz:'monedas',imp:'ataque',vida:'vida',roba:'cartas',escudo:'escudo',mal:'maleficio',hurta:'robar monedas',quita:'desterrar',poder:'más daño',doble:'doble daño',esquiva:'esquivar',varita:'hechizo',libro:'sabiduría',frasco:'poción',ojo:'maldición',pata:'aliado'};

@@ -1,7 +1,7 @@
 /* ═════════════ COLECCIÓN Y SOBRES ═════════════ */
 const ACAB=['Tinta','Aurora','Estelar'], COLECC=Object.keys(D).filter(k=>D[k].coste&&!D[k].arch), LIBRE=!!window.PROVA, /* true = todas las cartas abiertas, sin sobres */ VCOL=2, /* al subirlo, todos empiezan la colección de nuevo */
 /* tu mazo: 3 hechizos de cada rareza y 3 aliados. LLEGAN = turno tuyo en que entran (los aliados, de uno en uno) */
-HUE=k=>D[k].ini?null:D[k].k==='hec'?D[k].r:D[k].k==='ali'?'a':null, CUPO={c:3,r:3,e:3,l:3,a:3}, LLEGAN={r:2,e:4,l:5,a:[1,3,5]}, MAZO0=[{c:['arcano','electro','empuje'],r:['marioneta','lazo','danza'],e:['juicio','cortes','espiral'],l:['carcel','carmesi','fuegosol'],a:['estatua','carnero','susurros']},{c:['sello','espectral','atadura'],r:['danza','lazo','marioneta'],e:['trampa','espiral','juicio'],l:['impacto','carcel','carmesi'],a:['carnero','susurros','estatua']}], PLU={c:'Comunes',r:'Raros',e:'Élite',l:'Legendarios',a:'Aliados'}, KR={c:'#9aa6cf',r:'#3fb4ff',e:'#c77bff',l:'#ffc23a'};
+HUE=k=>D[k].ini?null:D[k].k==='hec'?D[k].r:D[k].k==='ali'?'a':null, CUPO={c:3,r:3,e:3,l:3,a:3}, LLEGAN={r:2,e:4,l:5,a:[1,3,5]}, MAZO0=[{c:['arcano','electro','empuje'],r:['marioneta','lazo','danza'],e:['juicio','cortes','espiral'],l:['carcel','carmesi','fuegosol'],a:['estatua','carnero','susurros']},{c:['sello','espectral','atadura'],r:['danza','lazo','marioneta'],e:['trampa','espiral','juicio'],l:['impacto','carcel','carmesi'],a:['carnero','susurros','estatua']}], PLU={c:'Comunes',r:'Raros',e:'Élite',l:'Legendarios',a:'Aliados'}, KR={c:'#b9c4e8',r:'#7fdcff',e:'#c49bff',l:'#ffb8ee'};
 /* las cartas antiguas pasan a ser las nuevas, para que nadie pierda su colección */
 const VIEJO={tajo:'arcano',reves:'sello',arrebato:'atadura',torbellino:'espectral',chispa:'electro',viento:'empuje',fulgor:'lazo',llamarada:'danza',vahidos:'marioneta',escarchas:'prision',rafaga:'energia',garra:'grilletes',zarzas:'cortes',cristales:'juicio',azul:'espiral',hilos:'trampa',lanza:'perforante',zarzales:'ruptura',marioneta:'carcel',tormenta:'carmesi',cero:'impacto',dragon:'fuegosol',dorada:'ejecucion',ocaso:'simbolos'};
 function renombra(o){ return Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[VIEJO[k]||k,v])); }
@@ -9,7 +9,7 @@ const saneaCol=c=>{ c={sob:3,c:{},...c}; delete c.sal; if(c.nom!==2){ if(c.v===V
 const guardaCol=()=>mem.set('col',JSON.stringify(COL)), tengo=id=>!!COL.c[id], mejor=id=>{const q=COL.c[id];return !q?0:q[2]?2:q[1]?1:0;};
 /* el mazo del rival: al azar, con los mismos huecos que tú y sin cartas del otro bando */
 const mazoIA=casa=>Object.fromEntries(Object.entries(CUPO).map(([r,q])=>[r,mezcla(COLECC.filter(k=>HUE(k)===r&&(!D[k].b||D[k].b===casa))).slice(0,q)]));
-const brillo_=(id,a=mejor(id))=>D[id].coste?`<div class="ac ac${a}"></div><div class="gema r${D[id].r}" style="--g:${KR[D[id].r]}">${RAR[D[id].r].n}</div>`:'';
+const brillo_=(id,a=mejor(id))=>D[id].coste?`<div class="ac ac${a}"></div>`:'';
 const cartaCol=(id,a)=>`<div class="card ${D[id].r==='l'?'leg':D[id].r==='e'?'eli':''}" style="--c:${colorDe(id)}"><div class="in">${a==null?cara(id,true):cara(id,true).replace(/<div class="ac ac\d"><\/div>/,`<div class="ac ac${a}"></div>`)}</div></div>`;
 const deQuien=0;
 function coleccion(abrir){ limpia(); MUSICA.pon('inicio'); escenario(true); S3.magos.forEach(m=>m.ver=false); const s=document.createElement('div'); s.className='scr'; s.id='cole'; $('#stage').append(s); $('#tools').classList.add('arr'); let aviso='', tipo='', sel_=null; /* sel_ = hueco elegido [rareza, número] */
