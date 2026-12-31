@@ -1,8 +1,8 @@
 /* ═════════════ MUÑECO DE TINTA ═════════════
    Coordenadas = píxeles del dibujo montado (1407×1287). El sitio de cada pieza está en PIEZAS_META. */
-const CAPAS=['pieI','musloI','rodillaI','pieD','musloD','rodillaD','varita','manoD','brazoD','hombroD','torso','manoI','brazoI','hombroI','broche','bufanda','cabeza','sombrero'];
+const CAPAS=['pieI','musloI','rodillaI','pieD','musloD','rodillaD','varita','manoD','brazoD','hombroD','torso','manoI','brazoI','hombroI','broche','bufanda','cabeza','gafas','sombrero'];
 /* cuánto oscurece cada pieza lo que tapa: sin esto lo blanco de detrás se come el dibujo de delante */
-const TAPA={varita:0,manoD:.3,manoI:.6,brazoI:.6,hombroI:.6,pieI:.2,musloI:.35,rodillaI:.55,pieD:.55,musloD:.6,rodillaD:.55,torso:.75,brazoD:.55,hombroD:.6,broche:.88,bufanda:.9,cabeza:.8,sombrero:.92};
+const TAPA={varita:0,manoD:.3,manoI:.6,brazoI:.6,hombroI:.6,pieI:.2,musloI:.35,rodillaI:.55,pieD:.55,musloD:.6,rodillaD:.55,torso:.75,brazoD:.55,hombroD:.6,broche:.88,bufanda:.9,cabeza:.8,gafas:.5,sombrero:.92};
 const J={pel:[555,650],cin:[555,500],cue:[534,186],nuc:[545,250],bro:[425,318],hoD:[640,325],coD:[722,478],muD:[968,573],hoI:[425,330],coI:[335,480],muI:[322,682],caD:[628,672],roD:[660,850],toD:[655,1165],caI:[500,672],roI:[482,838],toI:[405,1152]};
 /* eje y radios: lo que queda lejos del hueso ondea como tela */
 const EJE={hombroD:['hoD','coD',52,120],hombroI:['hoI','coI',50,115],brazoD:['coD','muD',36,120],brazoI:['coI','muI',42,110],musloD:['caD','roD',62,150],musloI:['caI','roI',62,150],rodillaD:['roD','toD',48,105],rodillaI:['roI','toI',48,105],pieD:['roD','toD',44,95],pieI:['roI','toI',44,95]};
@@ -10,10 +10,11 @@ const gr=Math.PI/180, ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]), dis=(a,b)=>Mat
 const gira=(p,c,a)=>{const C=Math.cos(a),S=Math.sin(a),x=p[0]-c[0],y=p[1]-c[1];return [c[0]+x*C-y*S,c[1]+x*S+y*C];};
 /* peso de tela de los accesorios, en px de la pieza original */
 const TELA={
- bufanda:[(x,y)=>Math.max(suav(660,60,x)*suav(480,330,y),suav(330,700,y)*.95),(x,y)=>Math.max(suav(660,40,x),suav(215,520,y)*.95)],
+ bufanda:[(x,y)=>Math.max(suav(660,60,x)*suav(480,330,y),suav(330,700,y)*.95),(x,y)=>Math.max(suav(660,40,x),suav(215,520,y)*.95),(x,y)=>suav(900,60,x)**.8,(x,y)=>Math.max(suav(860,60,x)**.8,.7*suav(230,400,y)*suav(900,960,x)),(x,y)=>suav(930,60,x)**.8],
  broche:[(x,y)=>suav(230,820,y)*.95,(x,y)=>suav(150,640,y)*.95,(x,y)=>suav(170,680,y)*.95],
- sombrero:[(x,y)=>.55*suav(250,60,x)*suav(200,60,y),(x,y)=>.6*suav(230,40,x)*suav(190,70,y),(x,y)=>.65*suav(250,10,x)*suav(220,90,y)],
- cabeza:[()=>0,()=>0,()=>0,()=>0,()=>0]};
+ sombrero:[(x,y)=>.55*suav(250,60,x)*suav(200,60,y),(x,y)=>.6*suav(230,40,x)*suav(190,70,y),(x,y)=>.65*suav(250,10,x)*suav(220,90,y),(x,y)=>.4*suav(170,10,x),(x,y)=>.8*Math.max(suav(150,10,x),suav(215,380,y)*suav(200,150,x)),(x,y)=>.6*Math.max(suav(250,100,x)*suav(170,60,y),suav(150,60,x)*suav(300,410,y))],
+ cabeza:[()=>0,()=>0,()=>0,()=>0,()=>0,(x,y)=>.62*suav(215,20,x),(x,y)=>.5*suav(130,10,x),(x,y)=>.5*suav(125,30,x),(x,y)=>.62*suav(205,50,x)],
+ gafas:[()=>0]};
 const RA={sD:ang(J.hoD,J.coD),fD:ang(J.coD,J.muD),vD:-3*gr,sI:ang(J.hoI,J.coI),fI:ang(J.coI,J.muI),mD:ang(J.caD,J.roD),eD:ang(J.roD,J.toD),mI:ang(J.caI,J.roI),eI:ang(J.roI,J.toI)};
 const LO={sD:dis(J.hoD,J.coD),fD:dis(J.coD,J.muD),sI:dis(J.hoI,J.coI),fI:dis(J.coI,J.muI),mD:dis(J.caD,J.roD),eD:dis(J.roD,J.toD),mI:dis(J.caI,J.roI),eI:dis(J.roI,J.toI)};
 /* c cadera · t [inclina, dobla pecho, cabeza] · D [hombro, codo, varita] · I [hombro, codo, mano] · pD/pI tobillo [x,y,giro]. Grados: 0 delante, 90 abajo, -90 arriba */
@@ -141,8 +142,8 @@ class Tinta{
  levanta(){ this.cae=null; this.mal=this.mo=0; this.cola=[]; this.ob=cop(POSE.guardia); this.p=cop(this.ob); this.ve=cero(); this.dis=1; this.disO=0; this.suelta=null; this.o=null; for(const m of this.mallas||[])m.nuevo=true; }
  /* m = {cabeza,torso,varita,sombrero,bufanda,broche,tinta,nucleo}; en los accesorios 0 = ninguno */
  viste(m){ this.sel=m; this.est=m.pose||0; this.col=TINTAS[m.tinta].c; const n=NUC[m.nucleo]; this.nuc=[n.a,n.b]; const ant=Object.fromEntries((this.mallas||[]).map(a=>[a.id,a])); this.mallas=[];
-  for(const k of CAPAS){ const acc=k==='sombrero'||k==='bufanda'||k==='broche'; if(acc&&!m[k])continue; const v=acc?m[k]-1:(k in m?m[k]:0), id=k+'_'+(v+1); if(ant[id]){this.mallas.push(ant[id]);continue;} const im=ATLAS.r[id],me=PIEZAS_META[id],pr=[],W=[],e=EJE[k];
-   for(let j=0;j<=NV;j++)for(let q=0;q<=NU;q++){ let x=me.x+me.w*q/NU,y=me.y+me.h*j/NV; let d=0;
+  for(const k of CAPAS){ const acc=k==='sombrero'||k==='bufanda'||k==='broche'||k==='gafas'; if(acc&&!m[k])continue; const v=acc?m[k]-1:(k in m?m[k]:0), id=k+'_'+(v+1), oj=k==='gafas'?PIEZAS_META['cabeza_'+(m.cabeza+1)].ojo:null; if(!oj&&ant[id]){this.mallas.push(ant[id]);continue;} const im=ATLAS.r[id],me=PIEZAS_META[id],pr=[],W=[],e=EJE[k];
+   for(let j=0;j<=NV;j++)for(let q=0;q<=NU;q++){ let x=me.x+me.w*q/NU+(oj?oj[0]+12:0),y=me.y+me.h*j/NV+(oj?oj[1]+3:0); let d=0;
     if(e){const a=J[e[0]],b=J[e[1]],X=b[0]-a[0],Y=b[1]-a[1],u=Math.min(1.05,Math.max(-.1,((x-a[0])*X+(y-a[1])*Y)/(X*X+Y*Y)));d=suav(e[2],e[3],Math.hypot(x-a[0]-X*u,y-a[1]-Y*u));}
     if(k==='torso')d=y>560?suav(70,170,Math.hypot((x-560)*.9,Math.max(0,y-640))):0; if(k==='musloD'||k==='musloI')d=Math.max(d,suav(930,1060,y)); if((k==='pieD'||k==='pieI')&&y>1130)d=0; if(k==='brazoI')d*=1-suav(600,670,y);
     if(TELA[k])d=TELA[k][v](me.tw*q/NU,me.th*j/NV); if(me.rot){const g=gira([x,y],[me.rot[1],me.rot[2]],me.rot[0]*gr);x=g[0];y=g[1];} pr.push([x,y]); W.push(d); }
@@ -170,7 +171,7 @@ class Tinta{
   const hue=(c,a,d)=>p=>{const q=gira(p,c,a);return [q[0]+d[0]-c[0],q[1]+d[1]-c[1]];};
   const pie=(c,a,d,tob,tn,g)=>{const base=hue(c,a,d);return p=>{const q=base(p),w=suav(tob[1]-46,tob[1]+6,p[1]);if(w<=0)return q;const z=hue(tob,g*gr,tn)(p);return [mez(q[0],z[0],w),mez(q[1],z[1],w)];};};
   const cabF=hue(J.cue,inc+pec+cab,cue), dI=aI[0]-RA.sI;
-  const F={torso:p=>deP(p,wp(p[1])),cabeza:cabF,sombrero:cabF,bufanda:p=>hue(J.nuc,(inc+pec)*mez(.9,.35,suav(300,560,p[1]))+cab*.25*suav(300,180,p[1]),nuc)(p),broche:p=>hue(J.bro,(inc+pec)*.6+Math.max(-.5,Math.min(.5,dI*.3)),bro)(p),hombroD:hue(J.hoD,aD[0]-RA.sD,hoD),brazoD:hue(J.coD,aD[1]-RA.fD,coD),manoD:hue(J.muD,aD[2]-RA.vD,muD),varita:hue(J.muD,aD[2]-RA.vD,muD),hombroI:hue(J.hoI,dI,hoI),brazoI:hue(J.coI,aI[1]-RA.fI,coI),manoI:hue(J.muI,aI[2]-RA.fI,muI),musloD:hue(J.caD,mD-RA.mD,caD),musloI:hue(J.caI,mI-RA.mI,caI),rodillaD:hue(J.roD,eD-RA.eD,roD),rodillaI:hue(J.roI,eI-RA.eI,roI),pieD:pie(J.roD,eD-RA.eD,roD,J.toD,toD,P.pD[2]),pieI:pie(J.roI,eI-RA.eI,roI,J.toI,toI,P.pI[2])};
+  const F={torso:p=>deP(p,wp(p[1])),cabeza:cabF,sombrero:cabF,gafas:cabF,bufanda:p=>hue(J.nuc,(inc+pec)*mez(.9,.35,suav(300,560,p[1]))+cab*.25*suav(300,180,p[1]),nuc)(p),broche:p=>hue(J.bro,(inc+pec)*.6+Math.max(-.5,Math.min(.5,dI*.3)),bro)(p),hombroD:hue(J.hoD,aD[0]-RA.sD,hoD),brazoD:hue(J.coD,aD[1]-RA.fD,coD),manoD:hue(J.muD,aD[2]-RA.vD,muD),varita:hue(J.muD,aD[2]-RA.vD,muD),hombroI:hue(J.hoI,dI,hoI),brazoI:hue(J.coI,aI[1]-RA.fI,coI),manoI:hue(J.muI,aI[2]-RA.fI,muI),musloD:hue(J.caD,mD-RA.mD,caD),musloI:hue(J.caI,mI-RA.mI,caI),rodillaD:hue(J.roD,eD-RA.eD,roD),rodillaI:hue(J.roI,eI-RA.eI,roI),pieD:pie(J.roD,eD-RA.eD,roD,J.toD,toD,P.pD[2]),pieI:pie(J.roI,eI-RA.eI,roI,J.toI,toI,P.pI[2])};
   /* varita que se escapa de la mano */ if(this.suelta!=null){ this.suelta+=dt; const t=this.suelta,g=F.varita; if(t<=dt+1e-6||!this.vo)this.vo=g([1140,599]); const s=this.vo[1]-1060*t+1000*t*t,x=this.vo[0]-250*t,su=1236,a=s>su&&t>.5?(this.va??=aD[2]+t*13):aD[2]+t*13; if(s<=su)this.va=null; const c=[s>su&&t>.5?(this.vx??=x):x,Math.min(su,s)]; if(s<=su)this.vx=null; this.vaC=c; const an=s>su&&t>.5?Math.round(a/Math.PI)*Math.PI:a; F.varita=hue([1140,599],an-RA.vD,c); }
   this.hoL=hoD; const jo=(p,w=1)=>deP(p,w); this.hu={pec:jo([575,390]),cab:cabF([560,120]),cue:cabF([545,60]),muD,muI,roD,roI};
   /* tela: cada punto persigue a su hueso; los flecos llegan tarde y el viento los empuja */
