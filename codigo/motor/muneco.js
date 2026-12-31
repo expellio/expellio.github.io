@@ -1,6 +1,6 @@
 /* ═════════════ MUÑECO DE TINTA ═════════════
    Coordenadas = píxeles del dibujo montado (1407×1287). El sitio de cada pieza está en PIEZAS_META. */
-const CAPAS=['pieI','musloI','rodillaI','pieD','musloD','rodillaD','varita','manoD','brazoD','hombroD','torso','capa','manoI','brazoI','hombroI','broche','bufanda','cabeza','gafas','sombrero'];
+const CAPAS=['capa','pieI','musloI','rodillaI','pieD','musloD','rodillaD','varita','manoD','brazoD','hombroD','torso','manoI','brazoI','hombroI','broche','bufanda','cabeza','gafas','sombrero'];
 /* cuánto oscurece cada pieza lo que tapa: sin esto lo blanco de detrás se come el dibujo de delante */
 const TAPA={varita:0,manoD:.3,manoI:.6,brazoI:.6,hombroI:.6,pieI:.2,musloI:.35,rodillaI:.55,pieD:.55,musloD:.6,rodillaD:.55,torso:.75,brazoD:.55,hombroD:.6,broche:.88,capa:.9,bufanda:.9,cabeza:.8,gafas:.5,sombrero:.92};
 const J={pel:[555,650],cin:[555,500],cue:[534,186],nuc:[545,250],bro:[425,318],hoD:[640,325],coD:[722,478],muD:[968,573],hoI:[425,330],coI:[335,480],muI:[322,682],caD:[628,672],roD:[660,850],toD:[655,1165],caI:[500,672],roI:[482,838],toI:[405,1152]};
