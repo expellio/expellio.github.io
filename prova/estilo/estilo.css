@@ -360,3 +360,18 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 
 .ret{display:block;width:100%;height:100%;background-repeat:no-repeat}
 .masc .ret,.dato .ret{background-size:230% auto!important}
+
+/* ═════════════ vestuario ═════════════ */
+#vest{position:absolute;left:-60px;top:-28px;width:1080px;height:951px;pointer-events:none;opacity:0;transition:opacity .9s;--x:0;--y:0;-webkit-mask:radial-gradient(ellipse 56% 62% at 50% 47%,#000 62%,#0000 100%);mask:radial-gradient(ellipse 56% 62% at 50% 47%,#000 62%,#0000 100%)}#vest.ve{opacity:1}
+#vest .pl_{position:absolute;inset:0;transition:transform .5s cubic-bezier(.2,.7,.3,1);will-change:transform}#vest .pl_ i{position:absolute;inset:0;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat}
+#vest .p1{transform:translate(calc(var(--x)*-5px),calc(var(--y)*-3px))}#vest .p2{transform:translate(calc(var(--x)*-11px),calc(var(--y)*-6px)) scale(1.012)}#vest .p3{transform:translate(calc(var(--x)*-19px),calc(var(--y)*-9px)) scale(1.02)}
+/* el escaparate: noche fría, más clara arriba */ #vest .p1 i{opacity:.30;background:linear-gradient(180deg,color-mix(in srgb,var(--c3) 55%,#dfe6ff),color-mix(in srgb,var(--c2) 65%,#0b0820) 62%,color-mix(in srgb,var(--c0) 45%,#07050f))}
+#vest .luna_{position:absolute;left:27%;top:17%;width:46%;height:60%;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--c2) 26%,transparent),transparent 68%)}
+/* muebles: a contraluz por fuera y dorados donde llega la luz de los farolillos */ #vest .p2 i{opacity:.46;background:radial-gradient(circle 250px at 27% 19%,#ffcf8a,#ffb45a30 60%,#0000),radial-gradient(circle 290px at 70% 37%,#ffcf8a,#ffb45a30 60%,#0000),linear-gradient(180deg,color-mix(in srgb,var(--c0) 52%,#1a1230),color-mix(in srgb,var(--c0) 26%,#0c0818))}
+/* hueco oscuro detrás del mago, para que se recorte bien */ #vest .sombra_{position:absolute;left:28%;top:13%;width:44%;height:80%;background:radial-gradient(ellipse at 50% 50%,#000000b8 22%,#0000 72%)}
+#vest .p3 i{opacity:.72;background:radial-gradient(ellipse 92px 105px at 27.3% 18.8%,#ffd08a 70%,#0000 100%),radial-gradient(ellipse 80px 100px at 69.8% 35.6%,#ffd08a 70%,#0000 100%),color-mix(in srgb,var(--c0) 48%,#1a1230)}
+#vest .fa_{position:absolute;width:330px;height:330px;margin:-165px 0 0 -165px;border-radius:50%;background:radial-gradient(circle,#ffd99ab0 0,#ffab4a55 16%,#ff8a2a1f 42%,#0000 70%);mix-blend-mode:screen;animation:farol 5.2s ease-in-out infinite}#vest .f1_{left:27.3%;top:18.8%}#vest .f2_{left:69.8%;top:35.6%;width:270px;height:270px;margin:-135px 0 0 -135px;animation-duration:4.1s;animation-delay:-2s}
+@keyframes farol{0%,100%{opacity:.82}22%{opacity:1}31%{opacity:.74}38%{opacity:.95}70%{opacity:.78}84%{opacity:.98}}
+#vest s{position:absolute;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle,#ffe9c4,#ffcf8a00 70%);opacity:0;animation:mota 12s linear infinite}@keyframes mota{0%{opacity:0;transform:translate(0,0)}20%{opacity:.75}75%{opacity:.5}100%{opacity:0;transform:translate(46px,-96px)}}
+@media (prefers-reduced-motion:reduce){#vest .fa_,#vest s{animation:none}}
+#crea .tit{left:244px;top:33px;font-size:46px}
