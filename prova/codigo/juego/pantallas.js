@@ -272,7 +272,11 @@ function duelo() {
     return;
   }
   limpia();
-  /* el duelo necesita la memoria del mercado */ CALLE_ = CASA_ = LIBRO_ = PORTON_ = VEST_ = null;
+  /* en el móvil el duelo necesita la memoria del mercado; en el ordenador se guarda, y al volver no hay que pintarlo otra vez */ if (
+    MOV.on ||
+    (navigator.deviceMemory || 8) < 8
+  )
+    CALLE_ = CASA_ = LIBRO_ = PORTON_ = VEST_ = null;
   /* cada duelo vuelve a intentar un punto más de calidad */ if (NIV) calidad(NIV - 1);
   MUSICA.pon('duelo');
   setTimeout(() => {

@@ -18,11 +18,12 @@ const FIGX = {
 const figura = (h) => FIGX[h] || GESTO[h]?.find((c) => c[4])?.[4];
 const FOTO = window.FOTOS || {};
 function precarga() {
-  for (const k in FOTO) {
+  return Object.values(FOTO).map((u) => {
     const i = new Image();
-    i.src = FOTO[k];
+    i.src = u;
     (precarga.v ??= []).push(i);
-  }
+    return i.decode().catch(() => {});
+  });
 }
 /* retrato redondo de los aliados: dónde está la cara, en % de la ilustración */
 const CARA = {
@@ -2119,6 +2120,7 @@ const sel = { p: [perfil(0), perfil(1)], nivel: 1, meta: 1, amigo: false };
 }
 function limpia() {
   juego++;
+  PORTADA_ = false;
   VIAJA_.corta();
   $('#previa')?.remove();
   MOV.cierra();

@@ -292,13 +292,22 @@ function luzEntrada(b) {
     t: 0.6 + Math.random() * 1.3,
     g: (i % 2 ? 1 : -1) * (0.25 + Math.random() * 0.3),
   }));
+  /* cada resplandor se pinta una vez y luego solo se coloca */ const SEL = {},
+    sello = (col) =>
+      (SEL[col] ??= (() => {
+        const k = document.createElement('canvas'),
+          y = k.getContext('2d');
+        k.width = k.height = 256;
+        const g = y.createRadialGradient(128, 128, 0, 128, 128, 128);
+        g.addColorStop(0, col);
+        g.addColorStop(1, '#0000');
+        y.fillStyle = g;
+        y.fillRect(0, 0, 256, 256);
+        return k;
+      })());
   const gl = (X, Y, r, col, a) => {
-    const g = x.createRadialGradient(X, Y, 0, X, Y, r);
-    g.addColorStop(0, col);
-    g.addColorStop(1, '#0000');
     x.globalAlpha = a;
-    x.fillStyle = g;
-    x.fillRect(X - r, Y - r, r * 2, r * 2);
+    x.drawImage(sello(col), X - r, Y - r, r * 2, r * 2);
   };
   const pinta = (t, dt) => {
     const on = b.matches(':hover,:focus-visible');
@@ -493,7 +502,7 @@ function luzEntrada(b) {
   const f = (n) => {
     if (!sig || !b.isConnected) return;
     requestAnimationFrame(f);
-    const dt = Math.min(0.05, (n - l) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (n - l) / 1000));
     l = n;
     pinta(n / 1000, dt);
   };

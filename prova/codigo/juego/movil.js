@@ -16,8 +16,13 @@ const MOV = {
     s.classList.toggle('justo', this.justo);
     document.documentElement.classList.toggle('de_pie', this.tac && innerHeight > innerWidth * 1.05);
   },
-  /* calidad de las escenas pintadas: en el móvil más ligera, para no llenar la memoria */ calidad() {
-    return Math.max(0.7, Math.min(this.on ? 0.85 : 1.35, escala * (devicePixelRatio || 1)));
+  /* calidad de las escenas pintadas: en el móvil más ligera, para no llenar la memoria */ calidad(t = 1.35, m = 0.85) {
+    return Math.max(0.7, Math.min(this.on ? m : t, this.llena() * (devicePixelRatio || 1)));
+  },
+  /* se cuenta con la pantalla entera, no con la ventana: así, al pasar a pantalla completa no hay que volver a pintar nada */ llena() {
+    const a = Math.max(screen.width, screen.height),
+      b = Math.min(screen.width, screen.height);
+    return Math.max(escala, Math.min(a / 1600, b / 900));
   },
   /* pantalla completa y en horizontal donde el móvil lo permita (en iPhone se consigue añadiéndolo a la pantalla de inicio) */ completa() {
     if (!this.tac || this.fs || document.fullscreenElement || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches) return;

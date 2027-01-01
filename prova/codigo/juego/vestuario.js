@@ -83,7 +83,7 @@ const CALOR = [
 /* el interior ya pintado se guarda: entrar en otra tienda no lo vuelve a pintar. Se pinta a trocitos, para no dar tirones */
 let VEST_ = null;
 const vest_ = (c) => {
-  const k = c.join() + escala.toFixed(3);
+  const k = c.join() + MOV.llena().toFixed(3);
   if (VEST_?.k !== k) {
     const e = (VEST_ = { k });
     e.p = pintaVest(c, () => VEST_ === e);
@@ -100,7 +100,7 @@ async function pintaVest(c, vivo) {
       if (!vivo()) throw 0;
     };
   await para();
-  const q = Math.max(0.7, Math.min(MOV.on ? 0.9 : 1.5, escala * (devicePixelRatio || 1))),
+  const q = MOV.calidad(1.5, 0.9),
     todo = [0, 0, VW, VH],
     tmp = lienzo(todo, q),
     T = (pinta, im) => {
