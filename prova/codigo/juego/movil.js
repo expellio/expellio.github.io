@@ -4,10 +4,10 @@
 const POCA_ = (() => {
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || '')),
     dedo = matchMedia('(pointer:coarse)').matches;
-  let caida = false;
+  let caida = 0;
   try {
-    caida = !!localStorage.getItem('exp.arranca');
-    localStorage.setItem('exp.arranca', '1');
+    caida = Math.min(3, +localStorage.getItem('exp.arranca') || 0);
+    localStorage.setItem('exp.arranca', String(caida + 1));
   } catch {}
   /* si en un rato todo sigue en pie, o te vas tú, no ha habido caída */ const ok = () => {
     try {
@@ -19,7 +19,14 @@ const POCA_ = (() => {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ok();
   });
-  return ios || (dedo && ((navigator.deviceMemory || 8) <= 3 || caida)) || /[?&]ligero/.test(location.search);
+  /* 2 = se ha caído aun yendo ligero: fuera también la aurora y el logo vivo, y los magos más pequeños */ const lig = /[?&]ligero/.test(
+    location.search,
+  );
+  return ((ios || dedo) && caida > (ios ? 0 : 1)) || /[?&]ligero=2/.test(location.search)
+    ? 2
+    : ios || (dedo && ((navigator.deviceMemory || 8) <= 3 || caida)) || lig
+      ? 1
+      : 0;
 })();
 const MOV = {
   on: false,
@@ -27,7 +34,7 @@ const MOV = {
   tac: matchMedia('(pointer:coarse)').matches,
   pad: false,
   mide() {
-    this.on = this.tac && Math.min(innerWidth, innerHeight) < 560;
+    this.on = this.tac && Math.min(innerWidth, innerHeight, screen.width, screen.height) < 560;
     const s = $('#stage');
     s.classList.toggle('movil', this.on);
     s.classList.toggle('tactil', this.tac);

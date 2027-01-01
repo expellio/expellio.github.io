@@ -380,6 +380,7 @@ void main(){ vec3 c=texture(uTex,v).rgb*4.; for(int i=0;i<4;i++){ vec2 k=vec2(i&
       return roto;
     },
     prepara() {
+      if (MOV.poca > 1) roto = true;
       if (cv || roto) return;
       try {
         cv = document.createElement('canvas');
@@ -618,6 +619,13 @@ void main(){vec2 q=(v-.5)*vec2(2.7,1.6);float t=uT*.24;vec3 A=(cor(q*.8+vec2(3.1
     f: 0,
     prepara() {
       if (!cv) crea();
+      if (MOV.poca > 1 && g) {
+        g.getExtension('WEBGL_lose_context')?.loseContext();
+        g = null;
+        /* un lienzo sin contexto se queda blanco: fuera, y detrás un cielo quieto */ cv.style.display = 'none';
+        cv.width = cv.height = 1;
+        $('#stage').classList.add('quieta_');
+      }
     },
     /* si el ordenador va justo, la aurora se calcula más en pequeño: al ser una luz borrosa apenas se nota */ talla(w) {
       if (!cv || !g || cv.width === w) return;
@@ -1064,6 +1072,7 @@ async function baile(s) {
     PORTADA_ = false;
     s.classList.remove('espera');
     apaga();
+    if (MOV.poca || MOV.on) INTRO = true;
     VIA_ = 'menu';
     setTimeout(() => {
       if (VIA_ === 'menu') VIA_ = '';

@@ -291,7 +291,7 @@ function duelo(red) {
     (navigator.deviceMemory || 8) < 8
   )
     CALLE_ = CASA_ = LIBRO_ = PORTON_ = VEST_ = null;
-  /* cada duelo vuelve a intentar un punto más de calidad */ if (NIV > (MOV.poca ? 2 : 0)) calidad(NIV - 1);
+  /* cada duelo vuelve a intentar un punto más de calidad */ if (NIV > (MOV.poca > 1 ? 4 : MOV.poca ? 2 : 0)) calidad(NIV - 1);
   MUSICA.pon('duelo');
   setTimeout(() => {
     MUSICA.prepara('victoria');

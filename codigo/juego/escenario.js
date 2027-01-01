@@ -100,6 +100,8 @@ function bucle() {
       $('#stage').classList.toggle('tapado', tp);
     }
     ta += p;
+    if (G) sigueDiana();
+    else if ($('#stage').dataset.at) sigueDiana();
     if (!tp) {
       /* en la portada los magos no se ven: no se pintan */ if (!PORTADA_) S3.paso(p * TIEMPO, vt);
       AURORA.paso(p, ta);
@@ -297,9 +299,10 @@ function calienta() {
   S3.fino = CALIDAD[0][1];
   S3.atlas = MOV.poca ? 0.5 : MOV.tac ? 0.66 : 1;
   if (MOV.poca) {
-    NIV = 2;
-    S3.mg = CALIDAD[2][0];
-    S3.fino = CALIDAD[2][1];
+    NIV = MOV.poca > 1 ? 4 : 2;
+    S3.mg = CALIDAD[NIV][0];
+    S3.fino = CALIDAD[NIV][1];
+    if (MOV.poca > 1) NAT = 0.6;
     S3.dpr = DPR = NAT;
   }
   encaja();

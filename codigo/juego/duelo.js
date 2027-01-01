@@ -774,9 +774,7 @@ function pinta() {
     dn = $('#diana');
   dn.classList.toggle('hid', !G.elige);
   if (G.elige) {
-    const b = CUERPO(R.i);
-    dn.style.left = b.x + 'px';
-    dn.style.top = b.y + 'px';
+    const b = CUERPO(R.i); /* el sitio se pone en cada fotograma, donde de verdad está el mago: ver sigueDiana */
   }
   $('#hint').innerHTML = G.elige
     ? '<span>¿A quién atacas? Toca al mago o a un aliado</span>'
@@ -785,6 +783,32 @@ function pinta() {
       : act && !G.tienda && yo.mano.length && yo.usos > 0
         ? `<span class="us">${'<i></i>'.repeat(Math.max(0, yo.usos))}${yo.usos === 1 ? 'Puedes usar 1 carta más' : `Puedes usar ${yo.usos} cartas`}</span>${((v) => ((yo.cv || 0) === v.c - 1 ? `<span class="va_">${ic('varita')} Tu próximo hechizo activa la varita</span>` : ''))(VARITAS[yo.mago.varita || 0])}`
         : '';
+}
+/* la señal para atacar va pegada al mago aunque aún esté andando. Si está al fondo, lo que tiene delante se aparta: se vuelve casi transparente y deja pasar el toque */
+const ATRAS_ = 0.5;
+function sigueDiana() {
+  const A = $('#stage'),
+    ap = !!G?.elige && !SIM;
+  if (!ap) {
+    if (A.dataset.at) {
+      delete A.dataset.at;
+      A.classList.remove('atras_');
+    }
+    return;
+  }
+  const r = rival(G.j[G.turno]),
+    o = S3.magos[r.i].o,
+    dn = $('#diana');
+  if (!o) return;
+  const x = Math.max(110, Math.min(1490, o.x)),
+    y = o.y - 205;
+  dn.style.left = x.toFixed(0) + 'px';
+  dn.style.top = y.toFixed(0) + 'px';
+  const at = r.pos >= VIDA * ATRAS_ ? '1' : '0';
+  if (A.dataset.at !== at) {
+    A.dataset.at = at;
+    A.classList.toggle('atras_', at === '1');
+  }
 }
 const hacia = (c, x, y) => {
   const e = els.get(c.u);
