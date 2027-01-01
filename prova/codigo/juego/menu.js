@@ -826,6 +826,8 @@ function titulo(solo) {
   };
   /* el botón grande es siempre el siguiente paso */ const gran_ = () => ['Ir al Castillo', 'Mercado', 'Perfil', 'Duelo'][etapa()];
   function pon(n, cambia) {
+    if (n === 'principal') placa_(s);
+    else s.querySelector('.placa_')?.remove();
     if (n === 'principal') setTimeout(() => prepinta_(s), 900);
     M.className = 'menu m-' + n + (n === 'principal' ? ' et' + etapa() : '') + (cambia ? ' cambia' : '');
     M.innerHTML = MENUS[n]

@@ -253,6 +253,34 @@ function regalo_() {
   };
   if (!MOV.tac) I.focus({ preventScroll: true });
 }
+/* quién eres y cómo salir: arriba a la derecha, solo en el menú */
+function placa_(s) {
+  s.querySelector('.placa_')?.remove();
+  if (!CUENTA.dentro) return;
+  const c = CUENTA.tipo === 'cuenta',
+    e = document.createElement('div');
+  e.className = 'placa_';
+  e.innerHTML = `<i class="${c ? 'si_' : ''}"></i><b>${c ? limpio(sel.p[0].nom) : 'Invitado'}</b><button>${c ? 'Cerrar sesión' : NUBE.lista ? 'Entrar con cuenta' : 'Salir'}</button>`;
+  s.append(e);
+  const b = e.querySelector('button'),
+    t = b.textContent;
+  b.onclick = () => {
+    if (!s.classList.contains('listo') || s.classList.contains('vuela')) return;
+    S.carta();
+    b.disabled = true;
+    b.textContent = c ? 'Guardando…' : t;
+    CUENTA.sale()
+      .then(() => titulo())
+      .catch(() => {
+        b.disabled = false;
+        b.textContent = 'Sin conexión: prueba otra vez';
+        S.mal();
+        setTimeout(() => {
+          if (b.isConnected) b.textContent = t;
+        }, 3500);
+      });
+  };
+}
 /* las secciones del perfil */
 const PEST_ = (k) =>
     `<div class="pest_" role="tablist">${[

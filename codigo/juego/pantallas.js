@@ -435,26 +435,11 @@ function reglas() {
       .map((t) => `<div style="--c:${t.c}">${ic(t.i)}<b>${t.n}</b><small>${t.t}</small></div>`)
       .join(
         '',
-      )}</div><div class="opts"><button class="btn pri" data-x>Seguir</button>${G && !G.fin && !$('#mesa').classList.contains('hid') ? '<button class="btn" data-s>Salir al inicio</button>' : CUENTA.dentro ? `<button class="btn" data-ses>${CUENTA.tipo === 'cuenta' ? 'Cerrar sesión' : 'Entrar con una cuenta'}</button><small class="est_"></small>` : ''}</div></div>`,
+      )}</div><div class="opts"><button class="btn pri" data-x>Seguir</button>${G && !G.fin && !$('#mesa').classList.contains('hid') ? '<button class="btn" data-s>Salir al inicio</button>' : ''}</div></div>`,
   );
   o.querySelector('[data-x]').onclick = () => o.remove();
   const s = o.querySelector('[data-s]');
   if (s) s.onclick = () => titulo();
-  const z = o.querySelector('[data-ses]');
-  if (z)
-    z.onclick = () => {
-      z.disabled = true;
-      CUENTA.sale()
-        .then(() => {
-          o.remove();
-          titulo();
-        })
-        .catch(() => {
-          z.disabled = false;
-          o.querySelector('.est_').textContent = 'No se ha podido guardar. Revisa internet antes de salir';
-          S.mal();
-        });
-    };
 }
 function verMazo() {
   if (!G || $('.ov')) return;
