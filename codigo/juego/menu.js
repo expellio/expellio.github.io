@@ -807,7 +807,9 @@ function titulo(solo) {
           'duelo',
           () => {
             S.carta();
-            antes(M, va(duelo), () => pon('principal', true));
+            /* la primera vez, lo primero es aprender */ !EST.duelos && !apr_()
+              ? aprende_(M, () => pon('principal', true))
+              : antes(M, va(duelo), () => pon('principal', true));
           },
         ];
       return e === 0 ? [C] : e === 1 ? [C, K] : e === 2 ? [P, C, K] : [P, C, K, D_];
@@ -867,10 +869,11 @@ const clubT_ = (k) =>
     `<h3 class="tr_">Club de duelo</h3><div class="club_" role="tablist">${[
       ['ia', 'duelo', 'Contra el ordenador'],
       ['ami', 'amigos', 'Con un amigo'],
+      ['apr', 'libro', 'Aprende a jugar'],
     ]
       .map(
         ([i, c, t]) =>
-          `<button role="tab" data-club="${i}" aria-selected="${i === k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">${IMENU[c === 'amigos' ? 'duelo2' : c]}</svg>${t}</button>`,
+          `<button role="tab" data-club="${i}" aria-selected="${i === k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">${c === 'libro' ? '<path d="M12 6.500C9.500 4.700 6 4.500 3 5.400V19c3-.9 6.500-.7 9 1.100 2.500-1.800 6-2 9-1.100V5.400c-3-.9-6.500-.7-9 1.100ZM12 6.500V20"/>' : IMENU[c === 'amigos' ? 'duelo2' : c]}</svg>${t}${i === 'apr' && !apr_() ? '<small class="sob_">Nuevo</small>' : ''}</button>`,
       )
       .join('')}</div>`,
   caidas_ = (v) =>
@@ -904,11 +907,7 @@ function antes(M, ya, volver) {
     if (!b || !b.closest('.caja')) return;
     const d = b.dataset;
     if (d.club) {
-      if (d.club === 'ami') {
-        S.carta();
-        M.onclick = null;
-        conAmigo(M, volver);
-      }
+      if (d.club !== 'ia') aClub_(d.club, M, volver);
       return;
     }
     if ('v' in d) {

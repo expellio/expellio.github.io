@@ -579,13 +579,11 @@ function conAmigo(M, volver, cod) {
       return inicio();
     }
     if (d.club) {
-      if (d.club === 'ia' && CLUB_) {
-        S.carta();
+      if (d.club !== 'ami') {
         cerrada = true;
         SALA.ui = null;
         SALA.cierra();
-        M.onclick = null;
-        antes(M, ...CLUB_);
+        aClub_(d.club, M, volver);
       }
       return;
     }

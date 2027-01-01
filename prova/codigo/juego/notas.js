@@ -6,6 +6,7 @@ const NOTAS = [
     t: 'Club de duelo y tienda de mascotas',
     L: [
       'Todos los duelos están ahora en el Club de duelo: contra el ordenador o con un amigo',
+      '«Aprende a jugar», en el Club: un duelo guiado paso a paso, con premio',
       'Con un amigo eliges hasta 9 caídas y si se pueden usar pociones',
       'Las mascotas se compran en su tienda, cada una en su jaula. Al comprarla te da su carta',
       'Las cartas repetidas de los sobres se cambian solas por monedas. Las que ya tenías se venden en tu colección',

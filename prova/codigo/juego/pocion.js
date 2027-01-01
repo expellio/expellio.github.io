@@ -5,7 +5,7 @@ function pintaPoti(act, yo, tienda) {
   const B = $('#poti'),
     L = $('#botes');
   if (!B) return;
-  const ve = !!G && !G.amigo && (!G.red || !!G.red.poc) && G.j[0].hum && !tienda,
+  const ve = !!G && !G.amigo && !G.lec && (!G.red || !!G.red.poc) && G.j[0].hum && !tienda,
     us = G.j[0].poR === G.ronda,
     P = misPo(),
     puede = ve && act && G.turno === 0 && !us && P.length > 0 && !G.guarda && !G.elige;

@@ -872,6 +872,7 @@ async function roba(j, n) {
 }
 /* mano equilibrada: lo comprado y los maleficios primero, luego 2 ataques y el resto de otras cosas */
 async function reparte(j) {
+  if (G.lec) return reparteLec_(j);
   if (j.titere) j.usos = 2;
   const n = MANO,
     hec = (x) => !!(D[x.id].k === 'hec' && (D[x.id].fx.imp || D[x.id].fx.elige)),
@@ -1255,7 +1256,7 @@ async function ataca(j, n, h, nom, o = {}) {
       n++;
       por.push(['Trazo perfecto', '+1']);
       if (j.hum) flota(...enc(j), 'Trazo perfecto: +1', '#fff3b0');
-    } else if (q === 'flojo' && azar() < TRAZO_P.falla) {
+    } else if (q === 'flojo' && !G.lec && azar() < TRAZO_P.falla) {
       S.mal();
       if (!SIM) {
         const m = S3.magos[j.i];
@@ -1969,7 +1970,7 @@ function saca(n) {
   EMPIEZA = 0; /* quien va segundo empieza con un poco de escudo */
 async function partida() {
   try {
-    let t = G.red ? (G.red.host ? rndD(2) : 1 - rndD(2)) : !SIM && !mem.get('v.jugado') ? 0 : rnd(2);
+    let t = G.lec ? 0 : G.red ? (G.red.host ? rndD(2) : 1 - rndD(2)) : !SIM && !mem.get('v.jugado') ? 0 : rnd(2);
     G.inicial = t;
     G.turno = t;
     mem.set('v.jugado', '1');
@@ -2328,7 +2329,7 @@ const IA = {
 
 /* ═════════════ JUGADOR ═════════════ */
 let finTurno = null;
-const cerebro = (j) => (SIM ? IA : j.hum ? (G.red ? YOR : YO) : G.red ? LEJ : IA);
+const cerebro = (j) => (G.lec && !j.hum ? MAESTRO : SIM ? IA : j.hum ? (G.red ? YOR : YO) : G.red ? LEJ : IA);
 const YO = {
   elige: (v, j, c) =>
     new Promise((r) => {

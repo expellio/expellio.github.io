@@ -340,6 +340,7 @@ function duelo(red) {
     red,
     premio0: MISION.premios(),
   });
+  if (LEC.pide) preparaLec_();
   G.j.forEach((q, i) => {
     S3.magos[i].voz = q.mago.voz || 0;
     VOCES.prepara(q.mago.voz);
@@ -359,6 +360,7 @@ function duelo(red) {
   partida();
 }
 async function final() {
+  if (G.lec) return finLec_();
   if (G.red) return finalRed();
   const g = G.j[0].aturd < G.meta ? 0 : 1,
     w = G.j[g];
