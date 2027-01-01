@@ -9710,3 +9710,188 @@ button.dato:hover {
   background: linear-gradient(90deg, #8a5cff, #e6b8ff 55%, #7fe0ff);
   transition: transform 0.45s ease-out;
 }
+/* la lista de la compra de los primeros pasos */
+.com_ {
+  width: 1000px;
+}
+.cuatro_ {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+.cuatro_ > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 18px 10px 16px;
+  border-radius: 16px;
+  background: linear-gradient(#1a1233, #0b0818);
+  box-shadow: inset 0 0 0 1.5px #ffffff1a;
+}
+.cuatro_ span {
+  height: 104px;
+  display: grid;
+  place-items: center;
+}
+.cuatro_ img {
+  max-width: 150px;
+  max-height: 100px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px #a07cff80);
+}
+.cuatro_ img.red_ {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px #b98cff;
+}
+.cuatro_ b {
+  font:
+    600 27px/1 'Grenze',
+    serif;
+}
+.cuatro_ small {
+  font-size: 18px;
+  color: #cfc2ec;
+}
+.cuatro_ em {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 20px;
+  color: #9fe3ff;
+}
+.cuatro_ em b {
+  font: inherit;
+}
+.cuatro_ em .ic {
+  width: 24px;
+  height: 24px;
+}
+.cuatro_ .ya_ {
+  opacity: 0.5;
+}
+.mazi_ {
+  width: 66px;
+  height: 92px;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #8a4be0, #4a7dff 70%, #59c8ff);
+  box-shadow:
+    6px -4px 0 -1px #3b2a86,
+    0 0 22px #7a5cff80;
+  display: grid;
+  place-items: center;
+}
+.mazi_:before {
+  content: '';
+  width: 38px;
+  height: 38px;
+  background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.pretu_ {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font:
+    600 62px/1 'Grenze',
+    serif;
+  color: #fff;
+  text-shadow: 0 0 26px #b07cff;
+}
+.pretu_ b {
+  font: inherit;
+}
+.pretu_ .ic {
+  width: 56px;
+  height: 56px;
+}
+.vela_ {
+  position: absolute;
+  left: -400px;
+  right: -400px;
+  top: -300px;
+  bottom: -300px;
+  z-index: 2000;
+  background: #030207;
+  opacity: 0;
+}
+.lico_ {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  top: 92px;
+}
+.lico_ li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 18px 8px 11px;
+  border-radius: 30px;
+  background: #0b0818e0;
+  box-shadow: inset 0 0 0 1.5px #b98cff90;
+  font-size: 21px;
+  line-height: 1;
+}
+.lico_ b {
+  font-weight: 800;
+}
+.lico_ small {
+  font-size: 18px;
+  font-weight: 500;
+  color: #d6c9f2;
+}
+.lico_ i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #b98cff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.lico_ .ya_ {
+  opacity: 0.62;
+  box-shadow: inset 0 0 0 1.5px #7fe0ff60;
+}
+.lico_ .ya_ i {
+  background: #7fe0ff;
+  box-shadow: none;
+}
+.lico_ .ya_ i:before {
+  content: '';
+  width: 6px;
+  height: 11px;
+  border: solid #07142a;
+  border-width: 0 3px 3px 0;
+  transform: rotate(42deg) translate(-1px, -1px);
+}
+.movil .lico_ {
+  top: 100px;
+  gap: 10px;
+}
+.movil .lico_ li {
+  font-size: 27px;
+  padding: 10px 20px 10px 13px;
+}
+.movil .lico_ small {
+  font-size: 22px;
+}
+.movil .cuatro_ small {
+  font-size: 23px;
+}
+.movil .cuatro_ b {
+  font-size: 32px;
+}
+.movil .cuatro_ em {
+  font-size: 26px;
+}

@@ -2060,8 +2060,8 @@ const conOrden = () => !!ORD;
   pFam = () => (conMasc() ? P_FAM2 : P_FAM),
   equipo = () => conVarita() && conEscoba() && conMazo() && conMasc(),
   listoJ = () => equipo() && conOrden();
-/* los primeros pasos. TUTO: 0 empezando, 1 ya ha visto el aviso del Perfil, 2 libre. etapa: 0 Castillo · 1 Mercado (varita, escoba, mazo y compañero) · 2 Perfil · 3 todo abierto */ let TUTO =
-  Math.min(2, +mem.get('tuto') || 0);
+/* los primeros pasos. TUTO: 0 empezando, 2 tutorial acabado (premio cobrado en el Perfil). etapa: 0 Castillo · 1 Mercado (varita, escoba, mazo y compañero) · 2 Perfil · 3 todo abierto */ const P_TUTO = 500;
+let TUTO = Math.min(2, +mem.get('tuto') || 0);
 const avanza = (n) => {
     if (n > TUTO) {
       TUTO = n;

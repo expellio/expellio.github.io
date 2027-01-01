@@ -883,7 +883,18 @@ function mercado(volando) {
   }
   const F = CALLE.f,
     pt = ([x, y]) => `${(CALLE.x + x * F).toFixed(1)}px ${(CALLE.y + y * F).toFixed(1)}px`;
-  s.innerHTML = `<div class="mundo_"><div class="esc_" style="left:${CALLE.x}px;top:${CALLE.y}px"></div>${Array.from({ length: 12 }, (_, i) => `<s style="left:${8 + ((i * 37 + 11) % 84)}%;top:${38 + ((i * 23) % 50)}%;animation-duration:${10 + (i % 5) * 2.4}s;animation-delay:${-i * 1.9}s"></s>`).join('')}</div><div class="nie_"></div>${TIENDAS.map((t, i) => `<button class="tnd" data-i="${i}" aria-label="${t.n}. ${t.t}" style="clip-path:polygon(${t.zona.map(pt).join(',')})"></button>`).join('')}<div class="ent_" aria-hidden="true"></div><button class="btn vol_" data-v>Volver al menú</button><h2 class="tmer">Mercado Mágico</h2><div class="bol_" aria-label="Tus monedas">${mon_(BOL.m)}</div>${etapa() === 3 || (TUTO === 1 && etapa() === 2) ? '' : `<p class="guia_">${!conVarita() ? 'Entra en Varitas: hay una esperándote' : equipo() ? 'Ya lo tienes todo. Vuelve al menú: hay algo nuevo' : 'Te falta ' + faltan_()}</p>`}`;
+  s.innerHTML = `<div class="mundo_"><div class="esc_" style="left:${CALLE.x}px;top:${CALLE.y}px"></div>${Array.from({ length: 12 }, (_, i) => `<s style="left:${8 + ((i * 37 + 11) % 84)}%;top:${38 + ((i * 23) % 50)}%;animation-duration:${10 + (i % 5) * 2.4}s;animation-delay:${-i * 1.9}s"></s>`).join('')}</div><div class="nie_"></div>${TIENDAS.map((t, i) => `<button class="tnd" data-i="${i}" aria-label="${t.n}. ${t.t}" style="clip-path:polygon(${t.zona.map(pt).join(',')})"></button>`).join('')}<div class="ent_" aria-hidden="true"></div><button class="btn vol_" data-v>Volver al menú</button><h2 class="tmer">Mercado Mágico</h2><div class="bol_" aria-label="Tus monedas">${mon_(BOL.m)}</div>${
+    etapa() === 3
+      ? ''
+      : equipo()
+        ? '<p class="guia_">Ya lo tienes todo. Vuelve al menú y entra en tu Perfil: hay un premio</p>'
+        : `<ul class="guia_ lico_" aria-label="Lo que tienes que comprar">${LISTA_()
+            .map(
+              ([n, d, ya]) =>
+                `<li class="${ya ? 'ya_' : ''}"><i></i><b>${n}</b><small>${ya ? (/a$/.test(n) ? 'La tienes' : 'Lo tienes') : 'en ' + d}</small></li>`,
+            )
+            .join('')}</ul>`
+  }`;
   $('#stage').append(s);
   $('#tools').classList.add('arr');
   const M = s.querySelector('.mundo_'),
@@ -1015,29 +1026,6 @@ function mercado(volando) {
     titulo();
   };
   pintaCalle(s, TINTAS[sel.p[0].mago.tinta].c).catch((e) => console.error(e));
-  /* fin de los primeros pasos */ if (etapa() === 2 && TUTO === 1)
-    setTimeout(
-      () => {
-        if (!s.isConnected) return;
-        avanza(2);
-        const o = capaOv(
-          `<div class="falta_ avi_"><h2>Libre albedrío</h2><p>Ya sabes todo lo que hay que saber. Desde ahora decides tú: compra, bátete en duelo o piérdete por el Castillo.</p><div class="fin"><button class="btn" data-m>Volver al menú</button><button class="btn pri" data-q>Mirar las tiendas</button></div></div>`,
-        );
-        if (MUSICA.on) S.perfecto?.();
-        else campanas([523, 659, 784, 1047], 0.12, { d: 1.5, v: 0.05 });
-        o.querySelector('[data-m]').onclick = () => {
-          S.carta();
-          titulo();
-        };
-        const b = o.querySelector('[data-q]');
-        b.onclick = () => {
-          S.turno();
-          o.remove();
-        };
-        b.focus({ preventScroll: true });
-      },
-      quieto ? 0 : 1500,
-    );
   return s;
 }
 /* puerta de madera: pestillo, bisagra que chirría y campanilla; y pasos sobre la tarima */
