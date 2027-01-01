@@ -6,6 +6,10 @@ const CASAS={
   clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#3a9cc4',c2:'#dbf7ff',o:'#0a3346',defs:[{n:'Furia Arcana',h:'furia',t:'Tres rayos enormes'},{n:'Annihilatio',h:'aniquila',t:'Un rayo verde que no para'}],def:{txt:'Quita 6 de vida y recuperas 2',fx:{imp:6,vida:2}}},
   oscu:{n:'Oscuridad',txt:'Maldiciones, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',defs:[{n:'Serpentia',h:'serpentia',t:'Una serpiente gigante'},{n:'Damnatio Aeterna',h:'condena',t:'Cadenas que salen del suelo'}],def:{txt:'Quita 6 de vida y echa 2 maldiciones',fx:{imp:6,mal:2}}}
 };
+/* los símbolos de las dos órdenes */
+const INSIG={clar:'M219.35,10.81C86.21-37.9-37.9,86.21,10.81,219.35c15.2,41.55,48.07,74.43,89.63,89.63,133.14,48.71,257.25-75.4,208.54-208.54C293.78,58.89,260.91,26.01,219.35,10.81ZM193.39,35.85c20.52,37.34-17.56,75.42-54.9,54.9-5.09-2.8-9.29-7-12.09-12.09-20.53-37.34,17.56-75.42,54.9-54.9C186.39,26.56,190.59,30.76,193.39,35.85ZM193.39,132.36c20.52,37.34-17.56,75.42-54.9,54.9-5.09-2.8-9.29-7-12.09-12.09-20.53-37.34,17.55-75.42,54.9-54.9C186.39,123.07,190.59,127.27,193.39,132.36ZM246.94,168.89c-4.52,44.05-41.83,78.51-87.05,78.51s-82.53-34.46-87.05-78.51h31.84c6.65,24.25,28.88,42.13,55.21,42.13s48.56-17.88,55.22-42.13H246.94ZM18,159.89c0-61.32,39.1-113.67,93.68-133.45-5.71,8.9-9.04,19.48-9.04,30.82,0,20.25,10.58,38.07,26.5,48.25-15.16,9.7-25.48,26.32-26.43,45.38h-47.95c-4.93,59.14,39.24,109.3,96.13,114.13v36.47C76.83,296.83,18,235.11,18,159.89ZM168.89,301.49v-36.47c56.9-4.83,101.07-54.99,96.14-114.13h-47.95c-.95-19.06-11.27-35.68-26.43-45.38,15.92-10.18,26.5-28,26.5-48.25,0-11.34-3.33-21.92-9.04-30.82,54.58,19.78,93.68,72.13,93.68,133.45C301.79,235.11,242.96,296.83,168.89,301.49Z',oscu:'M159.89,0C71.73,0,0,71.73,0,159.89s71.73,159.9,159.89,159.9,159.9-71.73,159.9-159.9S248.06,0,159.89,0ZM159.89,301.79c-21.64,0-39.25-17.61-39.25-39.26s17.61-39.25,39.25-39.25,39.26,17.61,39.26,39.25S181.54,301.79,159.89,301.79ZM72.84,150.89c4.52-44.04,41.84-78.51,87.05-78.51s82.53,34.47,87.05,78.51H72.84ZM18,159.89c0-75.21,58.83-136.94,132.89-141.6v36.48c-56.89,4.83-101.06,54.99-96.13,114.12h96.13v37.1c-27.31,4.33-48.25,28.03-48.25,56.54,0,11.34,3.33,21.91,9.04,30.82C57.1,273.57,18,221.21,18,159.89ZM208.11,293.35c5.71-8.91,9.04-19.48,9.04-30.82,0-28.51-20.95-52.21-48.26-56.54v-37.1h96.14c4.93-59.13-39.24-109.29-96.14-114.12V18.29c74.07,4.66,132.9,66.39,132.9,141.6C301.79,221.21,262.69,273.57,208.11,293.35Z'};
+/* el don de cada orden (n = cuánto suma; equilibrado con clanes.py) */
+const DON={clar:{n:2,t:'Cada turno, tu primera carta de cura o escudo da 2 más',y:'+2 a tu primera cura o escudo'},oscu:{n:1,t:'Cada turno, tu primer hechizo quita 1 más',y:'+1 a tu primer hechizo'}};
 const claro=k=>({clar:'#a6ecff',oscu:'#c99bff'})[k], otro=k=>k==='clar'?'oscu':'clar';
 /* cada rareza pega lo suyo: común 1, rara 2, élite 3, legendaria 4 */
 const RAR={c:{n:'Común',copias:3},r:{n:'Rara',copias:2},e:{n:'Élite',copias:2},l:{n:'Legendaria',copias:2}};
@@ -23,7 +27,8 @@ const VARITAS=[
   {n:'Espina Negra',e:'mal',c:5,v:1,t:'echas una maldición al rival',i:'mal'},
   {n:'Aguja de Plata',e:'atra',c:4,v:1,t:'uno quita 1 más y atraviesa escudos',i:'imp'},
   {n:'Raíz Viva',e:'esquiva',c:7,v:1,t:'esquivas el próximo hechizo',i:'esquiva'},
-  {n:'La Duelista',e:'doble',c:5,v:1,t:'uno quita el doble',i:'varita'}], CADA=v=>`Cada ${v.c} hechizos,`;
+  {n:'La Duelista',e:'doble',c:5,v:1,t:'uno quita el doble',i:'varita'},
+  /* la que te elige al empezar */ {n:'Primera Chispa',e:'fuerza',c:5,v:1,t:'uno quita 1 más',i:'imp'}], CADA=v=>`Cada ${v.c} hechizos,`;
 const D={
   /* las de empezar */
   guardia:{n:'Escudo Espejo',k:'esc',ini:1,fx:{escudo:3}},
