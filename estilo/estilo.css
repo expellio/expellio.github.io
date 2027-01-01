@@ -2803,7 +2803,8 @@ body {
   top: 196px;
   width: 2200px;
 }
-#pueblo img {
+#pueblo canvas {
+  display: block;
   width: 2200px;
 }
 #bruma {
@@ -2821,7 +2822,7 @@ body {
   left: -400px;
   width: 2400px;
 }
-#arboles img {
+#arboles canvas {
   position: absolute;
   top: 0;
 }
@@ -2874,7 +2875,7 @@ body {
   height: 620px;
   background: radial-gradient(ellipse 760px 260px at 50% 58%, #7d6cff66, #3f7fae33 48%, #0000 74%);
 }
-#pueblo img {
+#pueblo canvas {
   position: relative;
 }
 .play svg {
@@ -2975,13 +2976,11 @@ body {
   top: -640px;
   height: 1900px;
 }
-#arboles img {
+#arboles canvas {
   width: 1500px;
   left: -430px;
-  -webkit-mask: linear-gradient(90deg, #000 66%, #0000 86%);
-  mask: linear-gradient(90deg, #000 66%, #0000 86%);
 }
-#arboles img.inv {
+#arboles canvas.inv {
   left: auto;
   right: -430px;
 }
@@ -5380,12 +5379,6 @@ button.dato:hover {
 .capa {
   transition: opacity 1.7s ease;
 }
-#pueblo img {
-  filter: brightness(0.55);
-}
-#arboles img {
-  filter: brightness(0.3) saturate(0.75);
-}
 .mundo #pueblo,
 .mundo:has(#mesa:not(.hid)) #pueblo {
   opacity: 0.175;
@@ -5426,14 +5419,13 @@ button.dato:hover {
   transform-origin: 50% 50%;
   will-change: transform, opacity;
 }
-#delante img {
+#delante canvas {
   position: absolute;
   width: 1300px;
   top: -200px;
   left: -330px;
-  filter: brightness(0.36) saturate(0.8);
 }
-#delante img.inv {
+#delante canvas.inv {
   left: auto;
   right: -330px;
 }
@@ -10475,4 +10467,20 @@ button.amp_:hover {
 }
 .movil .red_ .cod_ input {
   width: 210px;
+}
+/* móviles con la memoria justa: fuera las capas enormes que solo dan un matiz */
+#stage.poca:after,
+.poca #pueblo:before {
+  display: none !important;
+}
+.poca:has(#title.espera) #pueblo {
+  opacity: 0.6 !important;
+}
+.poca:has(#title.espera) #nubes {
+  opacity: 0.2 !important;
+}
+.poca .capa,
+.poca #estr,
+.poca #auro {
+  will-change: auto;
 }

@@ -1,7 +1,29 @@
 /* ═════════════ MÓVIL ═════════════ on = pantalla pequeña (mandos y letra grandes) · tac = se toca con el dedo (también tabletas).
    Una carta se toca para verla de cerca y se usa desde ahí, o se lanza directamente deslizándola hacia arriba */
+/* poca = móvil con la memoria justa (iPhone, iPad y móviles sencillos), o uno en el que la web ya se cayó al abrirla: todo más ligero */
+const POCA_ = (() => {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || '')),
+    dedo = matchMedia('(pointer:coarse)').matches;
+  let caida = false;
+  try {
+    caida = !!localStorage.getItem('exp.arranca');
+    localStorage.setItem('exp.arranca', '1');
+  } catch {}
+  /* si en un rato todo sigue en pie, o te vas tú, no ha habido caída */ const ok = () => {
+    try {
+      localStorage.removeItem('exp.arranca');
+    } catch {}
+  };
+  addEventListener('pagehide', ok);
+  setTimeout(ok, 45000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) ok();
+  });
+  return ios || (dedo && ((navigator.deviceMemory || 8) <= 3 || caida)) || /[?&]ligero/.test(location.search);
+})();
 const MOV = {
   on: false,
+  poca: POCA_,
   tac: matchMedia('(pointer:coarse)').matches,
   pad: false,
   mide() {
@@ -9,6 +31,7 @@ const MOV = {
     const s = $('#stage');
     s.classList.toggle('movil', this.on);
     s.classList.toggle('tactil', this.tac);
+    s.classList.toggle('poca', this.poca);
     s.style.setProperty('--esc', escala);
     this.lado = Math.max(0, Math.min(390, (innerWidth / escala - 1600) / 2));
     s.style.setProperty('--lado', this.lado.toFixed(1) + 'px');
@@ -17,7 +40,7 @@ const MOV = {
     document.documentElement.classList.toggle('de_pie', this.tac && innerHeight > innerWidth * 1.05);
   },
   /* calidad de las escenas pintadas: en el móvil más ligera, para no llenar la memoria */ calidad(t = 1.35, m = 0.85) {
-    return Math.max(0.7, Math.min(this.on ? m : t, this.llena() * (devicePixelRatio || 1)));
+    return Math.max(this.poca ? 0.55 : 0.7, Math.min(this.poca ? 0.62 : this.on ? m : t, this.llena() * (devicePixelRatio || 1)));
   },
   /* se cuenta con la pantalla entera, no con la ventana: así, al pasar a pantalla completa no hay que volver a pintar nada */ llena() {
     const a = Math.max(screen.width, screen.height),
@@ -58,6 +81,19 @@ const MOV = {
   },
   cierra() {
     $('#lupa')?.remove();
+  },
+  /* en el móvil solo se guarda una escena pintada a la vez, y los dibujos sueltos se sueltan en cuanto están pintados */ solo(k) {
+    if (!this.on && !this.poca) return;
+    if (k !== 'calle') CALLE_ = null;
+    if (k !== 'casa' && k !== 'porton' && k !== 'libro') {
+      CASA_ = null;
+      PORTON_ = null;
+    }
+    if (k !== 'libro') LIBRO_ = null;
+    if (k !== 'vest') VEST_ = null;
+  },
+  olvida() {
+    if (this.on || this.poca) for (const k in IMGS) delete IMGS[k];
   },
   /* una carta del duelo: qué se puede hacer con ella ahora */ accion_(c) {
     if (!G) return null;

@@ -302,7 +302,16 @@ precision highp float;in vec2 v;uniform sampler2D uT,uH;uniform vec4 uPies;unifo
       c = document.createElement('canvas');
     c.width = W;
     c.height = H;
+    const E = this.atlas || 1;
+    if (E < 1) {
+      c.width = Math.round(W * E);
+      c.height = Math.round(H * E);
+    }
     const q = c.getContext('2d');
+    if (E < 1) {
+      q.scale(E, E);
+      q.imageSmoothingQuality = 'high';
+    }
     for (const [k, i] of im) q.drawImage(i, ATLAS.r[k].x, ATLAS.r[k].y);
     ATLAS.W = W;
     ATLAS.H = H;
@@ -310,6 +319,7 @@ precision highp float;in vec2 v;uniform sampler2D uT,uH;uniform vec4 uPies;unifo
     g.bindTexture(g.TEXTURE_2D, this.at);
     g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, c);
+    c.width = c.height = 1;
     g.generateMipmap(g.TEXTURE_2D);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);

@@ -43,6 +43,7 @@ let CASA_ = null;
 const casa_ = (c) => {
   const k = c.join() + MOV.calidad().toFixed(2);
   if (CASA_?.k !== k) {
+    MOV.solo('casa');
     const e = (CASA_ = { k });
     e.p = pintaSala(c)
       .then((L) => ajusta_(L, 'castillo'))
@@ -51,6 +52,7 @@ const casa_ = (c) => {
           'castillo',
           L.filter((x) => !x.classList.contains('es_')),
         );
+        MOV.olvida();
         return L;
       });
     e.p.catch(() => {

@@ -281,11 +281,13 @@ const ajusta_ = async (L, q) => {
 const calle = (c) => {
     const k = c.join() + MOV.calidad().toFixed(2);
     if (CALLE_?.k !== k) {
+      MOV.solo('calle');
       const e = (CALLE_ = { k });
       e.p = dibujaCalle(c)
         .then((L) => ajusta_(L, 'mercado'))
         .then((L) => {
           e.foto = foto_('mercado', L);
+          MOV.olvida();
           return L;
         });
       e.p.catch(() => {

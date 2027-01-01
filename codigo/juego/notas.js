@@ -1,6 +1,12 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 13,
+    f: '1 de enero de 2027',
+    t: 'Arreglo en el móvil',
+    L: ['En algunos móviles la página se cerraba al darle a Empezar: ahora gasta mucha menos memoria'],
+  },
+  {
     v: 12,
     f: '1 de enero de 2027',
     t: 'Duelos con amigos',

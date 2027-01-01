@@ -449,6 +449,6 @@ const VIAJA_ = (() => {
     sube,
     corta,
     prepara: () => Promise.all([tenido(), nube(1), nube(0.4), nube(0.72)]),
-    puede: () => !quieto && S3.monte && !!S3.magos[0].o,
+    puede: () => !quieto && !MOV.poca && S3.monte && !!S3.magos[0].o,
   };
 })();

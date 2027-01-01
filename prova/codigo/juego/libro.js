@@ -28,6 +28,7 @@ let LIBRO_ = null;
 const libro_ = (c) => {
   const k = c.join() + MOV.calidad().toFixed(2);
   if (LIBRO_?.k !== k) {
+    MOV.solo('libro');
     const e = (LIBRO_ = { k });
     e.p = pintaLibro(c).then((L) => (Array.isArray(L) ? ajusta_(L, 'libro') : L));
     e.p.catch(() => {

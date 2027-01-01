@@ -19,6 +19,7 @@ let PORTON_ = null;
 const porton_ = (c) => {
   const k = c.join() + MOV.calidad().toFixed(2);
   if (PORTON_?.k !== k) {
+    MOV.solo('porton');
     const e = (PORTON_ = { k });
     e.p = pintaPorton(c);
     e.p.catch(() => {

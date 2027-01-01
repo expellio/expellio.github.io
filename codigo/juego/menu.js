@@ -154,7 +154,7 @@ void main(){ vec3 c=texture(uTex,v).rgb*4.; for(int i=0;i<4;i++){ vec2 k=vec2(i&
       pad = 0.4,
       bw = asp + pad * 2,
       bh = 1 + pad * 2;
-    const W = Math.min(1500, gl.getParameter(gl.MAX_TEXTURE_SIZE)),
+    const W = Math.min(MOV.poca ? 900 : 1500, gl.getParameter(gl.MAX_TEXTURE_SIZE)),
       S = W / bw,
       H = Math.round(bh * S);
     const k = document.createElement('canvas');
@@ -465,7 +465,7 @@ void main(){vec2 q=(v-.5)*vec2(2.7,1.6);float t=uT*.24;vec3 A=(cor(q*.8+vec2(3.1
       x = c.getContext('2d'),
       A = 5920,
       H = niebla ? 640 : 900;
-    c.width = MOV.on ? 2960 : 4096;
+    c.width = MOV.poca ? 1900 : MOV.on ? 2960 : 4096;
     const q = c.width / A;
     c.height = Math.round(H * q);
     c.style.width = A + 'px';
@@ -487,13 +487,54 @@ void main(){vec2 q=(v-.5)*vec2(2.7,1.6);float t=uT*.24;vec3 A=(cor(q*.8+vec2(3.1
     }
     return c;
   };
+  /* los dibujos del paisaje, ya oscurecidos y con sus bordes: una imagen lista por capa. Al ampliarla la cámara no hay que volver a pintarla (en el móvil eso llenaba la memoria y se caía la página) */
+  const HOR = {};
+  window.hornea_ = (n, ancho, luz, sat, borde) =>
+    (HOR[[n, luz, borde]] ??= imagen(n).then((im) => {
+      const c = document.createElement('canvas'),
+        x = c.getContext('2d');
+      c.width = Math.min(ancho, im.naturalWidth);
+      c.height = Math.round((c.width * im.naturalHeight) / im.naturalWidth);
+      const W = c.width,
+        H = c.height;
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(im, 0, 0, W, H);
+      if (sat < 1) {
+        x.globalCompositeOperation = 'saturation';
+        x.globalAlpha = 1 - sat;
+        x.fillStyle = '#808080';
+        x.fillRect(0, 0, W, H);
+        x.globalAlpha = 1;
+        x.globalCompositeOperation = 'destination-in';
+        x.drawImage(im, 0, 0, W, H);
+      }
+      x.globalCompositeOperation = 'source-atop';
+      x.fillStyle = `rgba(0,0,0,${1 - luz})`;
+      x.fillRect(0, 0, W, H);
+      if (borde) {
+        x.globalCompositeOperation = 'destination-in';
+        const g = x.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0, '#000');
+        g.addColorStop(0.66, '#000');
+        g.addColorStop(0.86, '#0000');
+        x.fillStyle = g;
+        x.fillRect(0, 0, W, H);
+      }
+      return c;
+    }));
+  window.copia_ = (c, k) => {
+    const d = document.createElement('canvas');
+    d.width = c.width;
+    d.height = c.height;
+    if (k) d.className = k;
+    d.getContext('2d').drawImage(c, 0, 0);
+    return d;
+  };
   const crea = () => {
-    const F = window.FONDO || {},
-      im = (n, x = '') => `<img src="${F[n] || 'fondo/' + n + '.webp'}" alt="" draggable="false" class="${x}">`;
     for (const [n, h] of [
-      ['arboles', im('arbol') + im('arbol', 'inv')],
+      ['arboles', ''],
       ['bruma', '<div class="cinta b"></div>'],
-      ['pueblo', im('pueblo')],
+      ['pueblo', ''],
       ['nubes', '<div class="cinta"></div>'],
     ]) {
       const d = document.createElement('div');
@@ -509,6 +550,12 @@ void main(){vec2 q=(v-.5)*vec2(2.7,1.6);float t=uT*.24;vec3 A=(cor(q*.8+vec2(3.1
         $('#bruma .cinta').append(tira(im, true));
       })
       .catch(() => {});
+    hornea_('arbol', MOV.poca ? 560 : 1050, 0.3, 0.75, true)
+      .then((c) => $('#arboles').append(copia_(c), copia_(c, 'inv')))
+      .catch(() => {});
+    hornea_('pueblo', MOV.poca ? 1100 : MOV.on ? 1500 : 2200, 0.55, 1, false)
+      .then((c) => $('#pueblo').append(copia_(c)))
+      .catch(() => {});
     cv = document.createElement('canvas');
     cv.id = 'auro';
     cv.width = 512;
@@ -516,10 +563,14 @@ void main(){vec2 q=(v-.5)*vec2(2.7,1.6);float t=uT*.24;vec3 A=(cor(q*.8+vec2(3.1
     $('#stage').prepend(cv);
     const e = document.createElement('canvas');
     e.id = 'estr';
-    e.width = 2400;
-    e.height = 1000;
+    const kE = MOV.poca ? 0.5 : 1;
+    e.width = 2400 * kE;
+    e.height = 1000 * kE;
+    e.style.width = '2400px';
+    e.style.height = '1000px';
     cv.after(e);
     const x = e.getContext('2d');
+    x.scale(kE, kE);
     for (let i = 0; i < 340; i++) {
       const r = Math.random() ** 3 * 1.9 + 0.5,
         X = Math.random() * 2400,
@@ -882,6 +933,7 @@ function antes(M, ya, volver) {
 /* los sitios a los que puedes ir se van pintando a ratitos mientras miras la portada y el menú, para que al salir ya esté todo listo; y su música, cargada */
 async function prepinta_(s) {
   try {
+    /* en el móvil se pinta cada sitio al ir */ if (MOV.on || MOV.poca) return;
     for (const f of [calle, () => VIAJA_.prepara(), porton_, casa_, vest_]) {
       await respira();
       if (!s.isConnected) return;
@@ -894,7 +946,7 @@ const VIAJE = {
   curva: 'cubic-bezier(.56,.03,.2,1)',
   capas: { '#tres': 3.1, '#fx': 3.1, '#arboles': 2.2, '#pueblo': 1.5, '#bruma': 1.6, '#nubes': 1.35, '#auro': 1.2, '#estr': 1.15 },
   antes() {
-    if (quieto) return;
+    if (quieto || MOV.poca) return;
     CINE.v = [800, 450, 1, 0, 0];
     for (const q in this.capas) {
       const e = $(q);
@@ -906,8 +958,9 @@ const VIAJE = {
     const d = document.createElement('div');
     d.id = 'delante';
     d.setAttribute('aria-hidden', 'true');
-    const a = (window.FONDO || {}).arbol || 'fondo/arbol.webp';
-    d.innerHTML = `<img alt="" src="${a}"><img alt="" class="inv" src="${a}">`;
+    hornea_('arbol', 1050, 0.36, 0.8, false)
+      .then((c) => d.append(copia_(c), copia_(c, 'inv')))
+      .catch(() => {});
     $('#delante')?.remove();
     $('#stage').append(d);
     $('#tres').offsetWidth;
@@ -919,6 +972,11 @@ const VIAJE = {
       return;
     }
     soplo(160, 1500, 1.5, { v: 0.16, q: 0.7, a: 0.5 });
+    /* sin sitio para la cámara: la estrella vuela y el resto aparece */ if (MOV.poca) {
+      s.querySelector('.play').vuela();
+      campanas([1568, 2093, 2637, 3136], 0.09, { d: 0.8, v: 0.045 });
+      return;
+    }
     $('#delante')
       ?.animate(
         [

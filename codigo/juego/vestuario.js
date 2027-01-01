@@ -85,8 +85,12 @@ let VEST_ = null;
 const vest_ = (c) => {
   const k = c.join() + MOV.llena().toFixed(3);
   if (VEST_?.k !== k) {
+    MOV.solo('vest');
     const e = (VEST_ = { k });
-    e.p = pintaVest(c, () => VEST_ === e);
+    e.p = pintaVest(c, () => VEST_ === e).then((L) => {
+      MOV.olvida();
+      return L;
+    });
     e.p.catch(() => {
       if (VEST_ === e) VEST_ = null;
     });

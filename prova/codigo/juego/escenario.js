@@ -147,7 +147,8 @@ async function carga_() {
         Promise.resolve(p).catch((e) => console.warn(e)),
         new Promise((r) => setTimeout(r, Math.max(0, 15000 - (performance.now() - t0)))),
       ]).then(() => suma(n));
-  const fotos = opc(Promise.all(precarga()), 12),
+  const lig = MOV.on || MOV.poca || (MOV.tac && Math.min(screen.width, screen.height) < 560),
+    fotos = opc(lig ? 0 : Promise.all(precarga()), 12),
     letras = opc(document.fonts?.ready, 3);
   await Promise.all([
     S3.carga(PIEZAS_IMG).then(() => suma(14)),
@@ -167,13 +168,16 @@ async function carga_() {
   suma(4);
   await resp();
   const c = TINTAS[sel.p[0].mago.tinta].c;
-  for (const [f, n] of [
-    [calle, 16],
-    [() => VIAJA_.prepara(), 4],
-    [porton_, 8],
-    [casa_, 13],
-    [vest_, 9],
-  ])
+  if (lig) suma(50);
+  for (const [f, n] of lig
+    ? []
+    : [
+        [calle, 16],
+        [() => VIAJA_.prepara(), 4],
+        [porton_, 8],
+        [casa_, 13],
+        [vest_, 9],
+      ])
     await opc(
       Promise.resolve().then(() => f(c)),
       n,
@@ -288,9 +292,16 @@ function calienta() {
     }
     if (e.key === 'Escape') $('#rul')?.closest('.ov').remove();
   });
-  NAT = Math.max(1, Math.min(1.9, (devicePixelRatio || 1) * Math.min(innerWidth / 1600, innerHeight / 900)));
+  NAT = Math.max(MOV.poca ? 0.8 : 1, Math.min(MOV.poca ? 1 : 1.9, (devicePixelRatio || 1) * Math.min(innerWidth / 1600, innerHeight / 900)));
   S3.dpr = DPR = NAT * CALIDAD[0][2];
   S3.fino = CALIDAD[0][1];
+  S3.atlas = MOV.poca ? 0.5 : MOV.tac ? 0.66 : 1;
+  if (MOV.poca) {
+    NIV = 2;
+    S3.mg = CALIDAD[2][0];
+    S3.fino = CALIDAD[2][1];
+    S3.dpr = DPR = NAT;
+  }
   encaja();
   carga_().catch((e) => {
     console.error(e);
