@@ -621,3 +621,6 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 @keyframes aur1_{0%,100%{transform:translateX(-46px) scaleY(1);opacity:.75}50%{transform:translateX(46px) scaleY(1.06);opacity:1}}@keyframes aur2_{0%,100%{transform:translateX(60px);opacity:1}50%{transform:translateX(-60px);opacity:.55}}
 .libro_ s{width:5px;height:5px;background:radial-gradient(circle,#fff,#b9a0ff 40%,#7fe0ff00 72%)}.libro_ s:nth-of-type(3n){background:radial-gradient(circle,#fff,#7ff0e0 40%,#7ff0e000 72%)}
 .libro_ .esc_ canvas.humo_{left:0;top:0;width:1640px;height:923px;opacity:.9}
+/* — entrar al castillo por el portón — */
+.port_{position:absolute;width:1640px;height:923px;z-index:851;opacity:0;pointer-events:none;will-change:scale,opacity}.port_ canvas{position:absolute;pointer-events:none}.hi_{transform-origin:0 50%}.hd_{transform-origin:100% 50%}.ph_{will-change:transform;backface-visibility:hidden}.pf_{animation:fuego_ 3.3s ease-in-out infinite}
+#castillo.vuelo_{transform-origin:1200px 454px}#castillo.vuelo_:not(.llego){pointer-events:none}#castillo.vuelo_ .tmer,#castillo.vuelo_ .vol_{opacity:0;transition:opacity .6s}#castillo.vuelo_.llego .tmer,#castillo.vuelo_.llego .vol_{opacity:1}#castillo.vuelo_.llego.cerca .tmer,#castillo.vuelo_.llego.cerca>.vol_{opacity:0}
