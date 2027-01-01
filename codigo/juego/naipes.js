@@ -254,7 +254,10 @@ function catalogo() {
     lista = () =>
       COLECC.filter(
         (k) => D[k].k !== 'ali' && (FNAI.mias || !tengo(k)) && (!FNAI.tipo || D[k].k === FNAI.tipo) && (!FNAI.rar || D[k].r === FNAI.rar),
-      ).sort((a, b) => O.indexOf(D[a].r) - O.indexOf(D[b].r) || D[a].k.localeCompare(D[b].k) || D[a].coste - D[b].coste);
+      ).sort(
+        (a, b) =>
+          RECIEN.includes(b) - RECIEN.includes(a) || O.indexOf(D[a].r) - O.indexOf(D[b].r) || D[a].k.localeCompare(D[b].k) || D[a].coste - D[b].coste,
+      );
   const grande = (anima) => {
     const X = q('.ex_');
     X.innerHTML = toca ? `<div class="cgr_">${cartaCol(toca)}</div>` : '<div class="maz_"><i></i><i></i><b>' + INSIG_() + '</b></div>';
@@ -299,7 +302,7 @@ function catalogo() {
       ? L.map((k) => {
           const t = tengo(k),
             ab = nivelJ() >= NIVR[D[k].r];
-          return `<button class="nc_ ${t ? 'mia_c' : ''} ${!t && !ab ? 'lej_' : ''}" data-id="${k}" aria-pressed="${k === toca}" aria-label="${D[k].n}"><div>${cartaCol(k)}</div><span class="pre">${t ? 'La tienes' : ab ? mon_(PCAR[D[k].r]) : CANDADO + 'Nivel ' + NIVR[D[k].r]}</span></button>`;
+          return `<button class="nc_ ${t ? 'mia_c' : ''} ${!t && !ab ? 'lej_' : ''}" data-id="${k}" aria-pressed="${k === toca}" aria-label="${D[k].n}"><div>${cartaCol(k)}</div>${RECIEN.includes(k) ? '<small class="rec_n">Nueva</small>' : ''}<span class="pre">${t ? 'La tienes' : ab ? mon_(PCAR[D[k].r]) : CANDADO + 'Nivel ' + NIVR[D[k].r]}</span></button>`;
         }).join('')
       : '<p class="nada_">Ya tienes todas las de este grupo</p>';
     q('.rejc_').scrollTop = y;

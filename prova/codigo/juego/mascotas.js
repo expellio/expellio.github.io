@@ -11,7 +11,7 @@ const esFam = (k) => FAMI.includes(k),
   nivelM = (k) => (esFam(k) ? 1 : NIVR[D[k].r]);
 /* txt = lo que pone el cartelito */
 const jaula_ = (k, i, { txt, mia, lej, sel, off } = {}) =>
-  `<button class="jau_ ${mia ? 'suya_' : ''} ${lej ? 'lej_' : ''}" data-id="${k}" aria-pressed="${!!sel}" ${off ? 'disabled' : ''} aria-label="${D[k].n}" style="--i:${i};--c:${esFam(k) ? '#a98bff' : KR[D[k].r]}"><span class="bal_"><i class="den_">${retrato(k)}</i><img class="bar_" alt="" src="${window.FONDO['jaula_' + (((i * 2) % 3) + 1)]}"><span class="cart_"><b>${D[k].n}</b><em>${txt}</em></span></span></button>`;
+  `<button class="jau_ ${mia ? 'suya_' : ''} ${lej ? 'lej_' : ''}" data-id="${k}" aria-pressed="${!!sel}" ${off ? 'disabled' : ''} aria-label="${D[k].n}" style="--i:${i};--c:${esFam(k) ? '#a98bff' : KR[D[k].r]}"><span class="bal_"><i class="den_">${retrato(k)}</i><img class="bar_" alt="" src="${window.FONDO['jaula_' + (((i * 2) % 3) + 1)]}">${RECIEN.includes(k) && !mia ? '<small class="rec_n">Nueva</small>' : ''}<span class="cart_"><b>${D[k].n}</b><em>${txt}</em></span></span></button>`;
 function jaulas() {
   limpia();
   const vest = vestuario();
@@ -153,7 +153,7 @@ function jaulas() {
   carta('');
   pinta();
 }
-/* los barrotes suben y la mascota queda libre */
+/* la jaula se sacude, brilla y te entrega la carta */
 function libera_(s, k, fin) {
   const j = s.querySelector(`.jau_[data-id="${k}"]`),
     id = juego,
@@ -162,16 +162,12 @@ function libera_(s, k, fin) {
     };
   if (!j || quieto) return ya();
   soplo(300, 1500, 0.5, { v: 0.12, q: 1.4 });
-  [0, 0.08, 0.15].forEach((e, i) => tono(420 + i * 130, 0.07, { f2: 320, v: 0.07, tipo: 'triangle', en: e }));
-  j.querySelector('.bar_').animate(
-    [
-      { transform: 'none', opacity: 1 },
-      { transform: 'translateY(6px)', opacity: 1, offset: 0.2 },
-      { transform: 'translateY(-170px) rotate(-5deg)', opacity: 0 },
-    ],
-    { duration: 780, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' },
+  [0, 0.09, 0.18, 0.27].forEach((e, i) => tono(420 + i * 130, 0.07, { f2: 320, v: 0.07, tipo: 'triangle', en: e }));
+  j.querySelector('.bal_').animate(
+    [0, 9, -8, 7, -5, 3, 0].map((r) => ({ rotate: r + 'deg' })),
+    { duration: 820, easing: 'ease-in-out' },
   );
-  j.querySelector('.den_').animate([{ scale: 1 }, { scale: 1.1 }], { duration: 780, easing: 'ease-out', fill: 'forwards' });
+  j.querySelector('.den_').animate([{ scale: 1 }, { scale: 1.06, offset: 0.5 }, { scale: 1 }], { duration: 820 });
   const r = j.getBoundingClientRect(),
     z = $('#stage').getBoundingClientRect();
   setTimeout(() => {

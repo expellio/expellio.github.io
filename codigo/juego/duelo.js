@@ -1095,6 +1095,7 @@ async function envenena(j, L) {
 /* un hechizo que se vuelve contra quien lo lanza */
 async function vuelve_(j, n, h, nom) {
   const r = rival(j);
+  /* vuelve con la mitad de fuerza */ n = Math.ceil(n / 2);
   if (!SIM) {
     voz(j.i, nom);
     S3.mags[j.i].falla = 'para';
@@ -2408,7 +2409,7 @@ const YO = {
       S.turno();
       const ret = D[c.id].fx.mald === 'retorno',
         v = capaOv(
-          `<div class="pan defp"><h2>${G.amigo ? limpio(r.nom) + ', te' : 'Te'} lanzan ${nom}</h2><p>${a ? `Va contra tu ${D[a.id].n}: le quitaría` : 'Te quitaría'} <b>${n}</b>${o.atra ? '. Trazo perfecto: atraviesa los escudos' : ''}${ret ? '. Puedes devolvérselo' : ''}${r.esc && !a && !o.atra ? `. Ya tienes ${r.esc} de escudo` : ''}</p>${estatica(c.id)}<div class="opts"><button class="btn pri">${ret ? '¡Devolver el hechizo!' : a || D[c.id].fx.manto ? 'Proteger a mis mascotas' : 'Defenderme'}</button><button class="btn">Aguantar y guardarla</button></div></div>`,
+          `<div class="pan defp"><h2>${G.amigo ? limpio(r.nom) + ', te' : 'Te'} lanzan ${nom}</h2><p>${a ? `Va contra tu ${D[a.id].n}: le quitaría` : 'Te quitaría'} <b>${n}</b>${o.atra ? '. Trazo perfecto: atraviesa los escudos' : ''}${ret ? `. Si se lo devuelves, le quita ${Math.ceil(n / 2)}` : ''}${r.esc && !a && !o.atra ? `. Ya tienes ${r.esc} de escudo` : ''}</p>${estatica(c.id)}<div class="opts"><button class="btn pri">${ret ? '¡Devolver el hechizo!' : a || D[c.id].fx.manto ? 'Proteger a mis mascotas' : 'Defenderme'}</button><button class="btn">Aguantar y guardarla</button></div></div>`,
         ),
         b = v.querySelectorAll('.opts .btn'),
         z = (x) => () => {
@@ -2578,7 +2579,7 @@ const pasa = () => {
 const MASC = [
     ['lechuza', 'te cura 1 cada turno'],
     ['gato', 'ataca 1 cada turno'],
-    ['rata', '+1 moneda por turno'],
+    ['rata', '+2 monedas por turno'],
   ],
   cuantas = (k) => Object.keys(PIEZAS_IMG).filter((x) => x.startsWith(k + '_')).length;
 const PARTES = {

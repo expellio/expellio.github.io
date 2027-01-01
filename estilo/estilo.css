@@ -11085,37 +11085,13 @@ button.amp_:hover {
 .jau_.lej_ .den_ .ret {
   filter: brightness(0.42) saturate(0.5);
 }
-.jau_.suya_ .bar_ {
-  display: none;
-}
-.jau_.suya_ .bal_:before {
-  display: none;
-}
-.jau_.suya_ .den_ {
-  clip-path: circle(41% at 50% 54%);
-}
-.jau_.suya_ .bal_ {
-  animation: none;
-}
-.jau_.suya_ .bal_:after {
-  content: '';
-  position: absolute;
-  left: 19px;
-  top: 57px;
-  width: 178px;
-  height: 178px;
-  border-radius: 50%;
+.jau_.suya_ .cart_ {
   box-shadow:
-    0 0 0 2.5px color-mix(in srgb, var(--c) 50%, #fff),
-    0 0 26px var(--c);
-  pointer-events: none;
+    inset 0 0 0 2px #6fe39a90,
+    0 6px 16px #000a;
 }
 .jau_.suya_ .cart_ em {
   color: #a8f5c4;
-}
-.jau_.suya_ .cart_:before,
-.jau_.suya_ .cart_:after {
-  display: none;
 }
 .asoma_ {
   font-size: 24px;
@@ -11527,4 +11503,25 @@ button.amp_:hover {
   .glo_ {
     animation: none;
   }
+}
+.rec_n {
+  position: absolute;
+  right: -4px;
+  top: -8px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #ffe08a;
+  color: #3a1e05;
+  font:
+    800 14px/1 'Alegreya Sans',
+    sans-serif;
+  box-shadow: 0 2px 10px #000a;
+}
+.nc_ {
+  position: relative;
+}
+.bal_ .rec_n {
+  right: 2px;
+  top: 64px;
 }

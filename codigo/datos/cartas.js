@@ -35,7 +35,7 @@ const INSIG = {
 };
 /* el don de cada orden (n = cuánto suma; equilibrado con clanes.py) */
 const DON = {
-  clar: { n: 1, t: 'Cada turno, tu primera carta de cura o escudo da 1 más', y: '+1 a tu primera cura o escudo' },
+  clar: { n: 2, t: 'Cada turno, tu primera carta de cura o escudo da 2 más', y: '+2 a tu primera cura o escudo' },
   oscu: { n: 1, t: 'Cada turno, tu primer hechizo quita 1 más', y: '+1 a tu primer hechizo' },
 };
 const claro = (k) => ({ clar: '#a6ecff', oscu: '#c99bff' })[k],
@@ -69,7 +69,12 @@ const MALES = {
   titere: { n: 'Inmovilizado', s: 'Solo 2 cartas', txt: 'Solo puede usar 2 cartas', y: 'Solo puedes usar 2 cartas' },
   ojo: { n: 'Mal de Ojo', s: 'Hechizo: −1 vida', txt: 'Cada hechizo que lance le quita 1 de vida', y: 'Cada hechizo que lances te quita 1 de vida' },
   sinesc: { n: 'Sin Escudo', s: 'Sin escudos', txt: 'No puede ponerse escudo', y: 'No te puedes poner escudo' },
-  retorno: { n: 'Retorno', s: 'Primer hechizo: vuelve', txt: 'Su primer hechizo se vuelve contra él', y: 'Tu primer hechizo se vuelve contra ti' },
+  retorno: {
+    n: 'Retorno',
+    s: 'Primer hechizo: vuelve',
+    txt: 'Su primer hechizo se vuelve contra él, a mitad de fuerza',
+    y: 'Tu primer hechizo se vuelve contra ti, a mitad de fuerza',
+  },
 };
 /* cuánto escudo da sacrificar a cada mascota: cuanto mejor es, más */ const OFRENDA = (id) => ({ c: 2, r: 3, e: 3, l: 4 })[D[id].r] || 1;
 /* cada varita tiene un poder fijo: se carga con tus hechizos y al lanzar el número n salta solo. Nada de suerte */
@@ -86,6 +91,24 @@ const VARITAS = [
     /* la que te elige al empezar */ { n: 'Primera Chispa', e: 'fuerza', c: 5, v: 1, t: 'uno quita 1 más', i: 'imp' },
   ],
   CADA = (v) => `Cada ${v.c} hechizos,`;
+/* las últimas en llegar: salen las primeras en la tienda */ const RECIEN = [
+  'sacrificio',
+  'hostis',
+  'toxicum',
+  'detonata',
+  'mantomas',
+  'rompescudos',
+  'sinescudos',
+  'retornos',
+  'duende',
+  'mono',
+  'murcielago',
+  'serpiente',
+  'pulpo',
+  'unicornio',
+  'draco',
+  'hipogrifo',
+];
 const D = {
   /* las de empezar */
   guardia: { n: 'Escudo Espejo', k: 'esc', ini: 1, fx: { escudo: 3 } },
@@ -93,7 +116,7 @@ const D = {
   apuntes: { n: 'Página Arrancada', k: 'sab', ini: 1, fx: { poder: 2 } },
   infusion: { n: 'Mesa de Pociones', k: 'poc', ini: 1, fx: { vida: 3 } },
   gato: { n: 'Gato', k: 'ali', ini: 1, pv: 3, fx: { imp: 1 } },
-  rata: { n: 'Rata', k: 'ali', ini: 1, pv: 3, fx: { luz: 1 } },
+  rata: { n: 'Rata', k: 'ali', ini: 1, pv: 4, fx: { luz: 2 } },
   lechuza: { n: 'Lechuza', k: 'ali', ini: 1, pv: 3, fx: { vida: 1 } },
   /* ── hechizos: 6 de cada rareza, cada jugador elige 3 ── */
   /* comunes, quitan 1 */
@@ -106,13 +129,13 @@ const D = {
   /* raros, quitan 2 */
   marioneta: { n: 'Marionettum', k: 'hec', coste: 2, r: 'r', fx: { imp: 2, mald: 'niebla' } },
   prision: { n: 'Crystallum', k: 'hec', b: 'clar', coste: 2, r: 'r', fx: { imp: 2 }, extra: { escudo: 3 } },
-  grilletes: { n: 'Catena Obscura', k: 'hec', b: 'oscu', coste: 2, r: 'r', fx: { imp: 2 }, extra: { hurta: 1, roba: 1 } },
+  grilletes: { n: 'Catena Obscura', k: 'hec', b: 'oscu', coste: 2, r: 'r', fx: { imp: 2 }, extra: { roba: 1 } },
   lazo: { n: 'Serpentis Vincula', k: 'hec', coste: 2, r: 'r', fx: { imp: 2, luz: 1 } },
   danza: { n: 'Spinae', k: 'hec', coste: 2, r: 'r', fx: { imp: 2, roba: 1 } },
   energia: { n: 'Fulmen Arcanum', k: 'hec', b: 'clar', coste: 2, r: 'r', fx: { imp: 2 }, extra: { vida: 2 } },
-  sacrificio: { n: 'Sacrificio', k: 'hec', coste: 2, r: 'r', fx: { sacri: 1 } },
+  sacrificio: { n: 'Sacrificio', k: 'hec', coste: 2, r: 'r', fx: { sacri: 1, roba: 1 } },
   hostis: { n: 'Hostis Bestiarium', k: 'hec', coste: 2, r: 'r', fx: { bestia: 4 } },
-  toxicum: { n: 'Toxicum', k: 'hec', coste: 2, r: 'r', fx: { veneno: 1 } },
+  toxicum: { n: 'Toxicum', k: 'hec', coste: 2, r: 'r', fx: { veneno: 1, roba: 1 } },
   /* élite, quitan 3 y se dibujan */
   juicio: { n: 'Tempestas Fulminis', k: 'hec', coste: 3, r: 'e', fx: { imp: 3, roba: 1 } },
   ruptura: { n: 'Fractura Arcana', k: 'hec', b: 'oscu', coste: 3, r: 'e', fx: { imp: 3 }, extra: { mal: 1, hurta: 1 } },
@@ -139,10 +162,10 @@ const D = {
   mapaest: { n: 'Mapa Estelar', k: 'sab', coste: 2, r: 'c', fx: { roba: 2 } },
   codice: { n: 'Códice Solar', k: 'sab', b: 'clar', coste: 3, r: 'r', fx: { poder: 3 }, extra: { escudo: 2 } },
   prohibido: { n: 'Libro Prohibido', k: 'sab', b: 'oscu', coste: 3, r: 'r', fx: { poder: 3 }, extra: { mal: 1 } },
-  maestro: { n: 'Libro Maestro', k: 'sab', coste: 5, r: 'l', fx: { doble: 1, poder: 2 } },
+  maestro: { n: 'Libro Maestro', k: 'sab', coste: 4, r: 'l', fx: { doble: 1, poder: 2 } },
   /* trabajos */
-  varitas: { n: 'Tallar Varitas', k: 'tra', coste: 3, r: 'c', fx: { luz: 4 } },
-  clases: { n: 'Dar Clases', k: 'tra', b: 'clar', coste: 3, r: 'r', fx: { luz: 4 }, extra: { poder: 2 } },
+  varitas: { n: 'Tallar Varitas', k: 'tra', coste: 2, r: 'c', fx: { luz: 4 } },
+  clases: { n: 'Dar Clases', k: 'tra', b: 'clar', coste: 2, r: 'r', fx: { luz: 4 }, extra: { poder: 2 } },
   encargo: { n: 'Encargo Real', k: 'tra', coste: 4, r: 'e', fx: { luz: 4, roba: 1 } },
   /* pociones */
   oleada: { n: 'Agua de Luna', k: 'poc', b: 'clar', coste: 2, r: 'c', fx: { vida: 4 }, extra: { escudo: 2 } },
@@ -154,12 +177,12 @@ const D = {
   estatua: { n: 'Gólem', k: 'ali', coste: 3, r: 'r', pv: 4, fx: { escudo: 1 } },
   susurros: { n: 'Fantasma', k: 'ali', coste: 4, r: 'e', pv: 2, fx: { roba: 1 } },
   fenix: { n: 'Fénix', k: 'ali', b: 'clar', coste: 5, r: 'l', pv: 3, fx: { imp: 1, vida: 2 } },
-  lago: { n: 'Sombra', k: 'ali', b: 'oscu', coste: 5, r: 'l', pv: 4, fx: { imp: 2 } },
-  duende: { n: 'Duende', k: 'ali', coste: 3, r: 'c', pv: 2, fx: { luz: 2 } },
+  lago: { n: 'Sombra', k: 'ali', b: 'oscu', coste: 5, r: 'l', pv: 3, fx: { imp: 2 } },
+  duende: { n: 'Duende', k: 'ali', coste: 3, r: 'c', pv: 2, fx: { luz: 3 } },
   mono: { n: 'Mono Pillo', k: 'ali', coste: 3, r: 'c', pv: 3, fx: { robaesc: 1 } },
   murcielago: { n: 'Murciélago', k: 'ali', coste: 4, r: 'r', pv: 2, fx: { drena: 1 } },
-  serpiente: { n: 'Serpiente', k: 'ali', coste: 4, r: 'r', pv: 3, fx: { muerde: 1 } },
-  pulpo: { n: 'Pulpo', k: 'ali', coste: 4, r: 'e', pv: 7, guardia: 1, fx: {} },
+  serpiente: { n: 'Serpiente', k: 'ali', coste: 4, r: 'r', pv: 4, fx: { muerde: 1 } },
+  pulpo: { n: 'Pulpo', k: 'ali', coste: 4, r: 'e', pv: 7, guardia: 1, fx: { escudo: 1 } },
   unicornio: { n: 'Unicornio', k: 'ali', b: 'clar', coste: 4, r: 'e', pv: 3, fx: { vida: 1, mima: 1 } },
   draco: { n: 'Dragón', k: 'ali', coste: 5, r: 'l', pv: 4, fx: { imp: 1, onda: 1 } },
   hipogrifo: { n: 'Hipogrifo', k: 'ali', coste: 5, r: 'l', pv: 5, guardia: 1, fx: { imp: 1 } },
@@ -170,7 +193,7 @@ const D = {
   tropiezos: { n: 'Tropiezo', k: 'mal', coste: 2, r: 'c', fx: { mald: 'tropiezo' } },
   nieblas: { n: 'Niebla', k: 'mal', coste: 1, r: 'c', fx: { mald: 'niebla' } },
   heladas: { n: 'Helada', k: 'mal', coste: 2, r: 'c', fx: { mald: 'helada' } },
-  titeres: { n: 'Inmovilizadora', k: 'mal', coste: 3, r: 'e', fx: { mald: 'titere' } },
+  titeres: { n: 'Inmovilizadora', k: 'mal', coste: 2, r: 'e', fx: { mald: 'titere' } },
   ojos: { n: 'Mal de Ojo', k: 'mal', b: 'oscu', coste: 3, r: 'e', fx: { mald: 'ojo' }, extra: { roba: 1 } },
 };
 const ICO = {
@@ -274,9 +297,9 @@ const pl = (v, a) => (v > 1 ? `${v} ${a}s` : `1 ${a}`),
     esquiva: () => 'Esquivas el próximo hechizo que te lancen',
     bestia: (v) => `Quita ${v} a una mascota del rival`,
     onda: (v) => `y ${v} a cada mascota suya`,
-    veneno: () => 'Envenena a las mascotas del rival: pierden 1 de vida cada turno',
+    veneno: () => 'Sus mascotas pierden 1 de vida cada turno',
     muerde: () => 'Envenena a una mascota del rival. Si no puede, le quita 1 a él',
-    sacri: () => 'Pierdes una mascota y ganas de 1 a 4 de escudo: cuanto mejor sea, más',
+    sacri: () => 'Pierdes una mascota: te da de 1 a 4 de escudo',
     manto: () => 'Nadie puede dañar a tus mascotas hasta tu próximo turno',
     drena: (v) => `Le quita ${v} de vida al rival y te la da`,
     mima: (v) => `Cura ${v} a tus mascotas y les quita el veneno`,
@@ -293,7 +316,7 @@ const extra_ = (d) =>
 function texto(id) {
   const d = D[id];
   if (d.fx.mald)
-    return `${d.fx.imp ? `<div class="efs n1 con">${fila_(['imp', d.fx.imp])}</div>` : ''}<div class="mtx ${d.fx.imp ? 'min' : ''}"><small>En su próximo turno</small>${MALES[d.fx.mald].txt}</div>${id === 'retornos' ? '<div class="tz">O guárdala y devuelve un hechizo</div>' : ''}${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja</div>' : ''}`;
+    return `${d.fx.imp ? `<div class="efs n1 con">${fila_(['imp', d.fx.imp])}</div>` : ''}<div class="mtx ${d.fx.imp ? 'min' : ''}"><small>En su próximo turno</small>${MALES[d.fx.mald].txt}</div>${id === 'retornos' ? '<div class="tz">O guárdala para devolver uno</div>' : ''}${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja</div>' : ''}`;
   const q = d.fx.elige,
     e = q ? q.flatMap((o) => Object.entries(o)) : Object.entries(d.fx);
   const gu = d.guardia ? `<div class="gua_">${ic('guardia')}<span><b>Guardia</b> Recibe los golpes que van a tus otras mascotas</span></div>` : '';

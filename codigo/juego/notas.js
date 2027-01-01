@@ -1,6 +1,21 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 16,
+    f: '1 de enero de 2027',
+    t: 'Cartas más equilibradas',
+    L: [
+      'El don de la Luz ahora da 2 más',
+      'La Rata da 2 monedas y aguanta 4; el Duende da 3',
+      'Sacrificio y Toxicum también te hacen robar una carta',
+      'El Pulpo da 1 de escudo cada turno y la Serpiente aguanta 4',
+      'Retorno devuelve el hechizo con la mitad de fuerza',
+      'Catena Obscura ya no roba monedas y la Sombra aguanta 3',
+      'Inmovilizadora, Tallar Varitas, Dar Clases y Libro Maestro cuestan 1 moneda menos',
+      'En la tienda, las cartas nuevas salen las primeras',
+    ],
+  },
+  {
     v: 15,
     f: '1 de enero de 2027',
     t: 'Club de duelo y tienda de mascotas',
