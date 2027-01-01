@@ -1,5 +1,6 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS=[
+  {v:6,f:'1 de enero de 2027',t:'Expellio en el móvil',L:['Ya se puede jugar con el dedo, con el móvil en horizontal','Toca una carta para verla de cerca, o deslízala hacia arriba para usarla','Para jugar a pantalla completa en iPhone, añade la web a la pantalla de inicio']},
   {v:5,f:'1 de enero de 2027',t:'Niveles, pociones y misiones',L:['Ahora subes de nivel jugando y haciendo misiones','Misiones diarias, semanales y especiales','Las pociones se compran en el Mercado: máximo 4 de cada, y una por ronda','La tienda de Cartas abre sus puertas: compra las que te falten','Escobas, varitas y algo de ropa se abren al subir de nivel']},
   {v:4,f:'1 de enero de 2027',t:'Las órdenes',L:['Ve al Castillo, haz la ceremonia y jura tu orden','La Luz: cada turno, tu primera carta de cura o escudo da 2 más','La Oscura: cada turno, tu primer hechizo quita 1 más']},
   {v:3,f:'31 de diciembre de 2026',t:'El Mercado Mágico',L:['Tiendas de ropa, varitas y escobas','Una varita te elige a ti','Las escobas se montan: elige la tuya']}];
