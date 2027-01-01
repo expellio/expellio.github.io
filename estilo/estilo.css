@@ -9651,3 +9651,62 @@ button.dato:hover {
 .cerrada_ > #tres {
   visibility: hidden !important;
 }
+/* ═════════════ la carga ═════════════ la misma estrella de la portada, en su mismo sitio, y un hilo que se llena. Solo se mueven cosas que no estorban al trabajo de detrás */
+#carga_ {
+  --e: min(6.25vw, 11.111vh);
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: #030207;
+  transition: opacity 0.9s ease;
+}
+#carga_.fin_ {
+  opacity: 0;
+  pointer-events: none;
+}
+#carga_ > * {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - var(--e));
+}
+#carga_ i {
+  width: calc(var(--e) * 4);
+  height: calc(var(--e) * 4);
+  margin: calc(var(--e) * -2);
+  background: radial-gradient(closest-side, #e9d4ffb0 0, #7a5cff50 18%, #7a4dff1c 52%, #0000);
+  animation: cgla_ 2.4s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes cgla_ {
+  from {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+#carga_ b {
+  width: calc(var(--e) * 1.5);
+  height: calc(var(--e) * 1.5);
+  margin: calc(var(--e) * -0.75);
+  background: #fff;
+  clip-path: polygon(50% 0, 51.6% 48.4%, 90% 50%, 51.6% 51.6%, 50% 100%, 48.4% 51.6%, 10% 50%, 48.4% 48.4%);
+}
+#carga_ u {
+  width: calc(var(--e) * 2.6);
+  height: 2px;
+  margin: calc(var(--e) * 2.05) 0 0 calc(var(--e) * -1.3);
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ffffff14;
+}
+#carga_ s {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #8a5cff, #e6b8ff 55%, #7fe0ff);
+  transition: transform 0.45s ease-out;
+}

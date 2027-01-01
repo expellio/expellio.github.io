@@ -255,6 +255,7 @@ precision highp float;in vec2 v;uniform sampler2D uT,uH;uniform vec4 uPies;unifo
   }
   tam(d) {
     this.dpr = d;
+    this.quQ = '';
     this.cv.width = Math.round(this.an * d);
     this.cv.height = Math.round(900 * d);
     for (const a of this.mags) a.tam(this.cv.width, this.cv.height);
@@ -373,6 +374,17 @@ precision highp float;in vec2 v;uniform sampler2D uT,uH;uniform vec4 uPies;unifo
     const R = this.monte ? [-300, -540, 2500, 1860] : [-420, -620, 2360, 1960],
       /* un mago del todo desvanecido se mueve pero no se pinta */ nada = (m) => m.dis > 0.995 && m.disO > 0.995,
       vis = this.magos.filter((m) => m.ver && m.mallas && !nada(m));
+    /* si no hay ningún mago a la vista ni magia en el aire (tienda de cartas, pociones), se queda la última imagen y se deja de trabajar hasta que algo cambie */ if (
+      !this.monte &&
+      !vis.length &&
+      !this.mags.some((a) => a.fx.length)
+    ) {
+      const q = [this.cv.width, this.an, !!this.tBa, JSON.stringify(this.base), this.magos[0].nuc].join();
+      if (q !== this.quQ) {
+        this.quQ = q;
+        this.quT = 0;
+      } else if ((this.quT += dt) > 2.5) return;
+    } else this.quQ = '';
     for (const m of this.magos) if (m.ver && m.mallas && nada(m)) m.paso(dt, T);
     g.disable(g.DEPTH_TEST);
     g.bindVertexArray(this.vac);

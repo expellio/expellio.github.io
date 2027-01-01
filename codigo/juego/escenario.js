@@ -39,7 +39,8 @@ const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let NIV = 0,
   DPR = 1,
   NAT = 1,
-  tapa_ = false;
+  tapa_ = false,
+  PORTADA_ = false;
 const TAPADO = () => {
   if (document.getElementById('cole')) return true;
   for (const q of ['mercado', 'castillo']) {
@@ -54,6 +55,7 @@ function calidad(n) {
   S3.mg = a;
   S3.fino = b;
   S3.tam(c ? NAT * c : DPR);
+  AURORA.talla([512, 512, 448, 384, 320][n]);
 }
 function bucle() {
   let l = performance.now(),
@@ -63,7 +65,8 @@ function bucle() {
     vt = 0,
     ta = 0,
     cal = 0,
-    pend = -1;
+    pend = -1,
+    chica = 0;
   const f = (t) => {
     requestAnimationFrame(f);
     const dt = Math.max(0, (t - l) / 1000);
@@ -82,7 +85,11 @@ function bucle() {
       if (Math.abs(deu) > 0.06) deu = 0;
     }
     vt += p * TIEMPO;
-    /* cambiar el tamaño borra el lienzo: se hace justo antes de pintar, nunca después (era el parpadeo del menú) */ if (pend >= 0 && !VIA_) {
+    /* cambiar el tamaño borra el lienzo: se hace justo antes de pintar, nunca después (era el parpadeo del menú) */ if (chica) {
+      AURORA.talla(chica);
+      chica = 0;
+    }
+    if (pend >= 0 && !VIA_) {
       calidad(pend);
       pend = -1;
     }
@@ -94,7 +101,7 @@ function bucle() {
     }
     ta += p;
     if (!tp) {
-      S3.paso(p * TIEMPO, vt);
+      /* en la portada los magos no se ven: no se pintan */ if (!PORTADA_) S3.paso(p * TIEMPO, vt);
       AURORA.paso(p, ta);
       LOGO.paso(p);
     }
@@ -116,11 +123,74 @@ function bucle() {
         }
         if (++cal < (NIV ? 5 : 3)) return;
         /* solo si va lento un buen rato: primero se quita el extra que no se nota, y los hechizos y los magos solo si va mal de verdad */ cal = 0;
-        if (NIV < CALIDAD.length - 1) pend = NIV + 1;
+        if (PORTADA_) chica = Math.max(288, AURORA.ancho - 96);
+        else if (NIV < CALIDAD.length - 1) pend = NIV + 1;
       }
     }
   };
   requestAnimationFrame(f);
+}
+/* la carga: todo lo pesado (imágenes, letras, hechizos, calle, castillo y tiendas) se prepara aquí, con la portada aún tapada, para que después nada tenga que pararse a pintar */
+async function carga_() {
+  const C = $('#carga_'),
+    hilo = C.querySelector('s'),
+    resp = () => new Promise((r) => setTimeout(r, 0));
+  let hecho = 0;
+  const TOTAL = 100,
+    suma = (n) => {
+      hecho += n;
+      hilo.style.transform = `scaleX(${Math.min(1, hecho / TOTAL).toFixed(3)})`;
+    };
+  /* si algo de lo opcional falla o tarda demasiado, el juego sigue: ya se pintará cuando haga falta */ const t0 = performance.now(),
+    opc = (p, n) =>
+      Promise.race([
+        Promise.resolve(p).catch((e) => console.warn(e)),
+        new Promise((r) => setTimeout(r, Math.max(0, 15000 - (performance.now() - t0)))),
+      ]).then(() => suma(n));
+  const fotos = opc(Promise.all(precarga()), 12),
+    letras = opc(document.fonts?.ready, 3);
+  await Promise.all([
+    S3.carga(PIEZAS_IMG).then(() => suma(14)),
+    S3.cargaMonte(MONTE_IMG).then(() => suma(5)),
+    S3.cargaBase(window.FONDO.base)
+      .catch((e) => console.warn(e))
+      .then(() => suma(2)),
+  ]);
+  titulo(true);
+  VIA_ = 'carga';
+  await resp();
+  calienta();
+  suma(10);
+  await resp();
+  LOGO.prepara();
+  AURORA.prepara();
+  suma(4);
+  await resp();
+  const c = TINTAS[sel.p[0].mago.tinta].c;
+  for (const [f, n] of [
+    [calle, 16],
+    [() => VIAJA_.prepara(), 4],
+    [porton_, 8],
+    [casa_, 13],
+    [vest_, 9],
+  ])
+    await opc(
+      Promise.resolve().then(() => f(c)),
+      n,
+    );
+  await Promise.all([fotos, letras]);
+  MUSICA.prepara('inicio');
+  VIA_ = '';
+  titulo();
+  bucle();
+  /* unos fotogramas con todo ya puesto, y se destapa */ for (let i = 0; i < 4; i++)
+    await new Promise((r) => {
+      requestAnimationFrame(r);
+      setTimeout(r, 200);
+    });
+  await new Promise((r) => setTimeout(r, 250));
+  C.classList.add('fin_');
+  setTimeout(() => C.remove(), 1000);
 }
 /* pinta cada hechizo una vez a escondidas para que la tarjeta gráfica lo tenga listo y el primero no se atasque */
 function calienta() {
@@ -129,9 +199,9 @@ function calienta() {
     const m = S3.magos[i],
       a = S3.mags[i];
     if (!m.o) m.o = { ...m.obj };
-    for (const h of ['arcano', 'fuegosol', 'escudo', 'juicio', 'cura', 'furia']) {
+    for (const h of ['choque', 'arcano', 'fuegosol', 'escudo', 'juicio', 'cura', 'furia']) {
       try {
-        a.lanza(h, m);
+        a.lanza(h, m, { q: { x: 0 } });
         a.fx.forEach((f) => {
           f.t = 0.3;
           f.falla = 'huye';
@@ -222,18 +292,9 @@ function calienta() {
   S3.dpr = DPR = NAT * CALIDAD[0][2];
   S3.fino = CALIDAD[0][1];
   encaja();
-  Promise.all([S3.carga(PIEZAS_IMG), S3.cargaMonte(MONTE_IMG), S3.cargaBase(window.FONDO.base).catch((e) => console.warn(e))])
-    .then(() => {
-      titulo(true);
-      calienta();
-      LOGO.prepara();
-      titulo();
-      bucle();
-      setTimeout(precarga, 600);
-    })
-    .catch((e) => {
-      console.error(e);
-      document.body.innerHTML =
-        '<p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:22px system-ui">No se ha podido cargar el juego. Recarga la página.</p>';
-    });
+  carga_().catch((e) => {
+    console.error(e);
+    document.body.innerHTML =
+      '<p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:22px system-ui">No se ha podido cargar el juego. Recarga la página.</p>';
+  });
 })();

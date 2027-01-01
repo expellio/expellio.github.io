@@ -565,6 +565,18 @@ void main(){vec2 q=(v-.5)*vec2(2.7,1.6);float t=uT*.24;vec3 A=(cor(q*.8+vec2(3.1
     py = 0;
   return {
     f: 0,
+    prepara() {
+      if (!cv) crea();
+    },
+    /* si el ordenador va justo, la aurora se calcula más en pequeño: al ser una luz borrosa apenas se nota */ talla(w) {
+      if (!cv || !g || cv.width === w) return;
+      cv.width = w;
+      cv.height = Math.round((w * 304) / 512);
+      g.viewport(0, 0, cv.width, cv.height);
+    },
+    get ancho() {
+      return cv?.width || 0;
+    },
     color(q) {
       const k = q || ['#9055f5', '#f299ff', '#6085ff', '#66e0ff', '#e2f2ff'];
       g?.uniform3fv(
@@ -930,7 +942,7 @@ async function baile(s) {
     INTRO = true;
   };
   if (!INTRO) {
-    setTimeout(() => prepinta_(s), 700);
+    PORTADA_ = true;
     /* la escena espera quieta: al dar al play hay permiso para el sonido */ s.classList.add('espera');
     VIAJE.antes();
     let apaga;
@@ -952,6 +964,7 @@ async function baile(s) {
       addEventListener('keydown', k);
       b.focus({ preventScroll: true, focusVisible: false });
     });
+    PORTADA_ = false;
     s.classList.remove('espera');
     apaga();
     VIA_ = 'menu';

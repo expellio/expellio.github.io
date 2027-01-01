@@ -221,7 +221,7 @@ const ajusta_ = async (L, q) => {
       r.push(ajusta1_(e));
       if (performance.now() - t > 7) {
         await new Promise((f) => setTimeout(f, 0));
-        if (VIA_ && VIA_ !== q) await respira(q);
+        if (VIA_ && VIA_ !== q && VIA_ !== 'carga') await respira(q);
         t = performance.now();
       }
     }
@@ -297,6 +297,10 @@ const calle = (c) => {
   respira = (q) =>
     new Promise((r) => {
       const f = () => (VIA_ && VIA_ !== q ? setTimeout(f, 120) : r());
+      /* en la carga va seguido: no hay nada que frenar */ if (VIA_ === 'carga') {
+        setTimeout(r, 0);
+        return;
+      }
       setTimeout(f, 24);
     });
 /* VIA_ = a dónde se está viajando: mientras tanto no se pinta nada más, para que la cámara no dé tirones */ let VIA_ = '';
