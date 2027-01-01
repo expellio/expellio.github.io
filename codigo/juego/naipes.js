@@ -5,17 +5,6 @@ const sigue_ = () =>
   equipo()
     ? { h: '¡Ya lo tienes todo!', b: 'Volver al menú', f: () => (conOrden() ? titulo() : castillo()) }
     : { h: '¡Es tuyo!', b: 'Seguir comprando', f: () => mercado() };
-const faltan_ = () => {
-  const L = [
-    [conVarita(), 'una varita'],
-    [conEscoba(), 'una escoba'],
-    [conMazo(), 'un mazo'],
-    [conMasc(), 'un compañero'],
-  ]
-    .filter((x) => !x[0])
-    .map((x) => x[1]);
-  return L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L.at(-1) : L[0] || '';
-};
 const PNAI = (v) =>
   etapa() < 3
     ? ''

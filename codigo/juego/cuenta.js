@@ -272,20 +272,24 @@ function verPerfil() {
         });
     }
   };
-  /* la primera vez, el Perfil te manda a ver lo que acaba de abrir */ if (etapa() === 2 && TUTO < 1)
+  /* fin del tutorial: las monedas de premio y el aviso de que ya está todo abierto. Se queda en el Perfil: cada uno decide a dónde va */
+  if (etapa() === 2)
     setTimeout(
       () => {
-        if (!s.isConnected || $('.ov')) return;
+        if (!s.isConnected || $('.ov') || etapa() !== 2) return;
+        avanza(2);
+        BOL.m += P_TUTO;
+        guardaBol();
         const t = p.mago.tinta,
           o = capaOv(
-            `<div class="falta_ avi_"><h2>¡Han abierto tiendas nuevas!</h2><p>Este es tu Perfil: aquí cambias tu mago y tus cartas. Para vestirlo, date una vuelta por el Mercado Mágico.</p><div class="tres_i">${['sombrero_4', 'capa_1', 'varita_3', 'escoba_3'].map((k) => `<img alt="" src="${mini(k, t)}">`).join('')}</div><button class="btn pri" data-ok>OK</button></div>`,
+            `<div class="falta_ avi_"><h2>¡Tutorial completado!</h2><div class="pretu_"><b>+${P_TUTO}</b>${ic('luz')}</div><p>Ya están abiertas todas las tiendas del Mercado Mágico. Ve cuando quieras: está en el menú.</p><div class="tres_i">${['sombrero_4', 'capa_1', 'varita_3', 'escoba_3'].map((k) => `<img alt="" src="${mini(k, t)}">`).join('')}</div><button class="btn pri" data-ok>¡Genial!</button></div>`,
           ),
           b = o.querySelector('button');
-        S.turno();
+        SONT.compra();
+        S.perfecto?.();
         b.onclick = () => {
           S.turno();
-          avanza(1);
-          mercado();
+          o.remove();
         };
         b.focus({ preventScroll: true });
       },

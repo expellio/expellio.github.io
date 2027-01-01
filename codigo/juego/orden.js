@@ -798,10 +798,11 @@ function ceremonia(L) {
     tono(k === 'clar' ? 131 : 65, 2.2, { v: 0.09 });
     va(() => {
       A2.className = 'acc_ ac2_ centro';
-      A2.innerHTML = '<button class="btn pri" data-ya>Volver al menú</button>';
+      const falta = !equipo();
+      A2.innerHTML = `<button class="btn pri" data-ya>${falta ? 'Continuar' : 'Volver al menú'}</button>`;
       A2.firstChild.onclick = () => {
         S.turno();
-        titulo();
+        falta ? aComprar() : titulo();
       };
     }, 1500);
   };
@@ -826,4 +827,58 @@ function ceremonia(L) {
       if (MUSICA.pon) MUSICA.pon('inicio');
     },
   };
+}
+
+/* ── recién jurado: qué hay que comprar y dónde. De aquí se va derecho al Mercado ── */
+const LISTA_ = () => [
+  ['Varita', 'Varitas', conVarita(), 0],
+  ['Escoba', 'Escobas', conEscoba(), ESC1],
+  ['Mazo', 'Cartas', conMazo(), P_MAZO],
+  ['Compañero', 'Cartas', conMasc(), P_FAM],
+];
+function aComprar() {
+  const t = sel.p[0].mago.tinta,
+    DIB = [
+      `<img alt="" src="${mini('varita_3', t)}">`,
+      `<img alt="" src="${mini('escoba_1', t)}">`,
+      '<i class="mazi_"></i>',
+      `<img alt="" class="red_" src="${FOTO.ret_gato || FOTO.gato}">`,
+    ];
+  const o = capaOv(
+      `<div class="falta_ avi_ com_"><h2>Ahora, al Mercado Mágico</h2><p>Para tu primer duelo te hacen falta cuatro cosas:</p><div class="cuatro_">${LISTA_()
+        .map(
+          ([n, d, ya, p], i) =>
+            `<div class="${ya ? 'ya_' : ''}"><span>${DIB[i]}</span><b>${n}</b><small>Tienda de ${d}</small><em>${ya ? 'Hecho' : p ? mon_(p) : 'Gratis'}</em></div>`,
+        )
+        .join('')}</div><p>Tienes ${BOL.m} monedas: te llega para todo.</p><button class="btn pri" data-mer>Ir al Mercado Mágico</button></div>`,
+    ),
+    b = o.querySelector('[data-mer]');
+  b.onclick = () => {
+    b.disabled = true;
+    S.turno();
+    aOscuras(() => mercado());
+  };
+  b.focus({ preventScroll: true });
+}
+/* se hace de noche, se cambia de sitio y vuelve la luz */
+function aOscuras(ir) {
+  if (quieto) return ir();
+  const n = document.createElement('div');
+  n.className = 'vela_';
+  $('#stage').append(n);
+  soplo(300, 1200, 1.1, { v: 0.11, q: 0.8, a: 0.5 });
+  n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: 'ease-in', fill: 'forwards' }).finished.then(
+    () => {
+      ir();
+      setTimeout(
+        () =>
+          n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' }).finished.then(
+            () => n.remove(),
+            () => n.remove(),
+          ),
+        350,
+      );
+    },
+    () => n.remove(),
+  );
 }
