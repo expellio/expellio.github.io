@@ -5,7 +5,7 @@ function pintaPoti(act, yo, tienda) {
   const B = $('#poti'),
     L = $('#botes');
   if (!B) return;
-  const ve = !!G && !G.amigo && !G.red && G.j[0].hum && !tienda,
+  const ve = !!G && !G.amigo && (!G.red || !!G.red.poc) && G.j[0].hum && !tienda,
     us = G.j[0].poR === G.ronda,
     P = misPo(),
     puede = ve && act && G.turno === 0 && !us && P.length > 0 && !G.guarda && !G.elige;
@@ -55,19 +55,21 @@ addEventListener(
   },
   true,
 );
-async function bebe(id) {
-  const j = G.j[0],
-    p = POCIONES.find((x) => x[0] === id);
-  if (!p || G.red || G.turno !== 0 || j.poR === G.ronda || !tienePo(id)) return;
+async function bebe(id, j = G.j[0]) {
+  const p = POCIONES.find((x) => x[0] === id);
+  if (!p || (G.red && !G.red.poc) || G.turno !== j.i || j.poR === G.ronda || (j.hum && !tienePo(id))) return;
   j.poR = G.ronda;
-  BOL.p[id]--;
-  if (!BOL.p[id]) delete BOL.p[id];
-  guardaBol();
-  MISION.suma('poi');
+  if (j.hum) {
+    SALA.di('o', POCIONES.indexOf(p));
+    BOL.p[id]--;
+    if (!BOL.p[id]) delete BOL.p[id];
+    guardaBol();
+    MISION.suma('poi');
+  }
   pinta();
   SONT.frasco(POCIONES.indexOf(p));
-  di(`${p[1]}: ${mini_(p[5])}`, p[2], 'frasco');
-  /* la botella sube hasta el mago, se inclina y se vacía */ const b = CUERPO(0),
+  di(`${j.hum ? '' : 'El rival bebe '}${p[1]}: ${mini_(p[5])}`, p[2], 'frasco');
+  /* la botella sube hasta el mago, se inclina y se vacía */ const b = CUERPO(j.i),
     e = document.createElement('img');
   e.className = 'bebe_';
   e.alt = '';
@@ -89,27 +91,22 @@ async function bebe(id) {
   setTimeout(() => e.remove(), quieto ? 500 : 1260);
   await W(quieto ? 300 : 820);
   [0, 0.13, 0.25].forEach((q, i) => tono(240 + i * 30, 0.08, { f2: 130 + i * 20, v: 0.1, tipo: 'sine', en: q }));
-  S3.magos[0].brillo = 6;
+  S3.magos[j.i].brillo = 6;
   fx.burst(b.x, b.y - 90, [p[2], '#fff'], 60, 380);
   fx.anillo(b.x, b.y - 60, p[2], 170);
   await W(360);
-  const esc = (n) => {
-    j.esc = Math.min(ESMAX, j.esc + n);
-    S.escudo();
-    flota(...enc(j), `+${n} ${ic('escudo')}`, '#bfe6ff');
-  };
   if (id === 'pocion_1') await cura(j, 3, null);
   else if (id === 'pocion_6') await cura(j, 6, null);
-  else if (id === 'pocion_2') esc(4);
+  else if (id === 'pocion_2') await masEsc(j, 4);
   else if (id === 'pocion_3') {
     j.poder += 3;
     (j.porq ??= {}).poder = id;
     S.vida();
     flota(...enc(j), `${ic('libro')} +3`, '#9fd0ff');
   } else if (id === 'pocion_8') {
-    const n = j.mald.length + ['niebla', 'helada', 'eco', 'ojo'].filter((k) => j[k]).length;
+    const n = j.mald.length + ['niebla', 'helada', 'eco', 'ojo', 'sinesc', 'retorno'].filter((k) => j[k]).length;
     j.mald = [];
-    j.niebla = j.helada = j.eco = j.ojo = 0;
+    j.niebla = j.helada = j.eco = j.ojo = j.sinesc = j.retorno = 0;
     S.vida();
     flota(...enc(j), n ? 'Limpio' : 'No tenías ninguna', '#e8ecff');
   } else if (id === 'pocion_4') await maldice(j, 1, null, true, id);

@@ -1,7 +1,7 @@
 /* ═════════════ DUELO CON UN AMIGO ═════════════
    Los dos ordenadores juegan el mismo duelo a la vez. Solo se mandan las decisiones (qué carta, a quién, cómo ha salido el dibujo…), numeradas y en orden;
    el azar sale de una semilla común, así que a los dos les pasa exactamente lo mismo. Los mensajes van por un canal de Supabase con el nombre de la sala. */
-const RED_V = 2,
+const RED_V = 3,
   LETRAS_ = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
   codigo_ = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => LETRAS_[b % LETRAS_.length]).join('');
 /* un canal: avisa de lo que llega y se vuelve a conectar solo si se cae */
@@ -127,6 +127,7 @@ const SALA = {
   c: null,
   otro: null,
   meta: 2,
+  poc: false,
   sem: 0,
   listo: false,
   n: 0,
@@ -139,12 +140,13 @@ const SALA = {
   ui: null,
   fin_: null,
   rev: [false, false],
-  abre(cod, host, meta) {
+  abre(cod, host, meta, poc) {
     this.cierra();
     Object.assign(this, {
       cod,
       host,
-      meta: meta || 2,
+      meta: metaOk(meta),
+      poc: !!poc,
       otro: null,
       listo: false,
       n: 0,
@@ -204,10 +206,17 @@ const SALA = {
       if (nuevo) this.saluda();
       if (this.host && !this.listo) {
         this.sem = (Math.random() * 2 ** 32) >>> 0;
-        this.c.manda({ k: 'ya', q: this.quien, s: this.sem, m: this.meta, d: 0 });
+        this.c.manda({ k: 'ya', q: this.quien, s: this.sem, m: this.meta, p: this.poc, d: 0 });
         this.empieza();
       } else if (this.host)
-        /* sigue saludando: no le llegó la señal de empezar */ this.c.manda({ k: 'ya', q: this.quien, s: this.sem, m: this.meta, d: this.n });
+        /* sigue saludando: no le llegó la señal de empezar */ this.c.manda({
+          k: 'ya',
+          q: this.quien,
+          s: this.sem,
+          m: this.meta,
+          p: this.poc,
+          d: this.n,
+        });
       return;
     }
     if (m.k === 'llena' && m.a === this.quien && !this.listo) {
@@ -219,7 +228,8 @@ const SALA = {
     if (m.k === 'ya') {
       if (!this.host && (!this.listo || m.d > this.n)) {
         this.sem = m.s >>> 0;
-        this.meta = [1, 2, 3].includes(m.m) ? m.m : 2;
+        this.meta = metaOk(m.m);
+        this.poc = !!m.p;
         this.n = m.d | 0;
         this.empieza();
       }
@@ -236,7 +246,7 @@ const SALA = {
       if (m.d !== this.n) return;
       /* le faltan mensajes míos: se los repito */ for (let i = m.r; i < this.mios.length && i < m.r + 40; i++)
         this.c.manda({ k: 'j', q: this.quien, d: this.n, i, x: this.mios[i] });
-    } else if (m.k === 'otra' && this.host) this.c.manda({ k: 'ya', q: this.quien, s: this.sem, m: this.meta, d: this.n });
+    } else if (m.k === 'otra' && this.host) this.c.manda({ k: 'ya', q: this.quien, s: this.sem, m: this.meta, p: this.poc, d: this.n });
     else if (m.k === 'rev' && m.d === this.n) {
       this.rev[1] = true;
       this.ui?.('rev');
@@ -250,7 +260,8 @@ const SALA = {
     this.limpia_();
     this.ui?.('ya');
     this.ui = null;
-    duelo({ rival: this.otro, host: this.host, sem: this.sem, meta: this.meta });
+    duelo({ rival: this.otro, host: this.host, sem: this.sem, meta: this.meta, poc: this.poc });
+    di(`Gana quien tire al otro ${this.meta} ${this.meta > 1 ? 'veces' : 'vez'}, ${this.poc ? 'con' : 'sin'} pociones`, '#bfe6ff');
   },
   /* lo que decido yo sale numerado; lo suyo se lee en el mismo orden */ di(...x) {
     if (!G?.red) return;
@@ -339,7 +350,7 @@ const SALA = {
     if (!this.rev[0] || !this.rev[1] || !this.host) return;
     this.n++;
     this.sem = (Math.random() * 2 ** 32) >>> 0;
-    this.c.manda({ k: 'ya', q: this.quien, s: this.sem, m: this.meta, d: this.n });
+    this.c.manda({ k: 'ya', q: this.quien, s: this.sem, m: this.meta, p: this.poc, d: this.n });
     this.empieza();
   },
   corta_() {
@@ -386,6 +397,9 @@ const LEJ = {
       } else if (k === 'c') {
         const c = v < 0 ? G.archivo.at(-1) : G.claustro[v];
         if (c && D[c.id].coste <= j.luz) await compra(j, c);
+      } else if (k === 'o') {
+        const p = POCIONES[v];
+        if (p && G.red?.poc) await bebe(p[0], j);
       } else if (k === 'd') {
         if (!j.usado && j.carga >= CARGA) await definitivo(j);
       } else if (k === 'x') {
@@ -454,7 +468,9 @@ const enlace_ = (c) => location.origin + location.pathname + '?sala=' + c;
 function conAmigo(M, volver, cod) {
   M.className = 'menu cambia antes red_';
   let meta = sel.meta,
-    cerrada = false;
+    poc = false,
+    cerrada = false,
+    reta_ = cod?.reta || null;
   const caja = (h) => {
       M.innerHTML = `<div class="caja">${h}</div>`;
     },
@@ -465,18 +481,21 @@ function conAmigo(M, volver, cod) {
       M.onclick = null;
       volver();
     };
+  const regl_ = () =>
+    `<div class="dos_ am2_"><div><h3>Gana quien tire al otro</h3>${caidas_(meta)}</div><div><h3>Pociones</h3><div class="fila_">${[
+      [0, 'No'],
+      [1, 'Sí'],
+    ]
+      .map(([v, t]) => `<button data-po="${v}" aria-pressed="${!!v === poc}">${t}</button>`)
+      .join('')}</div></div></div>`;
   const inicio = () => {
     SALA.cierra();
+    if (reta_)
+      return caja(
+        `<h3 class="tr_">Retas a ${limpio(reta_.nombre)}</h3>${regl_()}<button class="btn pri gra_" data-crea>Enviar reto</button><button class="btn" data-v>Volver</button>`,
+      );
     caja(
-      `<h3 class="tr_">Duelo con un amigo</h3><h3>Gana quien tire al otro</h3><div class="fila_">${[
-        [1, '1 vez'],
-        [2, '2 veces'],
-        [3, '3 veces'],
-      ]
-        .map(([v, t]) => `<button data-m="${v}" aria-pressed="${v === meta}">${t}</button>`)
-        .join(
-          '',
-        )}</div><button class="btn pri gra_" data-crea>Crear sala</button><div class="o_"><span>o entra en la de tu amigo</span></div><form class="cod_"><input maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de la sala"><button class="btn">Entrar</button></form><p class="av_" role="alert"></p><button class="btn" data-v>Volver</button>`,
+      `${clubT_('ami')}${regl_()}<button class="btn pri gra_" data-crea>Crear sala</button><div class="o_"><span>o entra en la de tu amigo</span></div><form class="cod_"><input maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de la sala"><button class="btn">Entrar</button></form><p class="av_" role="alert"></p><button class="btn" data-v>Volver</button>`,
     );
     const f = M.querySelector('form'),
       I = f.querySelector('input');
@@ -506,7 +525,8 @@ function conAmigo(M, volver, cod) {
     caja(
       `<h3 class="tr_">Tu sala</h3><p>Pásale este código a tu amigo. En cuanto entre, empieza el duelo.</p><div class="num_" aria-label="Código">${[...c].map((l) => `<b>${l}</b>`).join('')}</div><div class="fin_"><button class="btn" data-cc="${c}">Copiar código</button><button class="btn pri" data-ce="${c}">${navigator.share && MOV.tac ? 'Enviar enlace' : 'Copiar enlace'}</button></div>${pie}`,
     );
-    SALA.abre(c, true, meta);
+    SALA.abre(c, true, meta, poc);
+    if (reta_) AMI.manda(reta_.id, { k: 'reto', c });
     SALA.ui = (k) =>
       av(
         k === 'espera'
@@ -558,10 +578,24 @@ function conAmigo(M, volver, cod) {
       SALA.ui = null;
       return inicio();
     }
-    if (d.m) {
-      meta = sel.meta = +d.m;
+    if (d.club) {
+      if (d.club === 'ia' && CLUB_) {
+        S.carta();
+        cerrada = true;
+        SALA.ui = null;
+        SALA.cierra();
+        M.onclick = null;
+        antes(M, ...CLUB_);
+      }
+      return;
+    }
+    if (d.pa || d.po) {
+      if (d.pa) meta = metaOk(meta + +d.pa);
+      else poc = d.po === '1';
       S.carta();
-      M.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      const e = M.querySelector('.am2_');
+      e.outerHTML = regl_();
+      M.querySelector(d.pa ? `[data-pa="${d.pa}"]` : `[data-po="${d.po}"]`)?.focus({ preventScroll: true });
       return;
     }
     if ('crea' in d) {

@@ -730,7 +730,7 @@ function titulo(solo) {
   $('#stage').append(s);
   if (LOGO.pon(s.querySelector('h1'))) s.classList.add('vivo');
   let yendo = false;
-  /* el menú cambia en el sitio: portada → principal → jugar */
+  CLUB_ = null; /* el menú cambia en el sitio: portada → principal → jugar */
   const M = s.querySelector('.menu'),
     va = (f) => () => {
       yendo = true;
@@ -803,36 +803,18 @@ function titulo(solo) {
           },
         ],
         D_ = [
-          'Duelo',
+          'Club de duelo',
           'duelo',
           () => {
             S.carta();
             antes(M, va(duelo), () => pon('principal', true));
           },
         ];
-      return e === 0
-        ? [C]
-        : e === 1
-          ? [C, K]
-          : e === 2
-            ? [P, C, K]
-            : [
-                P,
-                C,
-                K,
-                D_,
-                [
-                  'Con un amigo',
-                  'duelo2',
-                  () => {
-                    S.carta();
-                    conAmigo(M, () => pon('principal', true));
-                  },
-                ],
-              ];
+      return e === 0 ? [C] : e === 1 ? [C, K] : e === 2 ? [P, C, K] : [P, C, K, D_];
     },
   };
-  /* el botón grande es siempre el siguiente paso */ const gran_ = () => ['Ir al Castillo', 'Mercado', 'Perfil', 'Duelo'][etapa()];
+  /* el botón grande es siempre el siguiente paso */ const gran_ = () => ['Ir al Castillo', 'Mercado', 'Perfil', 'Club de duelo'][etapa()];
+  CLUB_ = [va(duelo), () => pon('principal', true)];
   function pon(n, cambia) {
     if (n === 'principal') placa_(s);
     else s.querySelector('.placa_')?.remove();
@@ -879,6 +861,20 @@ function titulo(solo) {
     if (e !== 'fin') throw e;
   });
 }
+/* el Club de duelo: contra el ordenador o con un amigo, en la misma ventana */
+let CLUB_ = null;
+const clubT_ = (k) =>
+    `<h3 class="tr_">Club de duelo</h3><div class="club_" role="tablist">${[
+      ['ia', 'duelo', 'Contra el ordenador'],
+      ['ami', 'amigos', 'Con un amigo'],
+    ]
+      .map(
+        ([i, c, t]) =>
+          `<button role="tab" data-club="${i}" aria-selected="${i === k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">${IMENU[c === 'amigos' ? 'duelo2' : c]}</svg>${t}</button>`,
+      )
+      .join('')}</div>`,
+  caidas_ = (v) =>
+    `<div class="pasos_"><button data-pa="-1" aria-label="Una menos" ${v <= 1 ? 'disabled' : ''}>−</button><b>${v} ${v > 1 ? 'veces' : 'vez'}</b><button data-pa="1" aria-label="Una más" ${v >= 9 ? 'disabled' : ''}>+</button></div>`;
 /* antes del duelo: de qué lado, con qué definitivo y cómo de difícil */
 function antes(M, ya, volver) {
   const p = sel.p[0];
@@ -890,7 +886,7 @@ function antes(M, ya, volver) {
   const pinta = () => {
     const f = (k, L, v) =>
       `<div class="fila_">${L.map(([x, t]) => `<button data-${k}="${x}" aria-pressed="${v === x}">${t}</button>`).join('')}</div>`;
-    M.innerHTML = `<div class="caja"><div class="miord_" style="--c:${CASAS[p.casa].c};--c2:${claro(p.casa)}">${escudo(p.casa)}<span><b>${NORD[p.casa].join(' ')}</b><small>${DON[p.casa].t}</small></span></div>
+    M.innerHTML = `<div class="caja">${clubT_('ia')}<div class="miord_" style="--c:${CASAS[p.casa].c};--c2:${claro(p.casa)}">${escudo(p.casa)}<span><b>${NORD[p.casa].join(' ')}</b><small>${DON[p.casa].t}</small></span></div>
     <h3>Tu definitivo</h3><div class="lados defs_">${CASAS[p.casa].defs.map((d, i) => `<button data-d="${i}" aria-pressed="${(p.def?.[p.casa] || 0) === i}" class="${FOTO[d.h] ? 'ft' : ''}" style="--c:${CASAS[p.casa].c};--c2:${claro(p.casa)}${FOTO[d.h] ? `;background-image:linear-gradient(90deg,#0a0718e8 10%,#0a071830 75%),url(${FOTO[d.h]})` : ''}"><span><b>${d.n}</b><small>${d.t}</small></span></button>`).join('')}</div>
     <div class="dos_"><div><h3>Dificultad</h3>${f(
       'n',
@@ -900,21 +896,21 @@ function antes(M, ya, volver) {
         [2, 'Difícil'],
       ],
       sel.nivel,
-    )}</div><div><h3>Gana quien tire al otro</h3>${f(
-      'm',
-      [
-        [1, '1 vez'],
-        [2, '2 veces'],
-        [3, '3 veces'],
-      ],
-      sel.meta,
-    )}</div></div>
+    )}</div><div><h3>Gana quien tire al otro</h3>${caidas_(sel.meta)}</div></div>
     <div class="fin_"><button class="btn" data-v>Volver</button><button class="btn pri" data-ya>¡Al duelo!</button></div></div>`;
   };
   M.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b || !b.closest('.caja')) return;
     const d = b.dataset;
+    if (d.club) {
+      if (d.club === 'ami') {
+        S.carta();
+        M.onclick = null;
+        conAmigo(M, volver);
+      }
+      return;
+    }
     if ('v' in d) {
       M.onclick = null;
       volver();
@@ -929,7 +925,7 @@ function antes(M, ya, volver) {
     }
     if (d.d) p.def = { ...p.def, [p.casa]: +d.d };
     if (d.n) sel.nivel = +d.n;
-    if (d.m) sel.meta = +d.m;
+    if (d.pa) sel.meta = metaOk(sel.meta + +d.pa);
     S.carta();
     guarda();
     const s = Object.entries(d)[0];

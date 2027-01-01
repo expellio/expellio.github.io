@@ -10,12 +10,12 @@ const PNAI = (v) =>
     ? ''
     : `<div class="pest_ tpe_" role="tablist">${[
         ['cartas', 'Cartas'],
-        ['comp', 'Compañeros'],
+        ['comp', 'Mascotas'],
       ]
         .map(([k, t]) => `<button role="tab" aria-selected="${k === v}" data-pn="${k}">${t}</button>`)
         .join('')}</div>`;
 function naipes(vista = 'cartas') {
-  if (etapa() === 3 && vista === 'cartas') return catalogo();
+  if (etapa() === 3) return vista === 'cartas' ? catalogo() : jaulas();
   limpia();
   const vest = vestuario();
   MUSICA.pon('mercado');
@@ -46,14 +46,19 @@ function naipes(vista = 'cartas') {
   const pinta = (anima) => {
     const e1 = !conMazo();
     q('#ops').innerHTML =
-      `${etapa() === 3 && !e1 ? '' : `<h3>Tu mazo</h3><button class="op nai_" data-id="mazo" aria-pressed="${toca === 'mazo'}">${sobre_('chi_')}<span><b>Mazo inicial</b><small>12 hechizos, 3 aliados y 8 cartas básicas</small></span><em class="pre">${e1 ? mon_(P_MAZO) : 'Lo tienes'}</em></button>`}<h3>Tu compañero</h3><div class="comp_">${MASC.map(
-        ([k, t]) => {
+      `${etapa() === 3 && !e1 ? '' : `<h3>Tu mazo</h3><button class="op nai_" data-id="mazo" aria-pressed="${toca === 'mazo'}">${sobre_('chi_')}<span><b>Mazo inicial</b><small>12 hechizos, 3 aliados y 8 cartas básicas</small></span><em class="pre">${e1 ? mon_(P_MAZO) : 'Lo tienes'}</em></button>`}<h3>Tu compañero</h3><div class="jar_ comp_">${MASC.map(
+        ([k, t], i) => {
           const mio = tengoO('fam_' + k);
-          return `<button class="op nai_ ${e1 ? 'cerr' : ''}" data-id="${k}" aria-pressed="${toca === k}" ${e1 ? 'disabled' : ''}><i>${retrato(k)}</i><span><b>${D[k].n}</b><small>${t[0].toUpperCase() + t.slice(1)}</small></span><em class="pre">${e1 ? CANDADO + 'Primero, el mazo' : mio ? (p.fam === k ? 'Va contigo' : 'Lo tienes') : mon_(pFam())}</em></button>`;
+          return jaula_(k, i, {
+            mia: mio,
+            off: e1,
+            sel: toca === k,
+            txt: e1 ? CANDADO + 'Primero, el mazo' : mio ? (p.fam === k ? 'Va contigo' : 'Es tuya') : mon_(pFam()),
+          });
         },
       ).join('')}</div>`;
     const X = q('.ex_');
-    X.innerHTML = toca === 'mazo' ? sobre_(conMazo() ? '' : 'late_m') : `<div class="med_g" style="--c:${colorDe(toca)}">${retrato(toca)}</div>`;
+    X.innerHTML = toca === 'mazo' ? sobre_(conMazo() ? '' : 'late_m') : `<div class="cgr_">${cartaCol(toca)}</div>`;
     if (anima && !quieto)
       X.animate(
         [
@@ -247,9 +252,9 @@ function catalogo() {
   const q = (x) => s.querySelector(x),
     O = 'crel',
     lista = () =>
-      COLECC.filter((k) => (FNAI.mias || !tengo(k)) && (!FNAI.tipo || D[k].k === FNAI.tipo) && (!FNAI.rar || D[k].r === FNAI.rar)).sort(
-        (a, b) => O.indexOf(D[a].r) - O.indexOf(D[b].r) || D[a].k.localeCompare(D[b].k) || D[a].coste - D[b].coste,
-      );
+      COLECC.filter(
+        (k) => D[k].k !== 'ali' && (FNAI.mias || !tengo(k)) && (!FNAI.tipo || D[k].k === FNAI.tipo) && (!FNAI.rar || D[k].r === FNAI.rar),
+      ).sort((a, b) => O.indexOf(D[a].r) - O.indexOf(D[b].r) || D[a].k.localeCompare(D[b].k) || D[a].coste - D[b].coste);
   const grande = (anima) => {
     const X = q('.ex_');
     X.innerHTML = toca ? `<div class="cgr_">${cartaCol(toca)}</div>` : '<div class="maz_"><i></i><i></i><b>' + INSIG_() + '</b></div>';
@@ -278,6 +283,7 @@ function catalogo() {
     q('.fti_').innerHTML =
       `<button data-t="" aria-pressed="${!FNAI.tipo}">Todas</button>` +
       Object.entries(TIPO)
+        .filter(([k]) => k !== 'ali')
         .map(
           ([k, t]) =>
             `<button data-t="${k}" aria-pressed="${FNAI.tipo === k}" style="--c:${t.c}" aria-label="${t.s}" title="${t.s}">${ic(t.i)}${FNAI.tipo === k ? t.s : ''}</button>`,

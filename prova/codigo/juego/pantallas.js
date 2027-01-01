@@ -348,7 +348,7 @@ function duelo(red) {
   G.j.forEach((q, i) => {
     const w = $('#w' + i);
     w.style.setProperty('--k', claro(q.casa));
-    w.innerHTML = `${escudo(q.casa)}<div class="don_" title="Don de la ${CASAS[q.casa].n}: ${mini_(DON[q.casa].t)}"></div><div class="inf"><h2>${limpio(q.nom)}</h2><div class="pas">${'<i></i>'.repeat(VIDA)}<small></small></div></div><div class="defi"><i></i><span></span></div><div class="var_" title="${VARITAS[q.mago.varita || 0].n}: ${CADA(VARITAS[q.mago.varita || 0]).toLowerCase()} ${VARITAS[q.mago.varita || 0].t}">${ic('varita')}${'<i></i>'.repeat(VARITAS[q.mago.varita || 0].c)}</div><div class="esq hid" title="Escudo">${ic('escudo')}<b></b></div><div class="est" title="Caídas conseguidas">${`<i><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7.500.6-5.700 5 1.800 7.400L12 18l-6.600 4 1.800-7.400-5.700-5L9 9Z"/></svg></i>`.repeat(G.meta)}</div>`;
+    w.innerHTML = `${escudo(q.casa)}<div class="don_" title="Don de la ${CASAS[q.casa].n}: ${mini_(DON[q.casa].t)}"></div><div class="inf"><h2>${limpio(q.nom)}</h2><div class="pas">${'<i></i>'.repeat(VIDA)}<small></small></div></div><div class="defi"><i></i><span></span></div><div class="var_" title="${VARITAS[q.mago.varita || 0].n}: ${CADA(VARITAS[q.mago.varita || 0]).toLowerCase()} ${VARITAS[q.mago.varita || 0].t}">${ic('varita')}${'<i></i>'.repeat(VARITAS[q.mago.varita || 0].c)}</div><div class="esq hid" title="Escudo">${ic('escudo')}<b></b></div><div class="est" title="Caídas conseguidas">${`<i><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7.500.6-5.700 5 1.800 7.400L12 18l-6.600 4 1.800-7.400-5.700-5L9 9Z"/></svg></i>`.repeat(G.meta > 3 ? 1 : G.meta)}${G.meta > 3 ? `<b class="esn_"></b>` : ''}</div>`;
     S3.magos[i].viste(q.mago);
     S3.magos[i].dis = 1;
     coloca(i);
@@ -362,7 +362,12 @@ async function final() {
   if (G.red) return finalRed();
   const g = G.j[0].aturd < G.meta ? 0 : 1,
     w = G.j[g];
-  const ganas = g ? 25 : [50, 75, 100][G.nivel];
+  /* la primera victoria del día vale más, y perder dos seguidas da un sobre de consuelo */ const pri_ = !g && !G.amigo && mem.get('pri') !== hoy_(),
+    der_ = g ? (+mem.get('der') || 0) + 1 : 0,
+    con_ = der_ >= 2;
+  if (pri_) mem.set('pri', hoy_());
+  mem.set('der', String(con_ ? 0 : der_));
+  const ganas = (g ? 20 : [30, 45, 65][G.nivel]) + (pri_ ? 50 : 0);
   BOL.m += ganas;
   guardaBol();
   {
@@ -375,14 +380,14 @@ async function final() {
     sube_ = ganaXP(xp_);
   MUSICA.pon(G.amigo || !g ? 'victoria' : 'derrota', () => MUSICA.pon('inicio'));
   if (!MUSICA.on) S.fin();
-  const pre = G.amigo ? 1 : g ? 1 : [2, 2, 3][G.nivel];
+  const pre = G.amigo ? 1 : g ? +con_ : [1, 1, 2][G.nivel] + +pri_;
   if (!LIBRE) {
     COL.sob += pre;
     guardaCol();
   }
   await Pau(700);
   const o = capaOv(
-    `<h2 style="font-size:104px;color:#ffdc86">${G.amigo ? `¡Gana ${limpio(w.nom)}!` : g ? 'Has perdido' : '¡Has ganado!'}</h2><p>${LIBRE ? `${limpio(w.nom)} se queda con la montaña` : pre > 1 ? `Te llevas ${pre} sobres` : 'Te llevas 1 sobre'}</p><p class="gana_">+${ganas} ${ic('luz')} para el Mercado Mágico <em class="xp_">+${xp_} XP</em></p><p class="gana_ tot_">Ahora tienes ${BOL.m} ${ic('luz')}</p><div class="nvf_">${barraN()}</div>${G.premio ? '<p class="pmis_">¡Misión cumplida! Recoge tu premio en el Castillo</p>' : ''}<div class="opts"><button class="btn pri">${LIBRE ? 'Cambiar tu mazo' : 'Abrir sobres'}</button><button class="btn">Revancha</button><button class="btn">Cambiar de mago</button><button class="btn">Inicio</button></div>`,
+    `<h2 style="font-size:104px;color:#ffdc86">${G.amigo ? `¡Gana ${limpio(w.nom)}!` : g ? 'Has perdido' : '¡Has ganado!'}</h2><p>${LIBRE ? `${limpio(w.nom)} se queda con la montaña` : con_ ? 'Te llevas 1 sobre para la revancha' : pre > 1 ? `Te llevas ${pre} sobres` : pre ? 'Te llevas 1 sobre' : 'Gana y te llevarás un sobre'}</p>${pri_ ? '<p class="pmis_">Primera victoria del día: +50 monedas y 1 sobre más</p>' : ''}<p class="gana_">+${ganas} ${ic('luz')} para el Mercado Mágico <em class="xp_">+${xp_} XP</em></p><p class="gana_ tot_">Ahora tienes ${BOL.m} ${ic('luz')}</p><div class="nvf_">${barraN()}</div>${G.premio ? '<p class="pmis_">¡Misión cumplida! Recoge tu premio en el Castillo</p>' : ''}<div class="opts"><button class="btn pri">${LIBRE || !COL.sob ? 'Cambiar tu mazo' : 'Abrir sobres'}</button><button class="btn">Revancha</button><button class="btn">Cambiar de mago</button><button class="btn">Inicio</button></div>`,
   );
   if (w.hum)
     for (let i = 0; i < 8; i++)
@@ -403,7 +408,7 @@ async function finalRed() {
     w = G.j[g],
     otro = SALA.otro,
     gana = !g,
-    mo = gana ? 40 : 25,
+    mo = gana ? 30 : 20,
     xp = gana ? 30 : 20;
   apuntaDuelo(SALA.sala(), otro, gana);
   BOL.m += mo;

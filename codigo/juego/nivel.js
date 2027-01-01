@@ -18,27 +18,32 @@ const nivelJ = () => nivelDe(EXPE),
   };
 /* lo que no sale aquí se puede comprar desde el nivel 1 */ const NIVEL_DE = {
     escoba_5: 2,
-    escoba_2: 3,
-    escoba_4: 4,
-    escoba_3: 5,
+    escoba_2: 4,
+    escoba_4: 6,
+    escoba_3: 9,
     varita_1: 2,
-    varita_2: 2,
-    varita_3: 3,
-    varita_4: 3,
-    varita_5: 4,
-    varita_6: 5,
-    varita_7: 6,
-    varita_8: 7,
-    varita_9: 8,
+    varita_2: 3,
+    varita_3: 4,
+    varita_4: 5,
+    varita_5: 6,
+    varita_6: 7,
+    varita_7: 8,
+    varita_8: 9,
+    varita_9: 10,
     sombrero_6: 2,
-    bufanda_1: 2,
-    broche_2: 2,
-    sombrero_1: 3,
-    torso_2: 3,
-    capa_1: 4,
+    bufanda_3: 2,
+    sombrero_2: 3,
+    broche_1: 3,
+    bufanda_2: 3,
+    sombrero_1: 4,
+    broche_3: 4,
+    torso_2: 5,
+    bufanda_1: 5,
+    broche_2: 6,
+    capa_1: 7,
   },
-  NIVR = { c: 1, r: 2, e: 3, l: 5 },
-  PCAR = { c: 40, r: 80, e: 140, l: 240 };
+  NIVR = { c: 1, r: 2, e: 4, l: 6 },
+  PCAR = { c: 60, r: 120, e: 220, l: 400 };
 const pideN = (id) => NIVEL_DE[id] || 1,
   abierto_ = (id) => nivelJ() >= pideN(id);
 const nuevosEn = (n) => [
@@ -49,6 +54,9 @@ const nuevosEn = (n) => [
   ...Object.entries(NIVR)
     .filter(([, v]) => v === n && n > 1)
     .map(([r]) => ({ r: 'Cartas raras', e: 'Cartas élite', l: 'Cartas legendarias' })[r]),
+  ...Object.entries(NIVR)
+    .filter(([, v]) => v === n && n > 1)
+    .map(([r]) => ({ r: 'Mascotas raras', e: 'Mascotas élite', l: 'Mascotas legendarias' })[r]),
 ];
 /* suma experiencia; cada nivel regala 50 monedas */ function ganaXP(x) {
   const a = nivelJ();
@@ -58,6 +66,8 @@ const nuevosEn = (n) => [
   if (b > a) {
     BOL.m += 50 * (b - a);
     guardaBol();
+    COL.sob += b - a;
+    guardaCol();
   }
   return b - a;
 }
@@ -65,7 +75,7 @@ function avisoNivel(luego) {
   const n = nivelJ(),
     L = nuevosEn(n),
     o = capaOv(
-      `<div class="falta_ avi_ niv_"><i class="nvg_">${n}</i><h2>¡Nivel ${n}!</h2>${L.length ? `<p>Ya puedes comprar</p><div class="abr_">${L.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}<p class="gana_">+50 ${ic('luz')}</p><button class="btn pri">¡Genial!</button></div>`,
+      `<div class="falta_ avi_ niv_"><i class="nvg_">${n}</i><h2>¡Nivel ${n}!</h2>${L.length ? `<p>Ya puedes comprar</p><div class="abr_">${L.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}<p class="gana_">+50 ${ic('luz')} y 1 sobre</p><button class="btn pri">¡Genial!</button></div>`,
     );
   campanas([523, 659, 784, 1047, 1319], 0.09, { d: 1.5, v: 0.055 });
   fx.burst(800, 330, ['#ffd9f4', '#c98bff', '#8fe2ff', '#fff'], 120, 760);

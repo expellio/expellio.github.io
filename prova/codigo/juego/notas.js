@@ -1,6 +1,19 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 15,
+    f: '1 de enero de 2027',
+    t: 'Club de duelo y tienda de mascotas',
+    L: [
+      'Todos los duelos están ahora en el Club de duelo: contra el ordenador o con un amigo',
+      'Con un amigo eliges hasta 9 caídas y si se pueden usar pociones',
+      'Las mascotas se compran en su tienda, cada una en su jaula. Al comprarla te da su carta',
+      'Las cartas repetidas de los sobres se cambian solas por monedas. Las que ya tenías se venden en tu colección',
+      'Precios y premios nuevos: las varitas son más baratas, las cartas buenas cuestan más',
+      'La primera victoria de cada día da 50 monedas y un sobre más, y subir de nivel también da un sobre',
+    ],
+  },
+  {
     v: 14,
     f: '1 de enero de 2027',
     t: '16 cartas nuevas',

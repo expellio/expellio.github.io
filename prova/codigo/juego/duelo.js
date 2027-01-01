@@ -678,6 +678,10 @@ function pinta() {
     w.querySelectorAll('.pas i').forEach((e, k) => e.classList.toggle('x', k >= VIDA - j.pos));
     w.querySelector('small').textContent = j.pos >= VIDA ? '¡cae!' : VIDA - j.pos;
     w.querySelectorAll('.est i').forEach((e, k) => e.classList.toggle('x', k < G.j[1 - i].aturd));
+    {
+      const e = w.querySelector('.esn_');
+      if (e) e.textContent = `${G.j[1 - i].aturd}/${G.meta}`;
+    }
     const E = w.querySelector('.esq');
     E.classList.toggle('hid', !j.esc);
     E.querySelector('b').textContent = j.esc;
@@ -2610,7 +2614,7 @@ const PARTES = {
 /* se empieza con lo justo: la primera escoba, el mazo y un compañero. La varita es gratis */ const ESC1 = 250,
   P_MAZO = 150,
   P_FAM = 100,
-  P_FAM2 = 250,
+  P_FAM2 = 150,
   BOL0 = () => ({ m: ESC1 + P_MAZO + P_FAM, c: {}, p: {}, g: [] }),
   BOL = (() => {
     let b = {};
@@ -2715,6 +2719,7 @@ const perfil = (n) => {
   if (!n && conMasc() && !tengoO('fam_' + b.fam)) b.fam = MASC.find((m) => tengoO('fam_' + m[0]))[0];
   return b;
 };
+/* caídas para ganar: de 1 a 9 */ const metaOk = (n) => Math.max(1, Math.min(9, n | 0 || 2));
 const sel = { p: [perfil(0), perfil(1)], nivel: 1, meta: 2, amigo: false };
 {
   let a = {};
@@ -2722,7 +2727,7 @@ const sel = { p: [perfil(0), perfil(1)], nivel: 1, meta: 2, amigo: false };
     a = JSON.parse(mem.get('ajustes') || '{}');
   } catch {}
   if ([0, 1, 2].includes(a.nivel)) sel.nivel = a.nivel;
-  if ([1, 2, 3].includes(a.m2)) sel.meta = a.m2;
+  if (a.m2 >= 1) sel.meta = metaOk(a.m2);
 }
 function limpia(sigue) {
   if (!sigue) SALA.cierra();

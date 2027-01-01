@@ -141,14 +141,14 @@ function coleccion(abrir) {
       K = Object.entries(TIPO),
       y = s.querySelector('.todas')?.scrollTop || 0,
       tie = tipo && !['hec', 'ali'].includes(tipo);
-    s.innerHTML = `<div class="cab"><button class="btn" data-v>Volver al menú</button>${PEST_('cole')}<h2>Tu mazo</h2><p>${aviso || (sel_ ? `Elige qué ${uno[sel_[0]]} pones en ese hueco` : tie ? 'Estas no se eligen: se compran en la tienda durante el duelo' : 'Toca un hueco y elige qué carta quieres ahí')}</p>${LIBRE ? '' : `<button class="btn pri" data-s ${COL.sob ? '' : 'disabled'}>${COL.sob ? `Abrir sobre (${COL.sob})` : 'Gana duelos para tener sobres'}</button>`}</div>
+    s.innerHTML = `<div class="cab"><button class="btn" data-v>Volver al menú</button>${PEST_('cole')}<h2>Tu mazo</h2><p>${aviso || (sel_ ? `Elige qué ${uno[sel_[0]]} pones en ese hueco` : tie ? 'Estas no se eligen: se compran en la tienda durante el duelo' : 'Toca un hueco y elige qué carta quieres ahí')}</p>${LIBRE ? '' : `<button class="btn pri" data-s ${COL.sob ? '' : 'disabled'}>${COL.sob ? `Abrir sobre (${COL.sob})` : 'Gana duelos para tener sobres'}</button>`}${sobran_() ? `<button class="btn ven_" data-ven>Vender repetidas: +${sobran_()} ${ic('luz')}</button>` : ''}</div>
     <div class="maz">${Object.keys(CUPO)
       .map(
         (r) =>
           `<section style="--g:${COS[r]}"><h3>${PLU[r]} <small>${r === 'a' ? '' : `quitan ${'crel'.indexOf(r) + 1} · `}${cuando[r]}</small></h3><div>${Z[r].map((k, i) => `<button class="hue" data-h="${r}${i}" aria-pressed="${!!sel_ && sel_[0] === r && sel_[1] === i}" style="--c:${colorDe(k)}" aria-label="${D[k].n}"><i>${dibujo(k)}</i><b>${D[k].n}</b></button>`).join('')}</div></section>`,
       )
       .join('')}</div>
-    <div class="der"><div class="tipos">${sel_ ? `<button data-t="" aria-pressed="false">Ver todas</button>` : `<button data-t="" aria-pressed="${!tipo}">Todas</button>` + K.map(([k, t]) => `<button data-t="${k}" aria-pressed="${tipo === k}" style="--c:${t.c}">${ic(t.i)}${t.s}</button>`).join('')}</div><div class="todas">${L.map((k) => (tengo(k) ? `<button class="sc ${en(k) ? 'en' : ''}" data-k="${k}" aria-label="${D[k].n}">${cartaCol(k)}<span>${en(k) ? '<em class="a2">En tu mazo</em>' : HUE(k) ? '' : '<em>En la tienda</em>'}</span></button>` : `<div class="sc falta" style="--g:${KR[D[k].r]}">${cartaCol(k, 0)}<span><em>${RAR[D[k].r].n} · en el Mercado o en sobres</em></span></div>`)).join('')}</div></div>`;
+    <div class="der"><div class="tipos">${sel_ ? `<button data-t="" aria-pressed="false">Ver todas</button>` : `<button data-t="" aria-pressed="${!tipo}">Todas</button>` + K.map(([k, t]) => `<button data-t="${k}" aria-pressed="${tipo === k}" style="--c:${t.c}">${ic(t.i)}${t.s}</button>`).join('')}</div><div class="todas">${L.map((k) => (tengo(k) ? `<button class="sc ${en(k) ? 'en' : ''}" data-k="${k}" aria-label="${D[k].n}">${cartaCol(k)}<span>${en(k) ? '<em class="a2">En tu mazo</em>' : HUE(k) ? '' : '<em>En la tienda</em>'}</span></button>` : `<div class="sc falta" style="--g:${KR[D[k].r]}">${cartaCol(k, 0)}<span><em>${RAR[D[k].r].n} · ${D[k].k === 'ali' ? 'en la tienda de mascotas' : 'en el Mercado o en sobres'}</em></span></div>`)).join('')}</div></div>`;
     s.querySelector('.todas').scrollTop = y;
   };
   s.onclick = (e) => {
@@ -163,6 +163,12 @@ function coleccion(abrir) {
     }
     if ('s' in d) return sobre(pinta);
     aviso = '';
+    if ('ven' in d) {
+      const n = vendeRep();
+      SONT.compra();
+      aviso = `Has vendido tus repetidas por ${n} monedas. Ahora tienes ${BOL.m}`;
+      return pinta();
+    }
     if ('t' in d) {
       tipo = d.t;
       sel_ = null;
@@ -220,6 +226,21 @@ const sortea = (P) => {
   return P[0][0];
 };
 /* 4 cartas; la última es rara o mejor, y mientras te falten hay más probabilidad de que sea nueva */
+/* las repetidas se cambian solas por monedas al salir del sobre; las mascotas no salen en sobres: se compran en su tienda */
+const REP = { c: 8, r: 15, e: 30, l: 60 },
+  sobran_ = () => Object.entries(COL.c).reduce((s, [k, q]) => s + Math.max(0, q.reduce((a, b) => a + b, 0) - 1) * (REP[D[k].r] || 0), 0),
+  vendeRep = () => {
+    const n = sobran_();
+    for (const k in COL.c) {
+      const a = mejor(k);
+      COL.c[k] = [0, 0, 0];
+      COL.c[k][a] = 1;
+    }
+    BOL.m += n;
+    guardaCol();
+    guardaBol();
+    return n;
+  };
 function tirada() {
   const L = [];
   for (let i = 0; i < 4; i++) {
@@ -236,7 +257,7 @@ function tirada() {
             ['e', 8],
             ['l', 2],
           ]);
-    let q = COLECC.filter((k) => D[k].r === r && !L.some((x) => x.id === k));
+    let q = COLECC.filter((k) => D[k].k !== 'ali' && D[k].r === r && !L.some((x) => x.id === k));
     const f = q.filter((k) => !tengo(k));
     if (f.length && Math.random() < (i === 3 ? 0.85 : 0.45)) q = f;
     const id = q[rnd(q.length)],
@@ -251,7 +272,7 @@ function tirada() {
             [1, 16],
             [2, 4],
           ]);
-    L.push({ id, a, nueva: !COL.c[id]?.[a], pri: !tengo(id) });
+    L.push({ id, a, nueva: !COL.c[id]?.[a], pri: !tengo(id), mo: tengo(id) && a <= mejor(id) ? REP[D[id].r] : 0 });
   }
   return L;
 }
@@ -260,9 +281,14 @@ function sobre(fin) {
   COL.sob--;
   const L = tirada();
   for (const x of L) {
-    (COL.c[x.id] ??= [0, 0, 0])[x.a]++;
+    if (x.mo) BOL.m += x.mo;
+    else {
+      COL.c[x.id] = [0, 0, 0];
+      COL.c[x.id][x.a] = 1;
+    }
   }
   guardaCol();
+  guardaBol();
   const o = capaOv(
     `<h2>Toca el sobre</h2><button class="paq" aria-label="Abrir sobre"><i class="s1"></i><i class="s2"></i><svg viewBox="0 0 200 200"><path d="M100 18Q100 100 182 100Q100 100 100 182Q100 100 18 100Q100 100 100 18Z" fill="#fff"/><circle cx="100" cy="100" r="66" fill="none" stroke="#fff" stroke-width="3"/><circle cx="100" cy="100" r="76" fill="none" stroke="#fff" stroke-width="1.500" stroke-dasharray="3 8"/></svg></button><div class="cuatro"></div><div class="opts"></div>`,
   );
@@ -293,7 +319,13 @@ function sobre(fin) {
             X = (r.left + r.width / 2 - q.left) / escala,
             Y = (r.top + r.height / 2 - q.top) / escala;
           fx.burst(X, Y, [KR[D[x.id].r], '#fff'], { c: 12, r: 40, e: 90, l: 150 }[D[x.id].r], { c: 200, r: 380, e: 620, l: 860 }[D[x.id].r]);
-          b.querySelector(':scope>span').innerHTML = (x.pri ? '<b>¡Nueva!</b> ' : '') + RAR[D[x.id].r].n + (x.a ? ` · ${ACAB[x.a]}` : '');
+          b.querySelector(':scope>span').innerHTML = x.mo
+            ? `<b class="rep_">Repetida: +${x.mo} ${ic('luz')}</b>`
+            : (x.pri ? '<b>¡Nueva!</b> ' : '<b>¡Mejor acabado!</b> ') + RAR[D[x.id].r].n + (x.a ? ` · ${ACAB[x.a]}` : '');
+          if (x.mo) {
+            S.luz();
+            b.classList.add('rept_');
+          }
           if (c.querySelectorAll('.ya').length === L.length) {
             h.textContent = L.some((x) => x.pri) ? '¡Cartas nuevas!' : '¡A la colección!';
             const d = o.querySelector('.opts');

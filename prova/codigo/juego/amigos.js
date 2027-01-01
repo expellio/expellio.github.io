@@ -173,7 +173,7 @@ function verAmigos() {
     const act = document.activeElement?.closest?.('#amig input');
     if (act) val = act.value;
     if (CUENTA.tipo !== 'cuenta') {
-      C.innerHTML = `<h2>Amigos</h2><p class="vac_">Para tener amigos necesitas una cuenta: así os podéis encontrar y guardar vuestros duelos.${NUBE.lista ? ' Lo que ya has conseguido se queda contigo.' : ''}</p>${NUBE.lista ? '<button class="btn pri" data-cu>Crear cuenta o entrar</button>' : '<p class="vac_">En la web de prueba no hay cuentas.</p>'}<p class="vac_">Para un duelo suelto no hace falta: en el menú, «Con un amigo».</p>`;
+      C.innerHTML = `<h2>Amigos</h2><p class="vac_">Para tener amigos necesitas una cuenta: así os podéis encontrar y guardar vuestros duelos.${NUBE.lista ? ' Lo que ya has conseguido se queda contigo.' : ''}</p>${NUBE.lista ? '<button class="btn pri" data-cu>Crear cuenta o entrar</button>' : '<p class="vac_">En la web de prueba no hay cuentas.</p>'}<p class="vac_">Para un duelo suelto no hace falta: en el menú, «Club de duelo».</p>`;
       return;
     }
     const G_ = (e) => AMI.L.filter((a) => a.estado === e),
@@ -291,9 +291,8 @@ function verAmigos() {
 function reta(a) {
   if (!listoJ()) return titulo();
   S.luz();
-  const c = codigo_(5);
-  AMI.manda(a.id, { k: 'reto', c });
-  RETO_ = { crea: c };
+  INTRO = true;
+  RETO_ = { reta: a };
   titulo();
 }
 /* el perfil público de un amigo */
