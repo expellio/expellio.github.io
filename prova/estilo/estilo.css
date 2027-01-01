@@ -239,7 +239,7 @@ html,body{overflow:clip!important}body{position:fixed;inset:0}
 #stage:before{display:none}.capa{position:absolute;z-index:1;pointer-events:none;will-change:transform;opacity:0;transition:opacity .9s}.mundo .capa{opacity:1}.capa img{display:block;max-width:none}.inv{transform:scaleX(-1)}
 #nubes{left:-460px;top:-150px;width:2520px;height:900px;overflow:hidden}.cinta{display:flex;width:max-content;animation:deriva 260s linear infinite}.cinta img{width:1700px;flex:none}@keyframes deriva{to{transform:translateX(-3400px)}}.mundo #nubes{opacity:.62}
 #pueblo{left:-300px;top:196px;width:2200px}#pueblo img{width:2200px}
-#bruma{left:-460px;top:330px;width:2520px;height:640px;overflow:hidden;-webkit-mask:linear-gradient(#0000,#000 40%,#000 60%,#0000);mask:linear-gradient(#0000,#000 40%,#000 60%,#0000)}.cinta.b{animation-duration:150s;animation-direction:reverse}.cinta.b img{width:1700px;height:640px}.mundo #bruma{opacity:.34}
+#bruma{left:-460px;top:330px;width:2520px;height:640px;overflow:hidden}.cinta.b{animation-duration:150s;animation-direction:reverse}.cinta.b img{width:1700px;height:640px;/* la máscara va en la imagen, que no cambia: así no se recalcula en cada fotograma */ -webkit-mask:linear-gradient(#0000,#000 40%,#000 60%,#0000);mask:linear-gradient(#0000,#000 40%,#000 60%,#0000)}.mundo #bruma{opacity:.34}
 #arboles{left:-400px;top:-96px;width:2400px;height:900px}#arboles img{position:absolute;width:600px;top:0;left:205px}#arboles img.inv{left:auto;right:205px}
 @media(prefers-reduced-motion:reduce){.cinta{animation:none}}
 /* ═════════════ menú vertical ═════════════ placas de tinta con punta de varita */
@@ -730,3 +730,6 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 /* al entrar en una tienda o acercarse a algo, se quita todo lo que flota encima: la cámara avanza sobre la escena limpia (manda también cuando se ha llegado con el viaje) */
 #mercado.abre_ .tmer,#mercado.abre_>.vol_,#mercado.abre_>.bol_,#mercado.abre_ .guia_,#castillo.cerca>.tmer,#castillo.cerca>.vol_,#castillo.cerca .guia_,#castillo.enmis_>.tmer,#castillo.enmis_>.vol_,#castillo.enmis_ .guia_,#castillo.ennot_>.tmer,#castillo.ennot_>.vol_,#castillo.ennot_ .guia_{opacity:0!important;pointer-events:none;transition:opacity .28s!important}
 #stage:has(#mercado.abre_) #tools{opacity:0;pointer-events:none;transition:opacity .28s}
+/* nubes y niebla: fuera de la portada y del viaje casi no se ven (2 %) y costaban más que todo lo demás: se apagan del todo al acabar de irse */
+.mundo:not(.viaja):not(:has(#title.espera)) #nubes,.mundo:not(.viaja):not(:has(#title.espera)) #bruma{visibility:hidden;transition:opacity 1.7s ease,visibility 0s 3s}
+/* una escena tapa el mundo entero: lo de detrás descansa */ .tapado>.capa,.tapado>#auro,.tapado>#estr,.tapado>#tres{visibility:hidden!important;transition:none!important}.tapado>.capa *{animation-play-state:paused!important}
