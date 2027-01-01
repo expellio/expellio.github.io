@@ -11,19 +11,19 @@ const AMI = {
     return this.L.filter((a) => a.estado === 'recibida').length;
   },
   /* lo que ven de ti */ ficha() {
-    const p = sel.p[0],
-      fav = Object.entries(EST.usos)
-        .filter(([k]) => D[k] && !D[k].ini)
-        .sort((a, b) => b[1] - a[1])[0];
+    const p = sel.p[0];
     return {
       casa: ORD ? ORD.c : p.casa,
       niv: nivelJ(),
       mago: p.mago,
       fam: p.fam,
+      tit: miTit_(),
       due: EST.duelos,
       vic: EST.victorias,
       mej: EST.mejor,
-      fav: fav ? fav[0] : null,
+      pd: EST.amigo,
+      pv: EST.pv,
+      fav: favs_(),
       car: COLECC.filter(tengo).length,
     };
   },
@@ -152,7 +152,7 @@ function escenaPerfil_(mago) {
   S3.pon(1, { x: 2600, ver: false });
   M.dis = 1;
   M.viste(mago);
-  S3.pon(0, { x: 360, y: 806, s: 1.6 });
+  S3.pon(0, { x: MOV.on ? 330 - MOV.lado * 0.75 : 360, y: 806, s: 1.6 });
   S3.salta(0);
   suelo(TINTAS[mago.tinta || 0].c);
 }
@@ -294,62 +294,4 @@ function reta(a) {
   INTRO = true;
   RETO_ = { reta: a };
   titulo();
-}
-/* el perfil público de un amigo */
-function verAmigo(a) {
-  const p = a.publico,
-    m = saneaMago(p.mago),
-    casa = CASAS[p.casa] ? p.casa : 'clar',
-    due = p.due | 0,
-    vic = Math.min(due, p.vic | 0),
-    tot = +a.mias + +a.suyas,
-    V = VARITAS[m.varita || 0],
-    fam = MASC.some((x) => x[0] === p.fam) ? p.fam : 'gato',
-    fav = D[p.fav] ? p.fav : null;
-  escenaPerfil_(m);
-  const s = document.createElement('div');
-  s.className = 'scr';
-  s.id = 'perfil';
-  s.classList.add('deam_');
-  $('#stage').append(s);
-  $('#tools').classList.add('arr');
-  s.innerHTML = `<button class="btn vol_" data-v>Volver a Amigos</button><div class="ficha"><div class="quien_"><i class="mio_" title="${NORD[casa].join(' ')}">${escudo(casa)}</i><h2>${limpio(a.nombre)}</h2><span>Nivel ${Math.max(1, p.niv | 0)}</span></div><p class="est_">${NORD[casa].join(' ')} · ${hace_(a.visto)}</p><div class="entre_"><h3>Duelos entre vosotros</h3><div><span><b>${a.mias}</b><small>Ganas tú</small></span><u><i style="width:${tot ? (a.mias / tot) * 100 : 50}%"></i></u><span><b>${a.suyas}</b><small>Gana ${limpio(a.nombre)}</small></span></div><p>${!tot ? 'Todavía no habéis jugado ninguno' : a.mias == a.suyas ? `Empate: ${tot} ${tot === 1 ? 'duelo' : 'duelos'}` : a.mias > a.suyas ? `Vas por delante en ${tot} ${tot === 1 ? 'duelo' : 'duelos'}` : `Te lleva ventaja en ${tot} ${tot === 1 ? 'duelo' : 'duelos'}`}</p></div>
-    <div class="cifras">${[
-      [due, 'duelos'],
-      [vic, 'victorias'],
-      [due ? Math.round((vic / due) * 100) + ' %' : '–', 'ganados'],
-      [p.mej | 0, 'mejor racha'],
-    ]
-      .map(([n, t]) => `<div><b>${n}</b><small>${t}</small></div>`)
-      .join('')}</div>
-    <div class="datos"><div class="dato" style="--c:#7d5fd0"><i>${retrato(fam)}</i><span><small>Mascota</small><b>${D[fam].n}</b></span></div><div class="dato" style="--c:#7d5fd0"><i class="mv"><img alt="" src="${mini('varita_' + ((m.varita || 0) + 1), m.tinta || 0)}"></i><span><small>Varita</small><b>${V.n}</b></span></div><div class="dato" style="--c:#7d5fd0"><i>${ic('roba')}</i><span><small>Cartas</small><b>${Math.min(COLECC.length, p.car | 0)} de ${COLECC.length}</b></span></div><div class="dato" style="--c:#7d5fd0"><i>${ic('varita')}</i><span><small>Carta favorita</small><b>${fav ? D[fav].n : 'Aún no tiene'}</b></span></div></div>
-    <div class="opts"><button class="btn pri" data-reta>Retar a un duelo</button><button class="btn" data-quita>Quitar amigo</button></div></div>`;
-  s.onclick = async (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const d = b.dataset;
-    if ('v' in d) {
-      S.carta();
-      return verAmigos();
-    }
-    if ('reta' in d) return reta(a);
-    if ('quita' in d) {
-      S.carta();
-      if (!b.dataset.seg) {
-        b.dataset.seg = 1;
-        b.textContent = '¿Seguro? Toca otra vez';
-        setTimeout(() => {
-          if (b.isConnected) {
-            delete b.dataset.seg;
-            b.textContent = 'Quitar amigo';
-          }
-        }, 3500);
-        return;
-      }
-      b.disabled = true;
-      await NUBE.llama('quita_amigo', { p_id: a.id }).catch(() => {});
-      await AMI.carga();
-      verAmigos();
-    }
-  };
 }

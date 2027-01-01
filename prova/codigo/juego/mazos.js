@@ -132,7 +132,7 @@ function coleccion(abrir) {
             `<section style="--g:${r === 'a' ? '#b89cff' : KR[r]}" class="${carta && HUE(carta) === r ? 'pide_' : ''}"><h3>${PLUR[r]}</h3>${z[r].map((k, i) => `<button class="hz_ ${tengo(k) ? '' : 'nol_'}" data-h="${r}${i}" aria-pressed="${!!hueco && hueco[0] === r && hueco[1] === i}" aria-label="${D[k].n}${tengo(k) ? '' : '. Te falta'}"><i>${dibujo(k)}</i><b>${D[k].n}</b>${tengo(k) ? '' : '<em>Te falta</em>'}</button>`).join('')}</section>`,
         )
         .join('')}</div>
-      <p class="mza_" role="status"><span>${aviso || (carta ? `¿Qué carta quitas para poner <b>${D[carta].n}</b>?` : hueco ? 'Elige a la derecha la carta que quieres ahí' : F.length ? `<b>Te ${F.length > 1 ? `faltan ${F.length} cartas` : 'falta 1 carta'}.</b> Puedes jugar igual: de momento sale otra tuya en su sitio` : `Juegas con este mazo. Toca un hueco para cambiar una carta`)}</span></p>`;
+      <p class="mza_" role="status"><span>${aviso || (carta ? `¿Qué carta quitas para poner <b>${D[carta].n}</b>?` : hueco ? 'Elige a la derecha la carta que quieres ahí' : F.length ? `<b>Te ${F.length > 1 ? `faltan ${F.length} cartas` : 'falta 1 carta'}.</b> Puedes jugar igual: de momento sale otra tuya en su sitio` : `Juegas con este mazo. Toca un hueco para cambiar una carta. Mantén pulsada cualquiera para verla grande`)}</span></p>`;
     const K = Object.entries(TIPO);
     q('.tipos').innerHTML = hueco
       ? `<button data-t="" aria-pressed="true" style="--c:${hueco[0] === 'a' ? '#7d4fdc' : KR[hueco[0]]}">${hueco[0] === 'a' ? 'Mascotas' : 'Hechizos ' + PLU[hueco[0]].toLowerCase()} · ver todas</button>`

@@ -1,7 +1,7 @@
 /* ═════════════ CUENTA Y PERFIL ═════════════
    Todo lo que un jugador consigue sale por CUENTA.progreso() en un solo paquete y vuelve a entrar por CUENTA.aplica().
    Hoy el invitado se guarda en este navegador; cuando haya sesión, ese mismo paquete irá a la base de datos. */
-const EST0 = () => ({ duelos: 0, victorias: 0, racha: 0, mejor: 0, amigo: 0, usos: {} }),
+const EST0 = () => ({ duelos: 0, victorias: 0, racha: 0, mejor: 0, amigo: 0, pv: 0, usos: {} }),
   EST = (() => {
     let e = {};
     try {
@@ -69,8 +69,10 @@ const CUENTA = {
     EST.usos[id] = (EST.usos[id] || 0) + 1;
   },
   acaba(gana, amigo) {
-    if (amigo) EST.amigo++;
-    else {
+    if (amigo) {
+      EST.amigo++;
+      if (gana) EST.pv++;
+    } else {
       EST.duelos++;
       if (gana) {
         EST.victorias++;
@@ -300,72 +302,3 @@ const PEST_ = (k) =>
     S.carta();
     k === 'cole' ? coleccion() : k === 'amigos' ? verAmigos() : verPerfil();
   };
-function verPerfil() {
-  limpia();
-  MUSICA.pon('crear');
-  escenario(false);
-  const s = document.createElement('div');
-  s.className = 'scr';
-  s.id = 'perfil';
-  $('#stage').append(s);
-  $('#tools').classList.add('arr');
-  const p = sel.p[0],
-    M = S3.magos[0];
-  S3.pon(1, { x: 2600, ver: false });
-  M.dis = 1;
-  M.viste(p.mago);
-  S3.pon(0, { x: 360, y: 806, s: 1.6 });
-  S3.salta(0);
-  suelo(TINTAS[p.mago.tinta].c);
-  /* quieto en su pose, respirando */ const n = COLECC.filter(tengo).length,
-    pc = EST.duelos ? Math.round((EST.victorias / EST.duelos) * 100) + ' %' : '–',
-    fav = Object.entries(EST.usos)
-      .filter(([k]) => D[k] && !D[k].ini)
-      .sort((a, b) => b[1] - a[1])[0];
-  s.innerHTML = `<button class="btn vol_" data-v>Volver al menú</button>${PEST_('perfil')}<div class="ficha"><div class="quien_">${ORD ? `<i class="mio_" title="${NORD[ORD.c].join(' ')}">${escudo(ORD.c)}</i>` : ''}<h2>${limpio(p.nom)}</h2><span>${CUENTA.tipo === 'cuenta' ? 'Tu cuenta' : 'Invitado'}</span></div><p class="est_">${CUENTA.tipo === 'cuenta' ? CUENTA.estado || 'Guardado en tu cuenta' : 'Tu progreso se guarda solo en este navegador.'}</p>${barraN()}
-    <div class="cifras">${[
-      [EST.duelos, 'duelos'],
-      [EST.victorias, 'victorias'],
-      [pc, 'ganados'],
-      [EST.mejor, 'mejor racha'],
-    ]
-      .map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`)
-      .join('')}</div>
-    <div class="datos"><div class="dato" style="--c:${TIPO.ali.c}"><i>${retrato(p.fam)}</i><span><small>Mascota</small><b>${D[p.fam].n}</b></span></div><button class="dato" data-c style="--c:#6a5fb5">${ic('roba')}<span><small>Cartas</small><b>${n} de ${COLECC.length}</b></span></button><div class="dato" style="--c:${fav ? colorDe(fav[0]) : '#39324f'}">${fav ? `<i>${dibujo(fav[0])}</i>` : ic('varita')}<span><small>Tu carta favorita</small><b>${fav ? D[fav[0]].n : 'Aún no tienes'}</b></span></div><div class="dato" style="--c:#7d5fd0"><i class="mv"><img alt="" src="${mini('varita_' + (p.mago.varita + 1), p.mago.tinta)}"></i><span><small>${CADA(VARITAS[p.mago.varita])} ${VARITAS[p.mago.varita].t}</small><b>${VARITAS[p.mago.varita].n}</b></span></div></div>
-    <div class="opts"><button class="btn pri" data-m>Cambiar mi mago</button><button class="btn" data-rg>Código de regalo</button></div></div>`;
-  s.onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const d = b.dataset;
-    if (d.pst) return vaPest(d.pst, 'perfil');
-    S.carta();
-    if ('v' in d) titulo();
-    else if ('c' in d) coleccion();
-    else if ('m' in d) {
-      crea(0, verPerfil);
-    } else if ('rg' in d) regalo_();
-  };
-  /* fin del tutorial: las monedas de premio y el aviso de que ya está todo abierto. Se queda en el Perfil: cada uno decide a dónde va */
-  if (etapa() === 2)
-    setTimeout(
-      () => {
-        if (!s.isConnected || $('.ov') || etapa() !== 2) return;
-        avanza(2);
-        BOL.m += P_TUTO;
-        guardaBol();
-        const t = p.mago.tinta,
-          o = capaOv(
-            `<div class="falta_ avi_"><h2>¡Tutorial completado!</h2><div class="pretu_"><b>+${P_TUTO}</b>${ic('luz')}</div><p>Ya están abiertas todas las tiendas del Mercado Mágico. Ve cuando quieras: está en el menú.</p><div class="tres_i">${['sombrero_4', 'capa_1', 'varita_3', 'escoba_3'].map((k) => `<img alt="" src="${mini(k, t)}">`).join('')}</div><button class="btn pri" data-ok>¡Genial!</button></div>`,
-          ),
-          b = o.querySelector('button');
-        SONT.compra();
-        S.perfecto?.();
-        b.onclick = () => {
-          S.turno();
-          o.remove();
-        };
-        b.focus({ preventScroll: true });
-      },
-      quieto ? 0 : 900,
-    );
-}

@@ -1,7 +1,7 @@
 /* ═════════════ DUELO CON UN AMIGO ═════════════
    Los dos ordenadores juegan el mismo duelo a la vez. Solo se mandan las decisiones (qué carta, a quién, cómo ha salido el dibujo…), numeradas y en orden;
    el azar sale de una semilla común, así que a los dos les pasa exactamente lo mismo. Los mensajes van por un canal de Supabase con el nombre de la sala. */
-const RED_V = 4,
+const RED_V = 5,
   LETRAS_ = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
   codigo_ = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => LETRAS_[b % LETRAS_.length]).join('');
 /* un canal: avisa de lo que llega y se vuelve a conectar solo si se cae */
@@ -89,6 +89,7 @@ const fichaDuelo = () => {
     nom: p.nom,
     casa: p.casa,
     fam: p.fam,
+    tit: miTit_(),
     mago: p.mago,
     def: p.def || {},
     maz: COL.maz[0],
@@ -114,6 +115,7 @@ function saneaFicha(f) {
     nom: String(f?.nom || 'Mago').slice(0, 12),
     casa,
     fam: MASC.some((m) => m[0] === f?.fam) ? f.fam : 'gato',
+    tit: titOk_(f?.tit),
     mago,
     def: { clar: +!!f?.def?.clar, oscu: +!!f?.def?.oscu },
     maz,
@@ -261,7 +263,6 @@ const SALA = {
     this.ui?.('ya');
     this.ui = null;
     duelo({ rival: this.otro, host: this.host, sem: this.sem, meta: this.meta, poc: this.poc });
-    di(`Gana quien tire al otro ${this.meta} ${this.meta > 1 ? 'veces' : 'vez'}, ${this.poc ? 'con' : 'sin'} pociones`, '#bfe6ff');
   },
   /* lo que decido yo sale numerado; lo suyo se lee en el mismo orden */ di(...x) {
     if (!G?.red) return;
@@ -327,7 +328,10 @@ const SALA = {
     bloqueado = true;
     finTurno = null;
     this.corta_();
-    if (!nulo) apuntaDuelo(sala, otro, true);
+    if (!nulo) {
+      apuntaDuelo(sala, otro, true);
+      CUENTA.acaba(true, true);
+    }
     CINE.limpia();
     document.querySelectorAll('.ov,#dibujo,#pulso').forEach((e) => e.remove());
     $('#stage').classList.remove('noche', 'dibujando');

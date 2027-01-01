@@ -1,6 +1,17 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 18,
+    f: '1 de enero de 2027',
+    t: 'Tu perfil y el Versus',
+    L: [
+      'Perfil nuevo: tu título, tus duelos contra el ordenador y contra personas, tus 3 cartas favoritas, tu varita, tu escoba y tu mascota',
+      '25 títulos: 2 son tuyos ya y los demás se ganan',
+      'Antes de un duelo con un amigo, los dos magos salen cara a cara',
+      'Si un hechizo falla, ahora se explica por qué',
+    ],
+  },
+  {
     v: 17,
     f: '1 de enero de 2027',
     t: 'Tus mazos',
@@ -15,7 +26,8 @@ const NOTAS = [
     v: 16,
     f: '1 de enero de 2027',
     t: 'Cartas más equilibradas',
-    L: [
+    L: ['Revisadas todas las cartas con miles de duelos de prueba, para que se pueda ganar con mazos muy distintos'],
+    C: [
       'El don de la Luz ahora da 2 más',
       'La Rata da 2 monedas y aguanta 4; el Duende da 3',
       'Sacrificio y Toxicum también te hacen robar una carta',
@@ -23,7 +35,6 @@ const NOTAS = [
       'Retorno devuelve el hechizo con la mitad de fuerza',
       'Catena Obscura ya no roba monedas y la Sombra aguanta 3',
       'Inmovilizadora, Tallar Varitas, Dar Clases y Libro Maestro cuestan 1 moneda menos',
-      'En la tienda, las cartas nuevas salen las primeras',
     ],
   },
   {
@@ -45,14 +56,17 @@ const NOTAS = [
     f: '1 de enero de 2027',
     t: '16 cartas nuevas',
     L: [
+      '8 mascotas, 4 hechizos, 3 maldiciones y un escudo. Hay mascotas que protegen y otras que envenenan',
+      'Todos los aliados tienen retrato nuevo',
+      'En el móvil ya no se corta nada, y las secciones se cambian con flechas',
+    ],
+    C: [
       '8 aliados: Duende, Mono Pillo, Murciélago, Serpiente, Pulpo, Unicornio, Dragón e Hipogrifo',
       'El Pulpo y el Hipogrifo tienen Guardia: reciben los golpes que van a tus otras mascotas',
       '4 hechizos: Sacrificio, Hostis Bestiarium, Toxicum y Detonata',
       'Toxicum y la Serpiente envenenan: la mascota pierde 1 de vida cada turno',
       '3 maldiciones: Rompescudos, Sin Escudo y Retorno. Si te guardas Retorno, puedes devolver un hechizo',
       'Escudo de Mascotas: nadie las puede dañar hasta tu próximo turno',
-      'Todos los aliados tienen retrato nuevo',
-      'En el móvil ya no se corta nada, y las secciones se cambian con flechas',
     ],
   },
   {
@@ -90,12 +104,8 @@ const NOTAS = [
     v: 10,
     f: '1 de enero de 2027',
     t: 'Compañeros, ropa y hechizos',
-    L: [
-      'La lechuza ahora te cura 1 cada turno',
-      'La rata ahora te da 1 moneda cada turno',
-      'Ya puedes llevar bufanda y capa a la vez',
-      'Los hechizos fuertes solo se dibujan si van contra el rival, no contra sus aliados',
-    ],
+    L: ['Ya puedes llevar bufanda y capa a la vez', 'Los hechizos fuertes solo se dibujan si van contra el rival, no contra sus aliados'],
+    C: ['La lechuza ahora te cura 1 cada turno', 'La rata ahora te da 1 moneda cada turno'],
   },
   {
     v: 7,
@@ -147,7 +157,14 @@ function notas(alCerrar) {
   const ult = +mem.get('notas') || 0;
   mem.set('notas', String(NOTAS[0].v));
   const o = capaOv(
-    `<div class="mis_ not_" role="dialog" aria-label="Novedades"><div class="cabm_"><h2>Novedades</h2></div><div class="lis_">${NOTAS.map((n, i) => `<article style="--i:${i}"><h3>${n.t}${n.v > ult ? '<small class="sob_">Nuevo</small>' : ''}</h3><time>${n.f}</time><ul>${n.L.map((x) => `<li>${x}</li>`).join('')}</ul></article>`).join('')}</div><div class="piem_"><small></small><button class="btn" data-x>Cerrar</button></div></div>`,
+    `<div class="mis_ not_" role="dialog" aria-label="Novedades"><div class="cabm_"><h2>Novedades</h2></div><div class="lis_">${Object.entries(
+      NOTAS.reduce((o, n) => ((o[n.f] ??= []).push(n), o), {}),
+    )
+      .map(([f, N], i) => {
+        const C = N.flatMap((n) => n.C || []);
+        return `<article style="--i:${i}"><time>${f}</time>${N.map((n) => `<h3>${n.t}${n.v > ult ? '<small class="sob_">Nuevo</small>' : ''}</h3><ul>${n.L.map((x) => `<li>${x}</li>`).join('')}</ul>`).join('')}${C.length ? `<details><summary>${ic('roba')}Cambios en cartas <small>${C.length}</small></summary><ul>${C.map((x) => `<li>${x}</li>`).join('')}</ul></details>` : ''}</article>`;
+      })
+      .join('')}</div><div class="piem_"><small></small><button class="btn" data-x>Cerrar</button></div></div>`,
   );
   o.classList.add('movis_', 'izq_');
   const cierra = () => {

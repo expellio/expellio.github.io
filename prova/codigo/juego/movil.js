@@ -186,8 +186,8 @@ const MOV = {
     'pointerdown',
     (e) => {
       clearTimeout(h);
-      if (e.pointerType === 'mouse' || !MOV.on) return;
-      const el = e.target.closest?.('.sc,.nc_,.mc_,.mzc_,.hz_');
+      if (e.button > 0) return;
+      const el = e.target.closest?.('.sc,.nc_,.mc_,.mzc_,.hz_,.tcar_');
       if (!el || el.closest('#lupa')) return;
       x0 = e.clientX;
       y0 = e.clientY;
@@ -233,7 +233,11 @@ if (MOV.tac) {
   document.addEventListener(
     'touchmove',
     (e) => {
-      if (!e.target.closest?.('.lis_,.mzg_,.mzs_,.mzd_ .tipos,.pesl_,.tpe_,#ops,.rejc_,.todas,.maz,.grid,#botes,#rul,.ficha,.tipos,.desl_'))
+      if (
+        !e.target.closest?.(
+          '.lis_,.titl_,.favl_,.mzg_,.mzs_,.mzd_ .tipos,.pesl_,.tpe_,#ops,.rejc_,.todas,.maz,.grid,#botes,#rul,.ficha,.tipos,.desl_',
+        )
+      )
         e.preventDefault();
     },
     { passive: false },

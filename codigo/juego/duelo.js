@@ -1280,14 +1280,16 @@ async function ataca(j, n, h, nom, o = {}) {
         m.haz('guardia');
         fx.burst(...Object.values(S3.punta(j.i)).slice(0, 2), ['#8f86b8', '#5b5480'], 46, 260, 160);
       }
-      di(
-        j.hum ? `${nom} te ha fallado: no lo has dibujado bien` : `Al rival le falla ${nom}`,
-        j.hum ? '#ffb3c6' : '#bfffd8',
-        j.hum ? 'ojo' : 'varita',
-      );
       flota(...enc(j), '¡Falla!', '#ffb3c6');
       pinta();
-      await W(1100);
+      /* por qué: bien grande, que dé tiempo a leerlo */ await cartel(
+        j.hum ? `¡${nom} falla!` : `¡Al rival le falla ${nom}!`,
+        j.hum
+          ? 'No has dibujado bien la figura. Cuando sale mal, 4 de cada 10 veces el hechizo falla'
+          : 'Ha dibujado mal la figura. Cuando sale mal, 4 de cada 10 veces el hechizo falla',
+        j.hum ? '#ffb3c6' : '#bfffd8',
+        2900,
+      );
       return 'falla';
     }
   }
@@ -1989,6 +1991,7 @@ async function partida() {
     G.inicial = t;
     G.turno = t;
     mem.set('v.jugado', '1');
+    if (G.red && !SIM) await versus_({ ...fichaDuelo() }, { ...G.red.rival });
     G.j[1 - t].esc = EMPIEZA;
     G.j[1 - t].nt = 1;
     pinta();
