@@ -2000,9 +2000,19 @@ const PARTES = {
     [0, 0, 0],
     ...['bufanda', 'broche', 'capa'].flatMap((k, z) => Array.from({ length: cuantas(k) }, (_, i) => [0, 1, 2].map((q) => (q === z ? i + 1 : 0)))),
   ],
-  acc = (m) => LACC.findIndex((a) => a[0] === (m.bufanda || 0) && a[1] === (m.broche || 0) && a[2] === (m.capa || 0)),
-  ponAcc = (m, i) => {
-    [m.bufanda, m.broche, m.capa] = LACC[i];
+  /* ¿lo lleva puesto? (0 = nada) */ acc = (m, i) => (i ? llevas(m, pieza('acc', i)) : !m.bufanda && !m.broche && !m.capa),
+  /* toca un accesorio: se pone o, si ya lo llevaba, se quita */ ponAcc = (m, i) => {
+    if (i) ponte(m, pieza('acc', i), !acc(m, i));
+    else m.bufanda = m.broche = m.capa = 0;
+  },
+  /* uno al azar de la lista L y, si es bufanda o capa, a veces las dos */ azarAcc = (m, L) => {
+    ponAcc(m, 0);
+    const i = L[rnd(L.length)];
+    if (!i) return;
+    ponAcc(m, i);
+    const z = LACC[i].findIndex(Boolean),
+      R = L.filter((x) => x && LACC[x][2 - z]);
+    if (z !== 1 && R.length && rnd(2)) ponAcc(m, R[rnd(R.length)]);
   };
 /* la bolsa: monedas y objetos comprados. Se guarda con el resto del progreso */
 /* se empieza con lo justo: la primera escoba, el mazo y un compañero. La varita es gratis */ const ESC1 = 250,
@@ -2080,7 +2090,10 @@ const avanza = (n) => {
 const alAzar = () => {
   const m = {};
   for (const k in PARTES) m[k] = rnd(PARTES[k]);
-  ponAcc(m, rnd(LACC.length));
+  azarAcc(
+    m,
+    LACC.map((_, i) => i),
+  );
   if (rnd(3)) m.gafas = 0;
   m.escoba = 0;
   return m;
@@ -2101,7 +2114,7 @@ const perfil = (n) => {
   } catch {}
   Object.assign(b, q, { mago: { ...b.mago, ...q.mago } });
   for (const k in PARTES) if (!(b.mago[k] >= 0 && b.mago[k] < PARTES[k])) b.mago[k] = 0;
-  if (acc(b.mago) < 0) ponAcc(b.mago, 0);
+  if (b.mago.broche && (b.mago.bufanda || b.mago.capa)) b.mago.broche = 0;
   if (!n) soloMio(b.mago);
   if (!CASAS[b.casa]) b.casa = n ? 'oscu' : 'clar';
   if (!n && ORD) b.casa = ORD.c;

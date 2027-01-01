@@ -103,7 +103,7 @@ function crea(n, vuelve) {
     const bt = (k, i, d, cl = '', t = '') => {
         const id = pieza(k, i),
           no = id && !tengoO(id);
-        return `<button class="op ${cl} ${no ? 'cerr' : ''}" data-k="${k}" data-i="${i}" aria-pressed="${(k === 'acc' ? acc(yo) : yo[k] || 0) === i}" aria-label="${id && NVENTA[id] ? NVENTA[id].n : t}${no ? '. Bloqueado' : ''}">${d}${no ? CANDADO : ''}</button>`;
+        return `<button class="op ${cl} ${no ? 'cerr' : ''}" data-k="${k}" data-i="${i}" aria-pressed="${k === 'acc' ? acc(yo, i) : (yo[k] || 0) === i}" aria-label="${id && NVENTA[id] ? NVENTA[id].n : t}${no ? '. Bloqueado' : ''}">${d}${no ? CANDADO : ''}</button>`;
       },
       im = (id) => `<img alt="" src="${mini(id, yo.tinta)}">`;
     let h;
@@ -204,7 +204,7 @@ function crea(n, vuelve) {
             const x = pieza('acc', i);
             return !x || tengoO(x);
           });
-          ponAcc(a, uno(L));
+          azarAcc(a, L);
         }
         a.escoba = e;
         Object.assign(yo, a);
