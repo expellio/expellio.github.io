@@ -109,6 +109,7 @@ const CUENTA = {
     if (suyo && !(marca === NUBE.ses.id && mem.get('pend'))) this.aplica(suyo);
     clearTimeout(this.t);
     await this.sube();
+    AMI.carga();
   },
   /* guarda en la nube un momento después del último cambio; si no hay internet lo deja pendiente */
   anota() {
@@ -139,6 +140,7 @@ const CUENTA = {
     }
   },
   async sale() {
+    AMI.calla();
     if (this.tipo === 'cuenta') {
       clearTimeout(this.t);
       if (mem.get('pend')) await this.sube();
@@ -201,6 +203,56 @@ function acceso(M, nueva_, listo, volver) {
     }
   };
 }
+/* códigos de regalo: uno por jugador. Se guarda cuáles has usado, también en tu cuenta */
+const REGALOS = { welcome: 500 };
+function regalo_() {
+  const o = capaOv(
+      `<div class="falta_ avi_ reg_"><h2>Código de regalo</h2><p>Escribe tu código y quédate el premio.</p><input maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="código" aria-label="Código de regalo"><small role="status"></small><div class="fin"><button class="btn" data-n>Cerrar</button><button class="btn pri" data-s>Canjear</button></div></div>`,
+    ),
+    I = o.querySelector('input'),
+    av = o.querySelector('small'),
+    ya = () => {
+      const k = I.value.trim().toLowerCase(),
+        n = Object.hasOwn(REGALOS, k) ? REGALOS[k] : 0,
+        no = (t) => {
+          av.textContent = t;
+          av.className = 'no';
+          S.mal();
+          I.classList.remove('no_');
+          I.offsetWidth;
+          I.classList.add('no_');
+        };
+      if (!k) return I.focus();
+      if (!n) return no('Ese código no existe. Mira que esté bien escrito');
+      if (BOL.g.includes(k)) return no('Ese código ya lo has usado');
+      BOL.g.push(k);
+      BOL.m += n;
+      guardaBol();
+      SONT.compra();
+      S.perfecto?.();
+      fx.burst(800, 430, ['#ffd9f4', '#c98bff', '#8fe2ff'], 120, 640);
+      o.querySelector('.reg_').innerHTML =
+        `<h2>¡Regalo!</h2><div class="pretu_"><b>+${n}</b>${ic('luz')}</div><p>Ahora tienes ${BOL.m} monedas.</p><button class="btn pri" data-n>¡Genial!</button>`;
+      o.querySelector('button').focus({ preventScroll: true });
+    };
+  o.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if ('n' in b.dataset) {
+      S.carta();
+      o.remove();
+    } else ya();
+  };
+  I.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') ya();
+    if (e.key === 'Escape') o.remove();
+  };
+  I.oninput = () => {
+    av.textContent = '';
+  };
+  if (!MOV.tac) I.focus({ preventScroll: true });
+}
 /* las secciones del perfil */
 const PEST_ = (k) =>
     `<div class="pest_" role="tablist">${[
@@ -210,13 +262,13 @@ const PEST_ = (k) =>
     ]
       .map(
         ([i, c, t]) =>
-          `<button role="tab" data-pst="${i}" aria-selected="${i === k}" ${i === 'amigos' ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">${i === 'amigos' ? '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' : IMENU[c]}</svg>${t}${i === 'amigos' ? '<small>Próximamente</small>' : i === 'cole' && !LIBRE && COL.sob ? `<small class="sob_">${COL.sob} ${COL.sob > 1 ? 'sobres' : 'sobre'}</small>` : ''}</button>`,
+          `<button role="tab" data-pst="${i}" aria-selected="${i === k}" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">${IMENU[i === 'amigos' ? 'duelo2' : c]}</svg>${t}${i === 'amigos' ? (AMI.pide ? `<small class="sob_">${AMI.pide}</small>` : '') : i === 'cole' && !LIBRE && COL.sob ? `<small class="sob_">${COL.sob} ${COL.sob > 1 ? 'sobres' : 'sobre'}</small>` : ''}</button>`,
       )
       .join('')}</div>`,
   vaPest = (k, yo) => {
-    if (k === yo || k === 'amigos') return;
+    if (k === yo) return;
     S.carta();
-    k === 'cole' ? coleccion() : verPerfil();
+    k === 'cole' ? coleccion() : k === 'amigos' ? verAmigos() : verPerfil();
   };
 function verPerfil() {
   limpia();
@@ -250,7 +302,7 @@ function verPerfil() {
       .map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`)
       .join('')}</div>
     <div class="datos"><div class="dato" style="--c:${TIPO.ali.c}"><i>${retrato(p.fam)}</i><span><small>Mascota</small><b>${D[p.fam].n}</b></span></div><button class="dato" data-c style="--c:#6a5fb5">${ic('roba')}<span><small>Cartas</small><b>${n} de ${COLECC.length}</b></span></button><div class="dato" style="--c:${fav ? colorDe(fav[0]) : '#39324f'}">${fav ? `<i>${dibujo(fav[0])}</i>` : ic('varita')}<span><small>Tu carta favorita</small><b>${fav ? D[fav[0]].n : 'Aún no tienes'}</b></span></div><div class="dato" style="--c:#7d5fd0"><i class="mv"><img alt="" src="${mini('varita_' + (p.mago.varita + 1), p.mago.tinta)}"></i><span><small>${CADA(VARITAS[p.mago.varita])} ${VARITAS[p.mago.varita].t}</small><b>${VARITAS[p.mago.varita].n}</b></span></div></div>
-    <div class="opts"><button class="btn pri" data-m>Cambiar mi mago</button><button class="btn" data-s>Salir</button></div></div>`;
+    <div class="opts"><button class="btn pri" data-m>Cambiar mi mago</button><button class="btn" data-rg>Código de regalo</button></div></div>`;
   s.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -261,16 +313,7 @@ function verPerfil() {
     else if ('c' in d) coleccion();
     else if ('m' in d) {
       crea(0, verPerfil);
-    } else if ('s' in d) {
-      b.disabled = true;
-      CUENTA.sale()
-        .then(() => titulo())
-        .catch(() => {
-          b.disabled = false;
-          $('#perfil .est_').textContent = 'No se ha podido guardar. Revisa internet antes de salir';
-          S.mal();
-        });
-    }
+    } else if ('rg' in d) regalo_();
   };
   /* fin del tutorial: las monedas de premio y el aviso de que ya está todo abierto. Se queda en el Perfil: cada uno decide a dónde va */
   if (etapa() === 2)

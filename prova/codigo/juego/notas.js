@@ -1,6 +1,19 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 12,
+    f: '1 de enero de 2027',
+    t: 'Duelos con amigos',
+    L: [
+      'En el menú, «Con un amigo»: crea una sala y pásale el código',
+      'En tu Perfil, la pestaña Amigos: peticiones, su perfil y vuestros duelos',
+      'Si una maldición o tu orden cambian un hechizo, ahora se ve en la carta',
+      'Dibujar: perfecto puede quitar 1 más; mal o sin dibujar puede fallar',
+      'Las misiones dan más monedas y hay muchas nuevas',
+      'El rival en Normal es un poco más fácil',
+    ],
+  },
+  {
     v: 11,
     f: '1 de enero de 2027',
     t: 'Duelos más rápidos',

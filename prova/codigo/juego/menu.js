@@ -630,6 +630,8 @@ void main(){vec2 q=(v-.5)*vec2(2.7,1.6);float t=uT*.24;vec3 A=(cor(q*.8+vec2(3.1
 const LEJOS = 0.82 * (VIDA - 1),
   CERCA = 0.36 * (VIDA - 1);
 const IMENU = {
+  duelo2:
+    '<circle cx="7.500" cy="8" r="3.300"/><circle cx="16.500" cy="8" r="3.300"/><path d="M1.800 19.500c.6-4 2.800-5.600 5.700-5.600 1.900 0 3.400.7 4.500 2.100 1.100-1.400 2.600-2.100 4.500-2.100 2.900 0 5.100 1.600 5.700 5.600"/>',
   chispas: '<path d="M12 3 14.300 8.700 20 11 14.300 13.300 12 19 9.700 13.300 4 11 9.700 8.700Z"/><path d="M19 17v4M17 19h4M5 3v3M3.500 4.500h3"/>',
   duelo:
     '<path d="M4 20 11 13M20 20 13 13M4 20l3-.6L4.600 17ZM20 20l-3-.6 2.400-2.400Z"/><path d="M12 3.500 13.200 7.300 17 8.500 13.200 9.700 12 13.500 10.800 9.700 7 8.500 10.800 7.300Z"/>',
@@ -749,7 +751,26 @@ function titulo(solo) {
             antes(M, va(duelo), () => pon('principal', true));
           },
         ];
-      return e === 0 ? [C] : e === 1 ? [C, K] : e === 2 ? [P, C, K] : [P, C, K, D_, ['Modos', 'estrella']];
+      return e === 0
+        ? [C]
+        : e === 1
+          ? [C, K]
+          : e === 2
+            ? [P, C, K]
+            : [
+                P,
+                C,
+                K,
+                D_,
+                [
+                  'Con un amigo',
+                  'duelo2',
+                  () => {
+                    S.carta();
+                    conAmigo(M, () => pon('principal', true));
+                  },
+                ],
+              ];
     },
   };
   /* el botón grande es siempre el siguiente paso */ const gran_ = () => ['Ir al Castillo', 'Mercado', 'Perfil', 'Duelo'][etapa()];
@@ -771,6 +792,7 @@ function titulo(solo) {
       };
     });
   }
+  if (CUENTA.tipo === 'cuenta') AMI.carga();
   pon(CUENTA.dentro ? 'principal' : 'portada');
   /* si ya habías entrado otro día, no hace falta volver a escribir nada */ if (!CUENTA.dentro && NUBE.lista && NUBE.ses)
     CUENTA.abre(true)
@@ -778,6 +800,20 @@ function titulo(solo) {
       .then(() => {
         if (CUENTA.dentro && s.isConnected && !yendo && M.classList.contains('m-portada')) pon('principal', s.classList.contains('listo'));
       });
+  /* llegas con el enlace de una sala: directo a ella */ const aSala_ = () => {
+    const r = RETO_ || (SALA_URL && { entra: SALA_URL });
+    if (!r || !s.isConnected || !M.classList.contains('m-principal') || etapa() < 3) return;
+    RETO_ = null;
+    SALA_URL = '';
+    conAmigo(M, () => pon('principal', true), r);
+  };
+  s.sala_ = aSala_;
+  {
+    const t = setInterval(() => {
+      if (!s.isConnected) return clearInterval(t);
+      if (s.classList.contains('listo') && !yendo) aSala_();
+    }, 400);
+  }
   baile(s).catch((e) => {
     if (e !== 'fin') throw e;
   });

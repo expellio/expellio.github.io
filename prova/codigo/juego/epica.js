@@ -135,6 +135,7 @@ async function hechizaCine(j, h, casa) {
   await llega(j.i, h, real);
   await CINE.impacto(q.x, q.y, true);
 }
+/* lo que pasa según cómo dibujes: perfecto, a veces 1 más; mal o sin dibujar, a veces falla */ const TRAZO_P = { mas: 0.5, falla: 0.4 };
 /* ── dibujar en el aire ── sigue la figura con el ratón o el dedo */
 const FIGURA = (id) => figura(HZ[id]);
 function dibuja(j, fig, nom, casa) {
@@ -157,7 +158,7 @@ function dibuja(j, fig, nom, casa) {
       c = BANDO[casa] || ['#7a5cff', '#f299ff', '#6085ff', '#66e0ff', '#ffffff'];
     const o = document.createElement('div');
     o.id = 'dibujo';
-    o.innerHTML = `<h2>${nom}</h2><p>Sigue la figura con ${matchMedia('(pointer:coarse)').matches ? 'el dedo' : 'el ratón pulsado'}</p><svg viewBox="0 0 1600 900"><defs><linearGradient id="dg" gradientUnits="userSpaceOnUse" x1="480" y1="220" x2="1120" y2="660"><stop stop-color="${c[1]}"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs><path class="g0" d="${d}" stroke="${c[0]}"/><path class="g1" d="${d}"/><path class="h0" d="${d}" stroke="${c[3]}"/><path class="h1" d="${d}" stroke="url(#dg)"/><circle class="guia" r="11" fill="#fff"/><g class="ini" transform="translate(${P[0]})"><circle r="34" fill="none" stroke="#fff" stroke-width="4"/><circle r="15" fill="#fff"/></g></svg><div class="tmp"><i style="animation-duration:${T}ms"></i></div><button class="btn" data-n>Lanzar sin dibujar</button>`;
+    o.innerHTML = `<h2>${nom}</h2><p>Sigue la figura con ${matchMedia('(pointer:coarse)').matches ? 'el dedo' : 'el ratón pulsado'}</p><ul class="leyt_"><li class="p_"><b>Perfecto</b>50 % de quitar 1 más</li><li class="b_"><b>Bien</b>quita lo normal</li><li class="m_"><b>Mal o sin dibujar</b>40 % de fallar</li></ul><svg viewBox="0 0 1600 900"><defs><linearGradient id="dg" gradientUnits="userSpaceOnUse" x1="480" y1="220" x2="1120" y2="660"><stop stop-color="${c[1]}"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs><path class="g0" d="${d}" stroke="${c[0]}"/><path class="g1" d="${d}"/><path class="h0" d="${d}" stroke="${c[3]}"/><path class="h1" d="${d}" stroke="url(#dg)"/><circle class="guia" r="11" fill="#fff"/><g class="ini" transform="translate(${P[0]})"><circle r="34" fill="none" stroke="#fff" stroke-width="4"/><circle r="15" fill="#fff"/></g></svg><div class="tmp"><i style="animation-duration:${T}ms"></i></div><button class="btn" data-n>Lanzar sin dibujar</button>`;
     $('#stage').append(o);
     $('#stage').classList.add('dibujando');
     const m = S3.magos[j.i];
@@ -194,7 +195,7 @@ function dibuja(j, fig, nom, casa) {
       clearInterval(iv);
       const comp = k / N,
         prec = n ? 1 - Math.min(1, des / n / 46) : 0,
-        q = salta ? 0.5 : comp < 0.97 ? comp * 0.55 : 0.45 + 0.55 * prec,
+        q = salta ? 0 : comp < 0.97 ? comp * 0.55 : 0.45 + 0.55 * prec,
         res = q >= 0.8 ? 'perf' : q >= 0.42 ? 'bien' : 'flojo';
       TIEMPO = 1;
       MUSICA.baja?.(1);
@@ -202,6 +203,7 @@ function dibuja(j, fig, nom, casa) {
         o.remove();
         return;
       }
+      if (res === 'perf' && !j.i && !SIM) MISION.suma('per');
       if (!salta) {
         res === 'perf' ? S.perfecto() : res === 'bien' ? S.luz() : S.mal();
         const [x, y] = P[Math.min(N, k)];
@@ -209,9 +211,7 @@ function dibuja(j, fig, nom, casa) {
         if (res === 'perf') fx.anillo(x, y, '#fff', 340);
       }
       o.classList.add('fin', res);
-      o.querySelector('h2').textContent = salta
-        ? nom
-        : { perf: casa ? '¡Trazo perfecto! +1' : '¡Trazo perfecto! Atraviesa el escudo', bien: '¡Bien!', flojo: 'Se te ha escapado: −1' }[res];
+      o.querySelector('h2').textContent = salta ? nom : { perf: '¡Trazo perfecto!', bien: '¡Bien!', flojo: 'Mal dibujado: puede fallar' }[res];
       setTimeout(
         () => {
           o.remove();
@@ -292,8 +292,14 @@ function dibuja(j, fig, nom, casa) {
 }
 /* el rival también traza: cuanto más difícil, mejor le sale */
 const traza_ = (j, fig, nom, casa) =>
-    j.hum ? dibuja(j, fig, nom, casa) : Promise.resolve(Math.random() < [0.1, 0.3, 0.5][G.nivel] ? 'perf' : 'bien'),
-  SUMA = { perf: 1, bien: 0, flojo: -1 };
+  j.hum && !SIM
+    ? dibuja(j, fig, nom, casa).then((q) => {
+        SALA.di('t', q);
+        return q;
+      })
+    : cerebro(j).traza
+      ? cerebro(j).traza()
+      : Promise.resolve(((z) => (z < DIFI.perf[G.nivel] ? 'perf' : z > 1 - DIFI.flojo[G.nivel] * (G.suave ? 1.4 : 1) ? 'flojo' : 'bien'))(azar()));
 /* un aliado como blanco: el hechizo va a su medalla y no al mago */
 function blancoDe(a, i) {
   const e = $(`.med[data-u="${a.u}"]`),
@@ -349,6 +355,10 @@ async function pulso(j, r) {
     letra = null,
     ond = [],
     n = 0;
+  /* se apartan del borde para dejar sitio al rayo; al acabar cada uno vuelve a donde estaba */ G.aparte = true;
+  [0, 1].forEach(coloca);
+  await W(620);
+  if (idj !== juego) throw 'fin';
   CINE.abre();
   $('#stage').classList.add('noche');
   M.forEach((m) => {
@@ -516,9 +526,11 @@ async function pulso(j, r) {
       const d = PULSO.aros[Math.min(n, PULSO.aros.length - 1)],
         a = await ronda(d),
         [pf, bi] = PULSO.ia[G.nivel],
-        z = Math.random(),
-        b = z < pf ? 'perf' : z < pf + bi ? 'bien' : 'mal',
+        z = Math.random();
+      if (G.red) SALA.di('a', a.r);
+      const b = G.red ? ((x) => (PULSO.gana[x] !== undefined ? x : 'mal'))((await SALA.lee('a'))[1]) : z < pf ? 'perf' : z < pf + bi ? 'bien' : 'mal',
         f = 1 + n * 0.07;
+      if (idj !== juego) throw 'fin';
       n++;
       o.classList.add('fuera');
       const mio = PULSO.gana[a.r] - (a.r === 'mal' ? 0.05 : 0),
@@ -557,11 +569,12 @@ async function pulso(j, r) {
             await W(420);
             const u = await ronda(620, true);
             salva = u.r !== 'mal';
+            SALA.di('u', +salva);
             if (salva) {
               di_('¡La devuelves!', '#fff', 1);
             } else di_(u.pr ? 'Pronto' : 'Tarde', '#ffa9bb');
           } else {
-            salva = Math.random() < PULSO.ultima[G.nivel];
+            salva = G.red ? !!(await SALA.lee('u'))[1] : Math.random() < PULSO.ultima[G.nivel];
             await W(420);
             if (salva) di_('¡La ha devuelto!', '#ffa9bb', 1);
           }
@@ -602,6 +615,7 @@ async function pulso(j, r) {
     M[p.i].haz('golpeado');
     await W(260);
     CINE.cam(800, 440, 1, 500);
+    if (gana.hum && !gana.i) MISION.suma('pul');
     await cartel(gana.hum ? '¡Ganas el pulso!' : 'Pierdes el pulso', `Sale ${defDe(gana).n}`, claro(gana.casa), 1300);
     if (idj !== juego) throw 'fin';
     return gana;
@@ -611,6 +625,8 @@ async function pulso(j, r) {
   } finally {
     removeEventListener('keydown', toca);
     if (idj === juego) {
+      G.aparte = false;
+      [0, 1].forEach(coloca);
       TIEMPO = 1;
       $('#stage').classList.remove('noche');
     }
