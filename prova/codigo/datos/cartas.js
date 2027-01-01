@@ -13,7 +13,7 @@ const CASAS = {
       { n: 'Furia Arcana', h: 'furia', t: 'Tres rayos enormes' },
       { n: 'Annihilatio', h: 'aniquila', t: 'Un rayo verde que no para' },
     ],
-    def: { txt: 'Quita 6 de vida y recuperas 2', fx: { imp: 6, vida: 2 } },
+    def: { txt: 'Quita 5 de vida y recuperas 2', fx: { imp: 5, vida: 2 } },
   },
   oscu: {
     n: 'Oscuridad',
@@ -25,7 +25,7 @@ const CASAS = {
       { n: 'Serpentia', h: 'serpentia', t: 'Una serpiente gigante' },
       { n: 'Damnatio Aeterna', h: 'condena', t: 'Cadenas que salen del suelo' },
     ],
-    def: { txt: 'Quita 6 de vida y echa 2 maldiciones', fx: { imp: 6, mal: 2 } },
+    def: { txt: 'Quita 5 de vida y echa 2 maldiciones', fx: { imp: 5, mal: 2 } },
   },
 };
 /* los símbolos de las dos órdenes */
@@ -35,7 +35,7 @@ const INSIG = {
 };
 /* el don de cada orden (n = cuánto suma; equilibrado con clanes.py) */
 const DON = {
-  clar: { n: 2, t: 'Cada turno, tu primera carta de cura o escudo da 2 más', y: '+2 a tu primera cura o escudo' },
+  clar: { n: 1, t: 'Cada turno, tu primera carta de cura o escudo da 1 más', y: '+1 a tu primera cura o escudo' },
   oscu: { n: 1, t: 'Cada turno, tu primer hechizo quita 1 más', y: '+1 a tu primer hechizo' },
 };
 const claro = (k) => ({ clar: '#a6ecff', oscu: '#c99bff' })[k],
@@ -57,12 +57,12 @@ const TIPO = {
   esc: { n: 'Escudo', s: 'Escudos', c: '#6f7fa8', i: 'escudo', t: 'Para golpes y dura hasta que se gasta' },
   mal: { n: 'Maldición', s: 'Maldiciones', c: '#a3237f', i: 'ojo', t: 'Fastidia el próximo turno del rival' },
 };
-const VIDA = 20,
-  TOPE = 8,
-  ESMAX = 8;
+const VIDA = 10,
+  TOPE = 5,
+  ESMAX = 6;
 /* lo que hace cada maldición en el siguiente turno de quien la recibe */
 const MALES = {
-  tropiezo: { n: 'Tropiezo', s: '−3 de vida', txt: 'Pierde 3 de vida al empezar', y: 'Pierdes 3 de vida' },
+  tropiezo: { n: 'Tropiezo', s: '−2 de vida', txt: 'Pierde 2 de vida al empezar', y: 'Pierdes 2 de vida' },
   niebla: { n: 'Niebla', s: 'Primer hechizo −2', txt: 'Su primer hechizo pega 2 menos', y: 'Tu primer hechizo pega 2 menos' },
   helada: { n: 'Helada', s: 'No puede curarse', txt: 'No se puede curar', y: 'No te puedes curar' },
   eco: { n: 'Aliados Dormidos', s: 'Aliados no ayudan', txt: 'Sus aliados no le ayudan', y: 'Tus aliados no te ayudan' },

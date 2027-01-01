@@ -85,7 +85,8 @@ function ponte(m, id, si = true) {
   const [k, i] = id.split('_');
   if (k === 'torso' || k === 'varita') m[k] = si ? i - 1 : 0;
   else {
-    if (k === 'bufanda' || k === 'broche' || k === 'capa') m.bufanda = m.broche = m.capa = 0;
+    /* la bufanda y la capa pueden ir juntas; el broche va solo */ if (k === 'broche') m.bufanda = m.capa = 0;
+    else if (k === 'bufanda' || k === 'capa') m.broche = 0;
     m[k] = si ? +i : 0;
   }
 }

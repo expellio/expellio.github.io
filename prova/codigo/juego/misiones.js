@@ -192,12 +192,26 @@ const MISION = {
     m.sube = ganaXP(m.xp);
     return m;
   },
+  /* todo lo que haya, de las tres pestañas (al subir de nivel puede salir alguna más) */ cobraTodo() {
+    const r = { n: 0, mo: 0, sube: 0 };
+    for (let v = 0; v < 5 && this.premios(); v++)
+      for (const p of ['D', 'W', 'E'])
+        for (const x of this.lista(p).filter((m) => m.v >= m.n && !m.cob)) {
+          const m = this.cobra(p, x.k);
+          if (m) {
+            r.n++;
+            r.mo += m.mo;
+            r.sube = m.sube || r.sube;
+          }
+        }
+    return r;
+  },
 };
 let pesM_ = 'D';
 function misiones(alCerrar) {
   MISION.alDia();
   const o = capaOv(
-    `<div class="mis_" role="dialog" aria-label="Misiones"><div class="cabm_"></div><div class="pest_ pmi_" role="tablist"></div><div class="lis_"></div><div class="piem_"><small></small><button class="btn" data-x>Cerrar</button></div></div>`,
+    `<div class="mis_" role="dialog" aria-label="Misiones"><div class="cabm_"></div><div class="pest_ pmi_" role="tablist"></div><div class="lis_"></div><div class="piem_"><small></small><button class="btn pri" data-todo></button><button class="btn" data-x>Cerrar</button></div></div>`,
   );
   o.classList.add('movis_');
   const q = (x) => o.querySelector(x),
@@ -226,6 +240,10 @@ function misiones(alCerrar) {
         : pesM_ === 'W'
           ? 'El lunes habrá nuevas'
           : 'Se hacen una vez y dan más';
+    const t = MISION.premios(),
+      T = q('[data-todo]');
+    T.classList.toggle('hid', t < 2);
+    T.textContent = `Recoger las ${t} recompensas`;
   };
   const cierra = () => {
       S.carta();
@@ -255,6 +273,39 @@ function misiones(alCerrar) {
       pinta();
       q('.lis_').scrollTop = 0;
       q(`[data-p=${pesM_}]`).focus({ preventScroll: true });
+      return;
+    }
+    if ('todo' in d) {
+      const de = BOL.m,
+        r = MISION.cobraTodo();
+      if (!r.n) return;
+      b.disabled = true;
+      S.luz();
+      S.perfecto?.();
+      campanas([784, 988, 1175, 1319, 1568, 1976], 0.06, { d: 1, v: 0.05 });
+      const z = $('#stage').getBoundingClientRect(),
+        c = q('.cabm_ .bol_').getBoundingClientRect();
+      fx.burst((c.left + c.width / 2 - z.left) / escala, (c.top + c.height / 2 - z.top) / escala, ['#ffd9f4', '#c98bff', '#8fe2ff'], 110, 560);
+      o.querySelectorAll('.msi_.ya').forEach((f) => f.classList.add('fuera_'));
+      setTimeout(
+        () => {
+          if (!o.isConnected) return;
+          b.disabled = false;
+          pinta();
+          const e = q('.cabm_ .bol_ b'),
+            t0 = performance.now(),
+            paso = () => {
+              if (!e.isConnected) return;
+              const u = Math.min(1, (performance.now() - t0) / 700);
+              e.textContent = Math.round(de + (BOL.m - de) * (1 - (1 - u) ** 3));
+              if (u < 1) setTimeout(paso, 30);
+            };
+          if (!quieto) paso();
+          q('[data-x]').focus({ preventScroll: true });
+          if (r.sube) avisoNivel(() => o.isConnected && pinta());
+        },
+        quieto ? 0 : 380,
+      );
       return;
     }
     if (d.co) {

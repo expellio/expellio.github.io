@@ -649,7 +649,7 @@ const IMENU = {
 };
 function titulo(solo) {
   limpia();
-  if (solo) return;
+  if (solo === true) return;
   if (INTRO) MUSICA.pon('inicio');
   AURORA.pon(true, INTRO);
   const s = document.createElement('div');
@@ -787,7 +787,7 @@ function antes(M, ya, volver) {
   const p = sel.p[0];
   M.className = 'menu cambia antes';
   const guarda = () => {
-    mem.set('ajustes', JSON.stringify({ nivel: sel.nivel, meta: sel.meta }));
+    mem.set('ajustes', JSON.stringify({ nivel: sel.nivel, m2: sel.meta }));
     mem.set('mago2.0', JSON.stringify(p));
   };
   const pinta = () => {
@@ -808,6 +808,7 @@ function antes(M, ya, volver) {
       [
         [1, '1 vez'],
         [2, '2 veces'],
+        [3, '3 veces'],
       ],
       sel.meta,
     )}</div></div>

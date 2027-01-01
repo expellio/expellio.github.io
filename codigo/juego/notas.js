@@ -1,6 +1,29 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 11,
+    f: '1 de enero de 2027',
+    t: 'Duelos más rápidos',
+    L: [
+      'Arreglado: el botón Inicio, al acabar un duelo, a veces no volvía al menú',
+      'En las Misiones puedes recoger todas las recompensas de golpe',
+      'Cada mago tiene ahora 10 de vida, en vez de 20',
+      'Puedes jugar a 1, 2 o 3 caídas: gana quien antes tire al otro esas veces',
+      'Para que siga igualado: en un turno se quitan 5 como mucho, el definitivo quita 5 y el don de la Luz da 1 más',
+    ],
+  },
+  {
+    v: 10,
+    f: '1 de enero de 2027',
+    t: 'Compañeros, ropa y hechizos',
+    L: [
+      'La lechuza ahora te cura 1 cada turno',
+      'La rata ahora te da 1 moneda cada turno',
+      'Ya puedes llevar bufanda y capa a la vez',
+      'Los hechizos fuertes solo se dibujan si van contra el rival, no contra sus aliados',
+    ],
+  },
+  {
     v: 7,
     f: '1 de enero de 2027',
     t: 'Todo más fluido',

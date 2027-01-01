@@ -4956,7 +4956,7 @@ button.dato:hover {
   gap: 2px;
 }
 .pas i {
-  width: 10px;
+  width: 22px;
   height: 14px;
   border-radius: 1px;
   transform: skewX(-20deg);
@@ -9894,4 +9894,16 @@ button.dato:hover {
 }
 .movil .cuatro_ em {
   font-size: 26px;
+}
+.piem_ {
+  gap: 14px;
+}
+.piem_ small {
+  flex: 1;
+}
+.mis_ .piem_ .hid {
+  display: none;
+}
+.mis_ .piem_ [data-x] {
+  align-self: center;
 }

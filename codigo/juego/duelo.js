@@ -902,7 +902,7 @@ async function ataca(j, n, h, nom, o = {}) {
   }
   if (!o.defi) n += don(j, 'oscu');
   const a = r.aliados.length && !o.defi ? await cerebro(j).blanco(j, n) : null;
-  /* los élite y el definitivo se dibujan */ if (o.fig) {
+  /* los élite y el definitivo se dibujan, pero solo contra el rival: contra un aliado salen sin más */ if (o.fig && !a) {
     const q = await traza_(j, o.fig, nom, o.defi ? j.casa : null);
     if (q === 'perf' && !o.defi) {
       o.atra = true;
@@ -1369,7 +1369,7 @@ async function sufre(j, m) {
   G.foco = null;
   if (m === 'tropiezo') {
     if (j.pos < VIDA - 1) {
-      const n = Math.min(3, VIDA - 1 - j.pos);
+      const n = Math.min(2, VIDA - 1 - j.pos);
       flota(...enc(j), '−' + n, '#ff9a8c');
       await cae(j, n);
     }
@@ -1468,7 +1468,8 @@ function saca(n) {
   }
   return G.reserva.splice(i, 1)[0];
 }
-const TORMENTA = 24,
+/* tormenta: si una ronda pasa de estos turnos */ const TORMENTA = 16,
+  VR = () => G.vueltas - (G.v0 || 0),
   EMPIEZA = 0; /* quien va segundo empieza con un poco de escudo */
 async function partida() {
   try {
@@ -1532,8 +1533,8 @@ async function partida() {
           `+1 ${ic('luz')}`,
           '#ffd9f4',
         ); /* si el duelo se alarga, la tormenta rompe las defensas y va quitando vida (nunca la última) */
-      if (G.vueltas > TORMENTA && !G.ronda_fin) {
-        if (G.vueltas <= TORMENTA + 2 && !SIM && !G.tor) {
+      if (VR() > TORMENTA && !G.ronda_fin) {
+        if (!SIM && !G.tor) {
           G.tor = 1;
           await cartel('¡Tormenta!', 'Desde ahora, cada turno rompe los escudos y quita 1 de vida', '#c9b2ff', 2300);
         }
@@ -1600,6 +1601,8 @@ async function partida() {
           q.mald = [];
         }
         G.ronda++;
+        G.v0 = G.vueltas;
+        G.tor = 0;
         G.ronda_fin = false;
         if (!SIM) {
           S3.mags.forEach((a) => (a.fx = []));
@@ -1663,11 +1666,11 @@ const puntua = (c, j) => {
       k === 'imp'
         ? v * (r.pos + v >= VIDA ? 9 : 1.7)
         : k === 'vida'
-          ? Math.min(v, j.pos) * (falta < 8 ? 1.7 : 0.75)
+          ? Math.min(v, j.pos) * (falta <= VIDA * 0.4 ? 1.7 : 0.75)
           : k === 'escudo'
-            ? v * (falta < 8 ? 1 : 0.6)
+            ? v * (falta <= VIDA * 0.4 ? 1 : 0.6)
             : k === 'esquiva'
-              ? falta < 8
+              ? falta <= VIDA * 0.4
                 ? 3.6
                 : 2.2
               : k === 'poder'
@@ -1979,9 +1982,9 @@ const pasa = () => {
 
 /* ═════════════ PANTALLAS ═════════════ */
 const MASC = [
-    ['lechuza', '+1 moneda por turno'],
+    ['lechuza', 'te cura 1 cada turno'],
     ['gato', 'ataca 1 cada turno'],
-    ['rata', 'te cura 1 cada turno'],
+    ['rata', '+1 moneda por turno'],
   ],
   cuantas = (k) => Object.keys(PIEZAS_IMG).filter((x) => x.startsWith(k + '_')).length;
 const PARTES = {
@@ -2000,9 +2003,19 @@ const PARTES = {
     [0, 0, 0],
     ...['bufanda', 'broche', 'capa'].flatMap((k, z) => Array.from({ length: cuantas(k) }, (_, i) => [0, 1, 2].map((q) => (q === z ? i + 1 : 0)))),
   ],
-  acc = (m) => LACC.findIndex((a) => a[0] === (m.bufanda || 0) && a[1] === (m.broche || 0) && a[2] === (m.capa || 0)),
-  ponAcc = (m, i) => {
-    [m.bufanda, m.broche, m.capa] = LACC[i];
+  /* ¿lo lleva puesto? (0 = nada) */ acc = (m, i) => (i ? llevas(m, pieza('acc', i)) : !m.bufanda && !m.broche && !m.capa),
+  /* toca un accesorio: se pone o, si ya lo llevaba, se quita */ ponAcc = (m, i) => {
+    if (i) ponte(m, pieza('acc', i), !acc(m, i));
+    else m.bufanda = m.broche = m.capa = 0;
+  },
+  /* uno al azar de la lista L y, si es bufanda o capa, a veces las dos */ azarAcc = (m, L) => {
+    ponAcc(m, 0);
+    const i = L[rnd(L.length)];
+    if (!i) return;
+    ponAcc(m, i);
+    const z = LACC[i].findIndex(Boolean),
+      R = L.filter((x) => x && LACC[x][2 - z]);
+    if (z !== 1 && R.length && rnd(2)) ponAcc(m, R[rnd(R.length)]);
   };
 /* la bolsa: monedas y objetos comprados. Se guarda con el resto del progreso */
 /* se empieza con lo justo: la primera escoba, el mazo y un compañero. La varita es gratis */ const ESC1 = 250,
@@ -2080,7 +2093,10 @@ const avanza = (n) => {
 const alAzar = () => {
   const m = {};
   for (const k in PARTES) m[k] = rnd(PARTES[k]);
-  ponAcc(m, rnd(LACC.length));
+  azarAcc(
+    m,
+    LACC.map((_, i) => i),
+  );
   if (rnd(3)) m.gafas = 0;
   m.escoba = 0;
   return m;
@@ -2101,7 +2117,7 @@ const perfil = (n) => {
   } catch {}
   Object.assign(b, q, { mago: { ...b.mago, ...q.mago } });
   for (const k in PARTES) if (!(b.mago[k] >= 0 && b.mago[k] < PARTES[k])) b.mago[k] = 0;
-  if (acc(b.mago) < 0) ponAcc(b.mago, 0);
+  if (b.mago.broche && (b.mago.bufanda || b.mago.capa)) b.mago.broche = 0;
   if (!n) soloMio(b.mago);
   if (!CASAS[b.casa]) b.casa = n ? 'oscu' : 'clar';
   if (!n && ORD) b.casa = ORD.c;
@@ -2109,14 +2125,14 @@ const perfil = (n) => {
   if (!n && conMasc() && !tengoO('fam_' + b.fam)) b.fam = MASC.find((m) => tengoO('fam_' + m[0]))[0];
   return b;
 };
-const sel = { p: [perfil(0), perfil(1)], nivel: 1, meta: 1, amigo: false };
+const sel = { p: [perfil(0), perfil(1)], nivel: 1, meta: 2, amigo: false };
 {
   let a = {};
   try {
     a = JSON.parse(mem.get('ajustes') || '{}');
   } catch {}
   if ([0, 1, 2].includes(a.nivel)) sel.nivel = a.nivel;
-  if ([1, 2].includes(a.meta)) sel.meta = a.meta;
+  if ([1, 2, 3].includes(a.m2)) sel.meta = a.m2;
 }
 function limpia() {
   juego++;
