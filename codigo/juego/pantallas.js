@@ -229,10 +229,11 @@ function crea(n, vuelve) {
 }
 function prepara(a, b, o) {
   const j = (p, i) => {
-    const Z = p.hum ? COL.maz[i] : mazoIA(p.casa);
+    const Z = p.maz || (p.hum ? COL.maz[i] : mazoIA(p.casa));
     return {
       i,
       ...p,
+      maz: undefined,
       nt: 0,
       llegan: ['r', 'e', 'l', 'a'].flatMap((r) => mezcla([...Z[r]]).map((id, k) => ({ id, r, t: r === 'a' ? LLEGAN.a[k] : LLEGAN[r] }))),
       pos: 0,
@@ -253,9 +254,18 @@ function prepara(a, b, o) {
       mazo: mezcla([...Array(3).fill('fregar'), 'guardia', 'guardia', 'apuntes', 'apuntes', 'infusion', ...Z.c].map(nueva)),
     };
   };
+  /* con un amigo los mazos se barajan en el mismo orden en los dos ordenadores: primero el del que crea la sala */ let J0, J1;
+  if (o.red && !o.red.host) {
+    J1 = j(b, 1);
+    J0 = j(a, 0);
+  } else {
+    J0 = j(a, 0);
+    J1 = j(b, 1);
+  }
+  if (o.red) REDT = true;
   G = {
     focos: {},
-    j: [j(a, 0), j(b, 1)],
+    j: [J0, J1],
     turno: 0,
     vueltas: 0,
     ronda: 1,
@@ -264,14 +274,17 @@ function prepara(a, b, o) {
     archivo: Array.from({ length: 8 }, () => nueva('grimorios')),
     ...o,
   };
+  REDT = false;
   for (let i = 0; i < TIENDA; i++) G.claustro.push(saca(i));
 }
-function duelo() {
+function duelo(red) {
+  if (red?.rival === undefined) red = null;
   if (!listoJ()) {
     titulo();
     return;
   }
-  limpia();
+  limpia(!!red);
+  DADO_ = red ? dados_(red.sem) : null;
   /* en el móvil el duelo necesita la memoria del mercado; en el ordenador se guarda, y al volver no hay que pintarlo otra vez */ if (
     MOV.on ||
     (navigator.deviceMemory || 8) < 8
@@ -283,7 +296,7 @@ function duelo() {
     MUSICA.prepara('victoria');
     MUSICA.prepara('derrota');
   }, 9000);
-  const a = { ...sel.p[0], hum: true },
+  let a = { ...sel.p[0], hum: true },
     b = { nom: 'Rival', casa: otro(a.casa), fam: MASC[rnd(3)][0], mago: alAzar(), hum: false };
   {
     b.mago.pose = rnd(ESPERA.length);
@@ -291,7 +304,22 @@ function duelo() {
     if (b.mago.voz === a.mago.voz) b.mago.voz = (a.mago.voz + 1 + rnd(3)) % 4;
   }
   if (b.mago.tinta === a.mago.tinta) b.mago = { ...b.mago, tinta: (a.mago.tinta + 1 + rnd(TINTAS.length - 1)) % TINTAS.length };
-  prepara(a, b, { nivel: sel.nivel, meta: sel.meta, amigo: false, premio0: MISION.premios() });
+  if (red) {
+    a = { ...saneaFicha(fichaDuelo()), hum: true };
+    b = { ...red.rival, hum: false };
+  }
+  /* los primeros duelos se aprende: el rival falla más, y su varita no es mejor que las que tú puedes comprar */ {
+    const mias = VARITAS.map((_, i) => i).filter((i) => i === 9 || pideN('varita_' + (i + 1)) <= nivelJ());
+    if (!red && sel.nivel < 2 && !mias.includes(b.mago.varita)) b.mago.varita = mias[rnd(mias.length)];
+  }
+  prepara(a, b, {
+    suave: !red && sel.nivel < 2 && EST.victorias < 3,
+    nivel: red ? 1 : sel.nivel,
+    meta: red ? red.meta : sel.meta,
+    amigo: false,
+    red,
+    premio0: MISION.premios(),
+  });
   G.j.forEach((q, i) => {
     S3.magos[i].voz = q.mago.voz || 0;
     VOCES.prepara(q.mago.voz);
@@ -311,6 +339,7 @@ function duelo() {
   partida();
 }
 async function final() {
+  if (G.red) return finalRed();
   const g = G.j[0].aturd < G.meta ? 0 : 1,
     w = G.j[g];
   const ganas = g ? 25 : [50, 75, 100][G.nivel];
@@ -333,7 +362,7 @@ async function final() {
   }
   await Pau(700);
   const o = capaOv(
-    `<h2 style="font-size:104px;color:#ffdc86">${G.amigo ? `¡Gana ${limpio(w.nom)}!` : g ? 'Has perdido' : '¡Has ganado!'}</h2><p>${LIBRE ? `${limpio(w.nom)} se queda con la montaña` : pre > 1 ? `Te llevas ${pre} sobres` : 'Te llevas 1 sobre'}</p><p class="gana_">+${ganas} ${ic('luz')} para el Mercado Mágico <em class="xp_">+${xp_} XP</em></p><div class="nvf_">${barraN()}</div>${G.premio ? '<p class="pmis_">¡Misión cumplida! Recoge tu premio en el Castillo</p>' : ''}<div class="opts"><button class="btn pri">${LIBRE ? 'Cambiar tu mazo' : 'Abrir sobres'}</button><button class="btn">Revancha</button><button class="btn">Cambiar de mago</button><button class="btn">Inicio</button></div>`,
+    `<h2 style="font-size:104px;color:#ffdc86">${G.amigo ? `¡Gana ${limpio(w.nom)}!` : g ? 'Has perdido' : '¡Has ganado!'}</h2><p>${LIBRE ? `${limpio(w.nom)} se queda con la montaña` : pre > 1 ? `Te llevas ${pre} sobres` : 'Te llevas 1 sobre'}</p><p class="gana_">+${ganas} ${ic('luz')} para el Mercado Mágico <em class="xp_">+${xp_} XP</em></p><p class="gana_ tot_">Ahora tienes ${BOL.m} ${ic('luz')}</p><div class="nvf_">${barraN()}</div>${G.premio ? '<p class="pmis_">¡Misión cumplida! Recoge tu premio en el Castillo</p>' : ''}<div class="opts"><button class="btn pri">${LIBRE ? 'Cambiar tu mazo' : 'Abrir sobres'}</button><button class="btn">Revancha</button><button class="btn">Cambiar de mago</button><button class="btn">Inicio</button></div>`,
   );
   if (w.hum)
     for (let i = 0; i < 8; i++)
@@ -348,20 +377,83 @@ async function final() {
       if (o.isConnected) avisoNivel(() => b[1].focus({ preventScroll: true }));
     }, 900);
 }
+/* final de un duelo con un amigo */
+async function finalRed() {
+  const g = G.j[0].aturd < G.meta ? 0 : 1,
+    w = G.j[g],
+    otro = SALA.otro,
+    gana = !g,
+    mo = gana ? 40 : 25,
+    xp = gana ? 30 : 20;
+  apuntaDuelo(SALA.sala(), otro, gana);
+  BOL.m += mo;
+  guardaBol();
+  CUENTA.acaba(gana, true);
+  MISION.suma('red');
+  MISION.suma('due');
+  if (gana) MISION.suma('gan');
+  const sube = ganaXP(xp);
+  MUSICA.pon(gana ? 'victoria' : 'derrota', () => MUSICA.pon('inicio'));
+  await Pau(700);
+  const o = capaOv(
+    `<h2 style="font-size:104px;color:#ffdc86">${gana ? '¡Has ganado!' : `Gana ${limpio(otro.nom)}`}</h2><p class="marc_"></p><p class="gana_">+${mo} ${ic('luz')} <em class="xp_">+${xp} XP</em></p><p class="gana_ tot_">Ahora tienes ${BOL.m} ${ic('luz')}</p><div class="nvf_">${barraN()}</div><div class="opts"><button class="btn pri" data-rev>Revancha</button><button class="btn" data-ini>Inicio</button></div>`,
+  );
+  const r = o.querySelector('[data-rev]');
+  marcador_(otro).then((t) => {
+    const e = o.querySelector('.marc_');
+    if (e && t) e.textContent = t;
+  });
+  SALA.ui = (k) => {
+    if (k === 'rev' && !SALA.rev[0]) r.textContent = `${otro.nom} quiere la revancha`;
+  };
+  if (SALA.rev[1]) SALA.ui('rev');
+  if (!SALA.c) {
+    r.disabled = true;
+    r.textContent = 'Se ha ido';
+  }
+  r.onclick = () => {
+    r.disabled = true;
+    r.textContent = `Esperando a ${otro.nom}…`;
+    SALA.pide();
+  };
+  o.querySelector('[data-ini]').onclick = () => titulo();
+  if (gana)
+    for (let i = 0; i < 8; i++)
+      setTimeout(() => fx.burst(250 + rnd(1100), 130 + rnd(420), ['#ffd257', '#fff', claro(w.casa)], 60, 480, 260), i * 240);
+  if (sube)
+    setTimeout(() => {
+      if (o.isConnected) avisoNivel(() => {});
+    }, 900);
+}
 function reglas() {
   if ($('#rul')) return;
   const o = capaOv(
-    `<div id="rul" class="pan"><h2>Cómo se juega</h2><div class="cg"><div><h3>Tu turno</h3>Te tocan 5 cartas y solo puedes usar ${USOS}. De las que sobran te guardas una para el turno siguiente. Si guardas un escudo, puedes usarlo cuando te ataquen. Cada turno ganas una moneda. Después, a la tienda: lo que compras te sale en tu próximo turno. Los hechizos y aliados de tu mazo llegan solos: los raros desde tu turno 2, los élite desde el ${LLEGAN.e} y los legendarios desde el ${LLEGAN.l}.</div><div><h3>Ganar</h3>El ${ic('escudo')} para golpes y dura hasta que se gasta. ${ic('esquiva')} esquiva un hechizo entero, menos el definitivo. Cada mago tiene ${VIDA} de vida. Cada ${ic('imp')} quita 1 y le hace retroceder; sin vida, se cae. Nadie pierde más de ${TOPE} en un turno.</div><div><h3>Las dos órdenes</h3>Las cartas con ${ic('clar')} o ${ic('oscu')} tienen un extra. Se enciende si eres de ese bando o si tienes un aliado suyo. Y cada orden tiene un don. <b>Luz</b>: ${mini_(DON.clar.t)}. <b>Oscuridad</b>: ${mini_(DON.oscu.t)}.</div><div><h3>Rarezas</h3>Un hechizo común quita 1, uno raro 2, un élite 3 y un legendario 4. Los élite, los legendarios y el definitivo se dibujan en el aire cuando van contra el rival: si el trazo es perfecto, atraviesa el escudo.</div></div><p class="rv">Tu varita se carga con cada hechizo que lanzas (las lucecitas bajo tu nombre). Cuando se llenan, salta su poder y vuelve a empezar. La eliges en tu Perfil.</p><h3>Los tipos de carta</h3><div class="tip4 seis">${Object.values(
+    `<div id="rul" class="pan"><h2>Cómo se juega</h2><div class="cg"><div><h3>Tu turno</h3>Te tocan 5 cartas y solo puedes usar ${USOS}. De las que sobran te guardas una para el turno siguiente. Si guardas un escudo, puedes usarlo cuando te ataquen. Cada turno ganas una moneda. Después, a la tienda: lo que compras te sale en tu próximo turno. Los hechizos y aliados de tu mazo llegan solos: los raros desde tu turno 2, los élite desde el ${LLEGAN.e} y los legendarios desde el ${LLEGAN.l}.</div><div><h3>Ganar</h3>El ${ic('escudo')} para golpes y dura hasta que se gasta. ${ic('esquiva')} esquiva un hechizo entero, menos el definitivo. Cada mago tiene ${VIDA} de vida. Cada ${ic('imp')} quita 1 y le hace retroceder; sin vida, se cae. Nadie pierde más de ${TOPE} en un turno.</div><div><h3>Las dos órdenes</h3>Las cartas con ${ic('clar')} o ${ic('oscu')} tienen un extra. Se enciende si eres de ese bando o si tienes un aliado suyo. Y cada orden tiene un don. <b>Luz</b>: ${mini_(DON.clar.t)}. <b>Oscuridad</b>: ${mini_(DON.oscu.t)}.</div><div><h3>Rarezas</h3>Un hechizo común quita 1, uno raro 2, un élite 3 y un legendario 4. Los élite, los legendarios y el definitivo se dibujan en el aire cuando van contra el rival. Si sale <b>perfecto</b>, la mitad de las veces quita 1 más. Si sale <b>bien</b>, quita lo que pone. Si sale <b>mal</b> o no lo dibujas, 4 de cada 10 veces falla.</div></div><p class="rv">Tu varita se carga con cada hechizo que lanzas (las lucecitas bajo tu nombre). Cuando se llenan, salta su poder y vuelve a empezar. La eliges en tu Perfil.</p><h3>Los tipos de carta</h3><div class="tip4 seis">${Object.values(
       TIPO,
     )
       .map((t) => `<div style="--c:${t.c}">${ic(t.i)}<b>${t.n}</b><small>${t.t}</small></div>`)
       .join(
         '',
-      )}</div><div class="opts"><button class="btn pri" data-x>Seguir</button>${G ? '<button class="btn" data-s>Salir al inicio</button>' : ''}</div></div>`,
+      )}</div><div class="opts"><button class="btn pri" data-x>Seguir</button>${G && !G.fin && !$('#mesa').classList.contains('hid') ? '<button class="btn" data-s>Salir al inicio</button>' : CUENTA.dentro ? `<button class="btn" data-ses>${CUENTA.tipo === 'cuenta' ? 'Cerrar sesión' : 'Entrar con una cuenta'}</button><small class="est_"></small>` : ''}</div></div>`,
   );
   o.querySelector('[data-x]').onclick = () => o.remove();
   const s = o.querySelector('[data-s]');
   if (s) s.onclick = () => titulo();
+  const z = o.querySelector('[data-ses]');
+  if (z)
+    z.onclick = () => {
+      z.disabled = true;
+      CUENTA.sale()
+        .then(() => {
+          o.remove();
+          titulo();
+        })
+        .catch(() => {
+          z.disabled = false;
+          o.querySelector('.est_').textContent = 'No se ha podido guardar. Revisa internet antes de salir';
+          S.mal();
+        });
+    };
 }
 function verMazo() {
   if (!G || $('.ov')) return;

@@ -404,8 +404,9 @@ const XP = (p) => {
     const fin = Math.max(-92, 800 - S3.an / 2 + 96);
     return p >= VIDA ? fin - 34 : X0 + ((fin - X0) * p) / (VIDA - 1);
   },
+  /* en el pulso de definitivos los dos se apartan para que se vea el rayo */ APARTE = (i, p) => (G?.aparte ? Math.max(p, (VIDA - 1) * 0.72) : p),
   XM = (i) => {
-    const x = XP(G.j[i].pos);
+    const x = XP(APARTE(i, G.j[i].pos));
     return i ? 1600 - x : x;
   },
   YM = (i) => cresta(XM(i), i),
@@ -454,6 +455,67 @@ function elemento(c, x, y, s) {
   }
   return e;
 }
+/* las cartas que no te guardas se parten en trozos y caen */
+function rompe_(L) {
+  if (SIM || quieto || !L.length) return;
+  L.forEach((c, i) => {
+    const e = els.get(c.u);
+    if (!e) return;
+    els.delete(c.u);
+    const t = e.style.transform;
+    setTimeout(() => {
+      tono(900 + Math.random() * 300, 0.05, { f2: 240, v: 0.06, tipo: 'square' });
+      soplo(3200, 900, 0.16, { v: 0.13, q: 1.4 });
+    }, i * 90);
+    /* grieta: cinco trozos que encajan */ const q = () => 30 + Math.random() * 40,
+      a = q(),
+      b = q(),
+      m = [38 + Math.random() * 24, 38 + Math.random() * 24],
+      T = MOV.on
+        ? [
+            [[0, 0], [100, 0], [100, b], m],
+            [[100, b], [100, 100], [0, 100], m],
+            [[0, 100], [0, 0], m],
+          ]
+        : [
+            [[0, 0], [a, 0], m, [0, b]],
+            [[a, 0], [100, 0], [100, a], m],
+            [[100, a], [100, 100], [b, 100], m],
+            [[b, 100], [0, 100], m],
+            [[0, 100], [0, b], m],
+          ];
+    const z = document.createElement('div');
+    z.className = 'rota_';
+    z.style.transform = t;
+    z.style.zIndex = e.style.zIndex;
+    $('#cards').append(z);
+    T.forEach((P) => {
+      const k = e.cloneNode(true);
+      k.className = 'card trz_ ' + [...e.classList].filter((x) => /leg|eli/.test(x)).join(' ');
+      k.style.cssText = `--c:${colorDe(c.id)};transform:none;clip-path:polygon(${P.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
+      z.append(k);
+      const cx = P.reduce((s, p) => s + p[0], 0) / P.length - 50,
+        cy = P.reduce((s, p) => s + p[1], 0) / P.length - 50,
+        g = (Math.random() - 0.5) * 50 + cx * 0.6;
+      k.animate(
+        [
+          { transform: 'none', opacity: 1, filter: 'brightness(1)' },
+          {
+            transform: `translate(${cx * 0.16}px,${cy * 0.12}px) rotate(${cx * 0.05}deg)`,
+            opacity: 1,
+            filter: 'brightness(1.9)',
+            offset: 0.16,
+            easing: 'cubic-bezier(.5,0,.9,.6)',
+          },
+          { transform: `translate(${cx * 1.1}px,${330 + Math.random() * 120}px) rotate(${g}deg)`, opacity: 0, filter: 'brightness(.5)' },
+        ],
+        { duration: 760, delay: i * 90, fill: 'both' },
+      );
+    });
+    e.remove();
+    setTimeout(() => z.remove(), 800 + i * 90);
+  });
+}
 const TX = (i, n) => 800 + (i - (n - 1) / 2) * (MOV.on ? 270 : 226);
 const hayCombo = (j, id) => {
   const d = D[id];
@@ -477,11 +539,24 @@ function pinta() {
     e.className = 'card ' + k + (D[c.id].r === 'l' ? ' leg' : D[c.id].r === 'e' ? ' eli' : '') + (hayCombo(de, c.id) ? ' cmb' : '');
     const a = /act/.test(k);
     {
-      const p = de.hum && !tienda && (de.poder || de.doble) && D[c.id].k === 'hec' ? D[c.id].fx.imp : 0;
-      p
-        ? (e.dataset.p =
-            (p + (hayCombo(de, c.id) ? D[c.id].extra.imp || 0 : 0) + de.poder) * (de.doble ? 2 : 1) + (toDon(de, 'oscu') ? DON.oscu.n : 0))
-        : delete e.dataset.p;
+      /* si ahora mismo quitaría más o menos de lo que pone, se ve en la carta y se explica debajo */ const p =
+          de.hum && !tienda && /hand/.test(k) && D[c.id].k === 'hec' ? D[c.id].fx.imp || D[c.id].fx.elige?.[0].imp || 0 : 0,
+        q = p ? cuenta_hz(de, p) : null;
+      if (q?.L.length) {
+        e.dataset.p = q.n;
+        e.classList.add(q.n < p ? 'pmen_' : q.n > p ? 'pmas_' : 'pig_');
+      }
+      const t = q?.L.length ? q.L.map((x) => x.join(' ')).join(' · ') : '';
+      if (!t) delete e.dataset.p;
+      let w = e.querySelector('.porq_');
+      if (t) {
+        if (!w) {
+          w = document.createElement('div');
+          w.className = 'porq_';
+          e.append(w);
+        }
+        if (w.textContent !== t) w.textContent = t;
+      } else w?.remove();
     }
     e.tabIndex = a ? 0 : -1;
     a ? (e.setAttribute('role', 'button'), e.setAttribute('aria-label', D[c.id].n)) : e.removeAttribute('role');
@@ -876,9 +951,45 @@ async function defiende(r, n, nom, o) {
   r.desc.push(c);
   pinta();
 }
+/* cuánto va a quitar un hechizo ahora mismo y por qué: la misma cuenta que hace el ataque, para enseñarla en la carta */
+function cuenta_hz(j, n0) {
+  let n = n0;
+  const L = [];
+  if (j.poder) {
+    n += j.poder;
+    L.push(['Libro', '+' + j.poder]);
+  }
+  if (j.doble) {
+    n *= 2;
+    L.push(['Doble', '×2']);
+  }
+  if (j.niebla) {
+    const k = Math.min(2, n);
+    n -= k;
+    L.push(['Niebla', '−' + k]);
+  }
+  if (toDon(j, 'oscu')) {
+    n += DON.oscu.n;
+    L.push(['Tu orden', '+' + DON.oscu.n]);
+  }
+  const v = VARITAS[j.mago?.varita || 0];
+  if ((j.cv || 0) + 1 >= v.c) {
+    if (v.e === 'doble') {
+      n *= 2;
+      L.push(['Varita', '×2']);
+    } else if (v.e === 'fuerza' || v.e === 'atra') {
+      n += v.v;
+      L.push(['Varita', '+' + v.v]);
+    }
+  }
+  return { n, L };
+}
 async function ataca(j, n, h, nom, o = {}) {
-  const r = rival(j);
+  const r = rival(j),
+    base = n,
+    por = [];
   if (G.ronda_fin) return;
+  if (!o.defi && !SIM) por.push(...cuenta_hz(j, n).L);
   /* la varita cuenta tus hechizos */ j.salta = false;
   if (!o.defi) {
     const v = VARITAS[j.mago?.varita || 0];
@@ -904,11 +1015,28 @@ async function ataca(j, n, h, nom, o = {}) {
   const a = r.aliados.length && !o.defi ? await cerebro(j).blanco(j, n) : null;
   /* los élite y el definitivo se dibujan, pero solo contra el rival: contra un aliado salen sin más */ if (o.fig && !a) {
     const q = await traza_(j, o.fig, nom, o.defi ? j.casa : null);
-    if (q === 'perf' && !o.defi) {
-      o.atra = true;
-      if (!j.hum && r.esc) di('El rival lo dibuja perfecto: atraviesa tu escudo', '#ffb3c6');
-    } else if (SUMA[q]) {
-      n = Math.max(1, n + SUMA[q]);
+    /* perfecto: la mitad de las veces quita 1 más. Mal o sin dibujar: puede fallar */ if (q === 'perf' && azar() < TRAZO_P.mas) {
+      n++;
+      por.push(['Trazo perfecto', '+1']);
+      if (j.hum) flota(...enc(j), 'Trazo perfecto: +1', '#fff3b0');
+    } else if (q === 'flojo' && azar() < TRAZO_P.falla) {
+      S.mal();
+      if (!SIM) {
+        const m = S3.magos[j.i];
+        j.dibujado = false;
+        m.vel = 1;
+        m.haz('guardia');
+        fx.burst(...Object.values(S3.punta(j.i)).slice(0, 2), ['#8f86b8', '#5b5480'], 46, 260, 160);
+      }
+      di(
+        j.hum ? `${nom} te ha fallado: no lo has dibujado bien` : `Al rival le falla ${nom}`,
+        j.hum ? '#ffb3c6' : '#bfffd8',
+        j.hum ? 'ojo' : 'varita',
+      );
+      flota(...enc(j), '¡Falla!', '#ffb3c6');
+      pinta();
+      await W(1100);
+      return 'falla';
     }
   }
   if (!o.defi) {
@@ -928,6 +1056,25 @@ async function ataca(j, n, h, nom, o = {}) {
     }
   }
   if (!a && !o.defi && r.guarda) await defiende(r, n, nom, o);
+  /* si no va a quitar lo que pone en la carta, se dice por qué */ if (!SIM) {
+    const P = [...por];
+    let q = n;
+    if (!a && !o.rompe && !o.atra && !r.esq && r.esc) {
+      const k = Math.min(r.esc, n);
+      q -= k;
+      P.push([r.hum ? 'Tu escudo' : 'Su escudo', '−' + k]);
+    }
+    if (!a && !r.esq && !o.rompe && q > TOPE - r.perd) {
+      P.push([`Máximo ${TOPE} por turno`, '−' + (q - (TOPE - r.perd))]);
+      q = TOPE - r.perd;
+    }
+    if (P.length && q !== base)
+      di(
+        `${nom} quita ${q}: ${base} ${P.map(([t, v]) => `<small class="por_">${t} ${v}</small>`).join('')}`,
+        q < base ? '#ffc2b3' : '#bfe6ff',
+        'imp',
+      );
+  }
   /* esquivar: el mago se deshace en tinta justo antes del golpe y vuelve a juntarse */
   const cg0 = SIM ? 0 : sale(j.i, h),
     falla = a || o.defi ? null : r.esq ? 'huye' : r.esc >= n && !o.rompe && !o.atra ? 'para' : null;
@@ -1100,7 +1247,7 @@ async function maldice(j, n, cual, anima, por) {
   const r = rival(j);
   for (let k = 0; k < n; k++) {
     const L = Object.keys(MALES).filter((m) => !r.mald.includes(m)),
-      m = cual || L[rnd(L.length)];
+      m = cual || L[rndD(L.length)];
     if (!m || r.mald.includes(m)) {
       di('Esa maldición ya estaba puesta', '#ff9fe0', 'ojo');
       await W(500);
@@ -1124,7 +1271,7 @@ async function efectos(j, f, c, ali) {
   if (f.imp) {
     if (ali) {
       await dana(j, f.imp);
-    } else await ataca(j, f.imp, HZ[c.id], d.n, dibujada(c.id) ? { fig: FIGURA(c.id) } : {});
+    } else if ((await ataca(j, f.imp, HZ[c.id], d.n, dibujada(c.id) ? { fig: FIGURA(c.id) } : {})) === 'falla') return;
   }
   if (G.ronda_fin) return;
   if (f.poder) {
@@ -1226,6 +1373,7 @@ async function quita(j) {
 }
 async function juega(j, c) {
   if (j.usos <= 0 || !j.mano.includes(c)) return;
+  if (j.hum) SALA.di('j', j.mano.indexOf(c));
   j.usos--;
   const d = D[c.id],
     on = hayCombo(j, c.id),
@@ -1316,6 +1464,7 @@ const defDe = (j) => {
   return { ...c.def, ...c.defs[j.def?.[j.casa] || 0] };
 };
 async function definitivo(j) {
+  if (j.hum) SALA.di('d');
   let q = defDe(j),
     choca = false;
   const r = rival(j);
@@ -1435,6 +1584,7 @@ async function aturde(r) {
 async function compra(j, c) {
   j.luz -= D[c.id].coste;
   const k = G.claustro.indexOf(c);
+  if (j.hum) SALA.di('c', k);
   if (k >= 0) {
     G.claustro[k] = null;
     G.claustro[k] = saca(k);
@@ -1447,11 +1597,12 @@ async function compra(j, c) {
   pinta();
   await W(j.hum ? 600 : 1000);
 }
+let REDT = false;
 const mazoComun = () => {
   const m = [];
   for (const id in D) {
     const d = D[id];
-    if (d.coste && !d.arch && !HUE(id) && tengo(id)) for (let i = 0; i < RAR[d.r].copias; i++) m.push(nueva(id));
+    if (d.coste && !d.arch && !HUE(id) && (REDT || G?.red || tengo(id))) for (let i = 0; i < RAR[d.r].copias; i++) m.push(nueva(id));
   }
   return m;
 };
@@ -1473,7 +1624,7 @@ function saca(n) {
   EMPIEZA = 0; /* quien va segundo empieza con un poco de escudo */
 async function partida() {
   try {
-    let t = !SIM && !mem.get('v.jugado') ? 0 : rnd(2);
+    let t = G.red ? (G.red.host ? rndD(2) : 1 - rndD(2)) : !SIM && !mem.get('v.jugado') ? 0 : rnd(2);
     G.inicial = t;
     G.turno = t;
     mem.set('v.jugado', '1');
@@ -1585,7 +1736,7 @@ async function partida() {
       await Pau(250);
       if (G.fin) break;
       if (G.ronda_fin) {
-        for (const q of G.j) {
+        /* se baraja siempre en el mismo orden en los dos ordenadores */ for (const q of G.red && !G.red.host ? [G.j[1], G.j[0]] : G.j) {
           q.aliados.forEach((c) => (c.pv = D[c.id].pv));
           q.mazo = mezcla([...q.mazo, ...q.desc, ...q.aliados, ...q.mano, ...(q.guarda ? [q.guarda] : [])]);
           q.guarda = null;
@@ -1699,6 +1850,12 @@ const reserva = (c, j) => {
   const d = D[c.id];
   return d.k === 'esc' ? 7 + (d.fx.esquiva ? 2 : 0) : d.fx.doble ? 6 : (d.fx.imp || 0) * 1.6 + (d.fx.poder || 0) * 0.8 + (d.k === 'ali' ? 3 : 0);
 };
+/* lo listo que es el rival: cuánto se equivoca al elegir cartas, cuánto compra y cómo dibuja (perfecto, mal) */ const DIFI = {
+  ruido: [9, 5.5, 0],
+  compra: [1, 1, 3],
+  perf: [0.05, 0.15, 0.45],
+  flojo: [0.45, 0.25, 0.06],
+};
 const IA = {
   async defiende(r, c, n) {
     const e = D[c.id].fx;
@@ -1732,7 +1889,7 @@ const IA = {
         await definitivo(j);
         continue;
       }
-      const ruido = [9, 1.6, 0][G.nivel],
+      const ruido = DIFI.ruido[G.nivel] * (G.suave ? 1.7 : 1),
         P = new Map(j.mano.map((c) => [c, puntua(c, j) + Math.random() * ruido])),
         T = [...j.mano].sort((a, b) => P.get(b) - P.get(a)).slice(0, j.usos);
       await juega(j, G.nivel === 0 ? T[rnd(T.length)] : T.sort((a, b) => orden(b, j) - orden(a, j))[0]);
@@ -1749,7 +1906,7 @@ const IA = {
     }
     await W(300);
     n = 0;
-    const mx = [1, 2, 3][G.nivel];
+    const mx = DIFI.compra[G.nivel];
     while (n++ < mx) {
       const q = compras(j);
       if (!q.length || (G.nivel === 0 && Math.random() < 0.35)) break;
@@ -1762,7 +1919,7 @@ const IA = {
 
 /* ═════════════ JUGADOR ═════════════ */
 let finTurno = null;
-const cerebro = (j) => (j.hum && !SIM ? YO : IA);
+const cerebro = (j) => (SIM ? IA : j.hum ? (G.red ? YOR : YO) : G.red ? LEJ : IA);
 const YO = {
   elige: (v, j, c) =>
     new Promise((r) => {
@@ -1891,6 +2048,7 @@ async function sigue(pasa) {
 /* te guardas una de las que sobran; el resto se va */
 function guarda(c) {
   const j = G.j[G.turno];
+  SALA.di('g', c ? j.mano.indexOf(c) : -1);
   G.guarda = false;
   G.guardado = true;
   if (c) {
@@ -1899,6 +2057,7 @@ function guarda(c) {
     hacia(c, j.i ? 1420 : 180, 250);
   }
   S.carta();
+  rompe_(j.mano);
   j.desc.push(...j.mano);
   j.mano = [];
   pinta();
@@ -1948,14 +2107,18 @@ function pulsa(c) {
     }
   }
 }
+const otrasCartas = () => {
+  G.reserva.unshift(...G.claustro.filter(Boolean));
+  G.claustro = [];
+  for (let i = 0; i < TIENDA; i++) G.claustro.push(saca(i));
+};
 const cambia = () => {
   const j = G.j[G.turno];
   if (bloqueado || !G.tienda || !j.cambio) return;
   j.cambio = 0;
+  SALA.di('x');
   S.carta();
-  G.reserva.unshift(...G.claustro.filter(Boolean));
-  G.claustro = [];
-  for (let i = 0; i < TIENDA; i++) G.claustro.push(saca(i));
+  otrasCartas();
   pinta();
   sigue();
 };
@@ -2022,7 +2185,7 @@ const PARTES = {
   P_MAZO = 150,
   P_FAM = 100,
   P_FAM2 = 250,
-  BOL0 = () => ({ m: ESC1 + P_MAZO + P_FAM, c: {}, p: {} }),
+  BOL0 = () => ({ m: ESC1 + P_MAZO + P_FAM, c: {}, p: {}, g: [] }),
   BOL = (() => {
     let b = {};
     try {
@@ -2046,6 +2209,7 @@ function saneaBol(b) {
         .filter(([k, n]) => /^pocion_([1-9]|10)$/.test(k) && n > 0)
         .map(([k, n]) => [k, Math.min(4, n | 0)]),
     ),
+    /* códigos de regalo ya usados */ g: (Array.isArray(b?.g) ? b.g : []).filter((k) => typeof k === 'string').slice(0, 99),
   };
 }
 /* prova/?monedas = 3000 monedas y nivel alto, para mirar las tiendas */ if (window.PROVA && /[?&]monedas/.test(location.search)) {
@@ -2134,7 +2298,9 @@ const sel = { p: [perfil(0), perfil(1)], nivel: 1, meta: 2, amigo: false };
   if ([0, 1, 2].includes(a.nivel)) sel.nivel = a.nivel;
   if ([1, 2, 3].includes(a.m2)) sel.meta = a.m2;
 }
-function limpia() {
+function limpia(sigue) {
+  if (!sigue) SALA.cierra();
+  DADO_ = null;
   juego++;
   PORTADA_ = false;
   VIAJA_.corta();

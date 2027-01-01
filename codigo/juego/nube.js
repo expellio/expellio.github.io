@@ -11,6 +11,7 @@ const NUBE = (() => {
       mem.set('sesion', JSON.stringify(s));
     },
     ERR = {
+      PGRST202: 'Los amigos aún no están preparados en la base de datos',
       PGRST205: 'La base de datos aún no está preparada',
       42501: 'La base de datos aún no está preparada',
       invalid_credentials: 'El correo o la contraseña no son correctos',
@@ -58,8 +59,14 @@ const NUBE = (() => {
     return ses.a;
   };
   return {
+    /* canal en directo para jugar con amigos */ get ws() {
+      return window.RED_URL || URL_.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + KEY + '&vsn=1.0.0';
+    },
     get lista() {
       return !!URL_ && !window.PROVA;
+    },
+    async llama(fn, d = {}) {
+      return pide('/rest/v1/rpc/' + fn, { tk: await token(), d });
     },
     get ses() {
       return ses;

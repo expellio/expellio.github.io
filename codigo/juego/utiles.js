@@ -1,9 +1,11 @@
 /* ═════════════ UTILIDADES ═════════════ */
 const $ = (s) => document.querySelector(s),
+  /* el azar de las reglas: en un duelo con un amigo los dos ordenadores tiran los mismos dados */ azar = () => (DADO_ ? DADO_() : Math.random()),
   rnd = (n) => Math.floor(Math.random() * n),
+  rndD = (n) => Math.floor(azar() * n),
   mezcla = (a) => {
     for (let i = a.length - 1; i > 0; i--) {
-      const j = rnd(i + 1);
+      const j = Math.floor(azar() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;

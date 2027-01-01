@@ -68,8 +68,8 @@ const TIENDAS = [
   },
   {
     k: 'cartas',
-    n: 'Cartas',
-    t: 'Mazos y compañeros',
+    n: 'Cartas & Mascotas',
+    t: 'Mazos, cartas y mascotas',
     luz: '#ff9be0',
     p: [1920, 1030],
     zona: [
@@ -100,7 +100,7 @@ const ROTULO = {
   ropa: [385, 654, 716, 578, 693, 744, 1],
   varitas: [934, 741, 785, 1074, 768, 807, 0, 0.1],
   pociones: [1376, 752, 798, 1504, 734, 784, 0, 0.02],
-  cartas: [1722, 760, 808, 2042, 700, 764, 0, 0.22],
+  cartas: [1690, 762, 812, 2052, 694, 760, 0, 0.02],
   escobas: [2292, 678, 740, 2506, 626, 703, 1],
 };
 /* puertas: esquinas (arriba izq, arriba der, abajo der, abajo izq) y a qué lado tienen las bisagras */

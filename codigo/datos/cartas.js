@@ -232,10 +232,10 @@ const extra_ = (d) =>
 function texto(id) {
   const d = D[id];
   if (d.fx.mald)
-    return `${d.fx.imp ? `<div class="efs n1 con">${fila_(['imp', d.fx.imp])}</div>` : ''}<div class="mtx ${d.fx.imp ? 'min' : ''}"><small>En su próximo turno</small>${MALES[d.fx.mald].txt}</div>${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja en el aire</div>' : ''}`;
+    return `${d.fx.imp ? `<div class="efs n1 con">${fila_(['imp', d.fx.imp])}</div>` : ''}<div class="mtx ${d.fx.imp ? 'min' : ''}"><small>En su próximo turno</small>${MALES[d.fx.mald].txt}</div>${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja</div>' : ''}`;
   const q = d.fx.elige,
     e = q ? q.flatMap((o) => Object.entries(o)) : Object.entries(d.fx);
-  return `<div class="efs n${e.length}">${q ? e.map(fila_).join('<div class="oo">o</div>') : e.map(fila_).join('')}</div>${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja en el aire</div>' : ''}${d.k === 'ali' ? `<div class="cada">${d.dura ? `y lo repite ${d.dura} turnos más` : 'y lo repite cada turno'}</div>` : ''}`;
+  return `<div class="efs n${e.length}">${q ? e.map(fila_).join('<div class="oo">o</div>') : e.map(fila_).join('')}</div>${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja</div>' : ''}${d.k === 'ali' ? `<div class="cada">${d.dura ? `y lo repite ${d.dura} turnos más` : 'y lo repite cada turno'}</div>` : ''}`;
 }
 /* los hechizos élite de ataque los dibujas tú */
 const dibujada = (id) => D[id].k === 'hec' && 'el'.includes(D[id].r);

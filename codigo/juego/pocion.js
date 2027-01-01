@@ -5,7 +5,7 @@ function pintaPoti(act, yo, tienda) {
   const B = $('#poti'),
     L = $('#botes');
   if (!B) return;
-  const ve = !!G && !G.amigo && G.j[0].hum && !tienda,
+  const ve = !!G && !G.amigo && !G.red && G.j[0].hum && !tienda,
     us = G.j[0].poR === G.ronda,
     P = misPo(),
     puede = ve && act && G.turno === 0 && !us && P.length > 0 && !G.guarda && !G.elige;
@@ -58,7 +58,7 @@ addEventListener(
 async function bebe(id) {
   const j = G.j[0],
     p = POCIONES.find((x) => x[0] === id);
-  if (!p || G.turno !== 0 || j.poR === G.ronda || !tienePo(id)) return;
+  if (!p || G.red || G.turno !== 0 || j.poR === G.ronda || !tienePo(id)) return;
   j.poR = G.ronda;
   BOL.p[id]--;
   if (!BOL.p[id]) delete BOL.p[id];
