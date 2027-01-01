@@ -624,3 +624,7 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 /* — entrar al castillo por el portón — */
 .port_{position:absolute;width:1640px;height:923px;z-index:851;opacity:0;pointer-events:none;will-change:scale,opacity}.port_ canvas{position:absolute;pointer-events:none}.hi_{transform-origin:0 50%}.hd_{transform-origin:100% 50%}.ph_{will-change:transform;backface-visibility:hidden}.pf_{animation:fuego_ 3.3s ease-in-out infinite}
 #castillo.vuelo_{transform-origin:1200px 454px}#castillo.vuelo_:not(.llego){pointer-events:none}#castillo.vuelo_ .tmer,#castillo.vuelo_ .vol_{opacity:0;transition:opacity .6s}#castillo.vuelo_.llego .tmer,#castillo.vuelo_.llego .vol_{opacity:1}#castillo.vuelo_.llego.cerca .tmer,#castillo.vuelo_.llego.cerca>.vol_{opacity:0}
+/* el don de tu orden: el escudo de tu placa respira mientras lo tienes listo y se apaga al usarlo */
+.who>.esc{transition:filter .5s}.who>.esc.donya{filter:drop-shadow(0 0 9px var(--k)) brightness(1.15)}
+.don_{position:absolute;left:8px;top:8px;width:88px;height:96px;z-index:3}#w1 .don_{left:auto;right:8px}
+.antes .lados small{text-wrap:balance}

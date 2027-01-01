@@ -6,6 +6,8 @@ const CASAS={
   clar:{n:'Luz',txt:'Te curas, te proteges y aprendes más',c:'#3a9cc4',c2:'#dbf7ff',o:'#0a3346',defs:[{n:'Furia Arcana',h:'furia',t:'Tres rayos enormes'},{n:'Annihilatio',h:'aniquila',t:'Un rayo verde que no para'}],def:{txt:'Quita 6 de vida y recuperas 2',fx:{imp:6,vida:2}}},
   oscu:{n:'Oscuridad',txt:'Maldiciones, robos y golpes fuertes',c:'#6a2bb8',c2:'#e0b8ff',o:'#1d0838',defs:[{n:'Serpentia',h:'serpentia',t:'Una serpiente gigante'},{n:'Damnatio Aeterna',h:'condena',t:'Cadenas que salen del suelo'}],def:{txt:'Quita 6 de vida y echa 2 maldiciones',fx:{imp:6,mal:2}}}
 };
+/* el don de cada orden (n = cuánto suma; equilibrado con clanes.py) */
+const DON={clar:{n:2,t:'Cada turno, tu primera carta de cura o escudo da 2 más',y:'+2 a tu primera cura o escudo'},oscu:{n:1,t:'Cada turno, tu primer hechizo quita 1 más',y:'+1 a tu primer hechizo'}};
 const claro=k=>({clar:'#a6ecff',oscu:'#c99bff'})[k], otro=k=>k==='clar'?'oscu':'clar';
 /* cada rareza pega lo suyo: común 1, rara 2, élite 3, legendaria 4 */
 const RAR={c:{n:'Común',copias:3},r:{n:'Rara',copias:2},e:{n:'Élite',copias:2},l:{n:'Legendaria',copias:2}};
