@@ -1,17 +1,239 @@
 /* ═════════════ ESCENARIO ═════════════ la interfaz vive en 1600×900; el dibujo sigue por los lados si la ventana es más ancha */
-let S3=null;
-function escenario(m){ if(S3.monte===m&&S3.grande===!m)return; S3.monte=m; S3.grande=!m; S3.mags.forEach(a=>a.k=m?.778:1); S3.tam(S3.dpr); $('#stage').classList.toggle('mundo',m); }
-function encaja(){ if(MOV.pad)return; escala=Math.min(innerWidth/1600,innerHeight/900); MOV.mide(); $('#stage').style.transform=`scale(${escala}) translate(-50%,-50%)`; if(!S3?.g)return; const an=Math.round(Math.max(1600,Math.min(2300,innerWidth/escala))); if(an!==S3.an||!S3.listo){ S3.listo=true; S3.an=an; const c=$('#tres'); c.style.width=an+'px'; c.style.left=(1600-an)/2+'px'; S3.tam(S3.dpr); if(G&&!SIM){ G.j.forEach((_,i)=>coloca(i)); } } }
+let S3 = null;
+function escenario(m) {
+  if (S3.monte === m && S3.grande === !m) return;
+  S3.monte = m;
+  S3.grande = !m;
+  S3.mags.forEach((a) => (a.k = m ? 0.778 : 1));
+  S3.tam(S3.dpr);
+  $('#stage').classList.toggle('mundo', m);
+}
+function encaja() {
+  if (MOV.pad) return;
+  escala = Math.min(innerWidth / 1600, innerHeight / 900);
+  MOV.mide();
+  $('#stage').style.transform = `scale(${escala}) translate(-50%,-50%)`;
+  if (!S3?.g) return;
+  const an = Math.round(Math.max(1600, Math.min(2300, innerWidth / escala)));
+  if (an !== S3.an || !S3.listo) {
+    S3.listo = true;
+    S3.an = an;
+    const c = $('#tres');
+    c.style.width = an + 'px';
+    c.style.left = (1600 - an) / 2 + 'px';
+    S3.tam(S3.dpr);
+    if (G && !SIM) {
+      G.j.forEach((_, i) => coloca(i));
+    }
+  }
+}
 
-const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* [hechizos, mago, pantalla] */ const CALIDAD=[[1,1.6,1.12],[1,1.6,1],[.85,1.5,1],[.75,1.4,.9],[.7,1.3,.8]]; let NIV=0,DPR=1,NAT=1,tapa_=false; const TAPADO=()=>{ if(document.getElementById('cole'))return true; for(const q of ['mercado','castillo']){ const e=document.getElementById(q); if(e&&e.classList.contains('ve')&&(!e.classList.contains('vuelo_')||e.classList.contains('llego')))return true; } return false; }; function calidad(n){ NIV=n; const [a,b,c]=CALIDAD[n]; S3.mg=a; S3.fino=b; S3.tam(c?NAT*c:DPR); }
-function bucle(){ let l=performance.now(),md=[],sua=1/60,deu=0,vt=0,ta=0,cal=0,pend=-1; const f=t=>{ requestAnimationFrame(f); const dt=Math.max(0,(t-l)/1000); l=t; if(document.hidden)return;
-  /* el paso de tiempo se suaviza: un fotograma tarde no se nota como un salto */ let p; if(dt>.12){p=.016;deu=0;} else { sua+=(dt-sua)*.12; deu+=dt-sua; const z=Math.max(-sua*.25,Math.min(sua*.25,deu)); p=sua+z; deu-=z; if(Math.abs(deu)>.06)deu=0; } vt+=p*TIEMPO; /* cambiar el tamaño borra el lienzo: se hace justo antes de pintar, nunca después (era el parpadeo del menú) */ if(pend>=0){ calidad(pend); pend=-1; } ANTES_?.(p*TIEMPO); /* si una escena lo tapa todo, lo de detrás ni se pinta */ const tp=TAPADO(); if(tp!==tapa_){ tapa_=tp; $('#stage').classList.toggle('tapado',tp); } ta+=p; if(!tp){ S3.paso(p*TIEMPO,vt); AURORA.paso(p,ta); LOGO.paso(p); }
-  const go=Math.max(...S3.mags.map(a=>a.golpe||0))*(G?1:.15); if(go>.05){ for(const a of S3.mags)a.golpe=(a.golpe||0)*Math.exp(-p*7); $('#tres').style.transform=quieto?'':`translate(${Math.sin(t*.05)*go}px,${Math.cos(t*.06)*go*.7}px)`; }
-  if(dt<.12){ md.push(dt); if(md.length===24){ md.sort((a,b)=>a-b); const m=md[14]; md=[]; if(m<=(NIV?.025:.0195)){cal=0;return;} if(++cal<(NIV?5:3))return; /* solo si va lento un buen rato: primero se quita el extra que no se nota, y los hechizos y los magos solo si va mal de verdad */ cal=0; if(NIV<CALIDAD.length-1) pend=NIV+1; } } }; requestAnimationFrame(f); }
+const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* [hechizos, mago, pantalla] */ const CALIDAD = [
+  [1, 1.6, 1.12],
+  [1, 1.6, 1],
+  [0.85, 1.5, 1],
+  [0.75, 1.4, 0.9],
+  [0.7, 1.3, 0.8],
+];
+let NIV = 0,
+  DPR = 1,
+  NAT = 1,
+  tapa_ = false;
+const TAPADO = () => {
+  if (document.getElementById('cole')) return true;
+  for (const q of ['mercado', 'castillo']) {
+    const e = document.getElementById(q);
+    if (e && e.classList.contains('ve') && (!e.classList.contains('vuelo_') || e.classList.contains('llego'))) return true;
+  }
+  return false;
+};
+function calidad(n) {
+  NIV = n;
+  const [a, b, c] = CALIDAD[n];
+  S3.mg = a;
+  S3.fino = b;
+  S3.tam(c ? NAT * c : DPR);
+}
+function bucle() {
+  let l = performance.now(),
+    md = [],
+    sua = 1 / 60,
+    deu = 0,
+    vt = 0,
+    ta = 0,
+    cal = 0,
+    pend = -1;
+  const f = (t) => {
+    requestAnimationFrame(f);
+    const dt = Math.max(0, (t - l) / 1000);
+    l = t;
+    if (document.hidden) return;
+    /* el paso de tiempo se suaviza: un fotograma tarde no se nota como un salto */ let p;
+    if (dt > 0.12) {
+      p = 0.016;
+      deu = 0;
+    } else {
+      sua += (dt - sua) * 0.12;
+      deu += dt - sua;
+      const z = Math.max(-sua * 0.25, Math.min(sua * 0.25, deu));
+      p = sua + z;
+      deu -= z;
+      if (Math.abs(deu) > 0.06) deu = 0;
+    }
+    vt += p * TIEMPO;
+    /* cambiar el tamaño borra el lienzo: se hace justo antes de pintar, nunca después (era el parpadeo del menú) */ if (pend >= 0 && !VIA_) {
+      calidad(pend);
+      pend = -1;
+    }
+    ANTES_?.(p * TIEMPO);
+    /* si una escena lo tapa todo, lo de detrás ni se pinta */ const tp = TAPADO();
+    if (tp !== tapa_) {
+      tapa_ = tp;
+      $('#stage').classList.toggle('tapado', tp);
+    }
+    ta += p;
+    if (!tp) {
+      S3.paso(p * TIEMPO, vt);
+      AURORA.paso(p, ta);
+      LOGO.paso(p);
+    }
+    const go = Math.max(...S3.mags.map((a) => a.golpe || 0)) * (G ? 1 : 0.15);
+    if (go > 0.05) {
+      for (const a of S3.mags) a.golpe = (a.golpe || 0) * Math.exp(-p * 7);
+      $('#tres').style.transform = quieto ? '' : `translate(${Math.sin(t * 0.05) * go}px,${Math.cos(t * 0.06) * go * 0.7}px)`;
+    }
+    /* viajando o con todo tapado no se mide */ if (VIA_ || tp) md = [];
+    else if (dt < 0.12) {
+      md.push(dt);
+      if (md.length === 24) {
+        md.sort((a, b) => a - b);
+        const m = md[14];
+        md = [];
+        if (m <= (NIV ? 0.025 : 0.0195)) {
+          cal = 0;
+          return;
+        }
+        if (++cal < (NIV ? 5 : 3)) return;
+        /* solo si va lento un buen rato: primero se quita el extra que no se nota, y los hechizos y los magos solo si va mal de verdad */ cal = 0;
+        if (NIV < CALIDAD.length - 1) pend = NIV + 1;
+      }
+    }
+  };
+  requestAnimationFrame(f);
+}
 /* pinta cada hechizo una vez a escondidas para que la tarjeta gráfica lo tenga listo y el primero no se atasque */
-function calienta(){ const T=1; for(const i of [0,1]){ const m=S3.magos[i],a=S3.mags[i]; if(!m.o)m.o={...m.obj}; for(const h of ['arcano','fuegosol','escudo','juicio','cura','furia']){ try{ a.lanza(h,m); a.fx.forEach(f=>{f.t=.3;f.falla='huye';}); m.dis=.4; S3.paso(.016,T); }catch{} a.fx=[]; } a.golpe=0; m.dis=0; m.nucV=null; } S3.hechizo.intensity=0; }
-(function monta(){ $('#base').innerHTML=`<div class="pan who" id="w0"></div><div class="pan who" id="w1"></div><div class="ali" id="a0"></div><div class="ali" id="a1"></div><button id="poti" class="hid"></button><div id="botes" class="hid"></div><div class="gda" id="g0"></div><div class="gda" id="g1"></div><div id="dice" aria-live="polite"></div><div class="mald" id="m0"></div><div class="mald" id="m1"></div><div id="bandeja"></div><div id="diario"></div><div id="fase"><div class="pasf" id="f1"></div><div class="pasf" id="f2">2 · Tienda</div></div><div id="tienda"><h2>Tienda</h2><p>Compra cartas para tu mazo. Te saldrán en tu próximo turno</p><div class="din"></div><div class="pre"></div></div><div class="pan" id="mon">${ic('luz')}<b>0</b><small>monedas (se guardan)</small></div><button class="pan" id="mazo"><i class="mz"></i><span><b></b><small></small></span></button><button id="defi" class="hid"></button><button id="diana" class="hid">Al mago</button>`;
-  S3=new Escena($('#tres')); if(!S3.g){document.body.textContent='Este juego necesita WebGL 2. Activa la aceleración por hardware y recarga.';return;} fx.c=$('#fx').getContext('2d'); $('#endb').onclick=()=>{ if(!bloqueado&&finTurno){ S.carta(); finTurno(); } }; $('#allb').onclick=pasa; $('#camb').onclick=cambia; $('#defi').onclick=suelta; for(const i of [0,1])$('#m'+i).onclick=e=>{ const b=e.target.closest('button'); if(b&&G)previa(i,b.dataset.m,b); }; $('#diana').onclick=()=>G?.elige?.(null); $('#mazo').onclick=verMazo; { /* en el móvil los mandos pequeños se recogen en un botón */ const b=document.createElement('button'); b.className='tb pan'; b.id='mas'; b.setAttribute('aria-label','Opciones'); b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>'; $('#tools').prepend(b); b.onclick=()=>{ $('#tools').classList.toggle('ab_'); S.carta(); }; addEventListener('click',e=>{ if(!e.target.closest('#tools'))$('#tools').classList.remove('ab_'); }); if(!document.documentElement.requestFullscreen)$('#bf').classList.add('hid'); } $('#br').onclick=reglas;
-  const ico=()=>$('#bs').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500Z" fill="currentColor"/>${son?'<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; ico(); $('#bs').onclick=()=>{son=!son;mem.set('son',son?'1':'0');ico();S.luz();}; { const p=()=>$('#bm').innerHTML=ICO_MUS(MUSICA.on); p(); $('#bm').onclick=()=>{ MUSICA.activa(!MUSICA.on); p(); S.luz(); }; } $('#bf').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
-  addEventListener('resize',encaja); addEventListener('keydown',e=>{  if(e.key>='1'&&e.key<='9'&&G&&!$('.ov')){const y=G.j[G.turno];if(y?.hum)pulsa(G.tienda&&!y.mano.length?[...G.claustro,G.archivo.at(-1)][e.key-1]:y.mano[e.key-1]);} if(e.key==='Escape') $('#rul')?.closest('.ov').remove(); }); NAT=Math.max(1,Math.min(1.9,(devicePixelRatio||1)*Math.min(innerWidth/1600,innerHeight/900))); S3.dpr=DPR=NAT*CALIDAD[0][2]; S3.fino=CALIDAD[0][1]; encaja(); Promise.all([S3.carga(PIEZAS_IMG),S3.cargaMonte(MONTE_IMG),S3.cargaBase(window.FONDO.base).catch(e=>console.warn(e))]).then(()=>{titulo(true); calienta(); LOGO.prepara(); titulo(); bucle(); setTimeout(precarga,600);}).catch(e=>{ console.error(e); document.body.innerHTML='<p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:22px system-ui">No se ha podido cargar el juego. Recarga la página.</p>'; }); })();
+function calienta() {
+  const T = 1;
+  for (const i of [0, 1]) {
+    const m = S3.magos[i],
+      a = S3.mags[i];
+    if (!m.o) m.o = { ...m.obj };
+    for (const h of ['arcano', 'fuegosol', 'escudo', 'juicio', 'cura', 'furia']) {
+      try {
+        a.lanza(h, m);
+        a.fx.forEach((f) => {
+          f.t = 0.3;
+          f.falla = 'huye';
+        });
+        m.dis = 0.4;
+        S3.paso(0.016, T);
+      } catch {}
+      a.fx = [];
+    }
+    a.golpe = 0;
+    m.dis = 0;
+    m.nucV = null;
+  }
+  S3.hechizo.intensity = 0;
+}
+(function monta() {
+  $('#base').innerHTML =
+    `<div class="pan who" id="w0"></div><div class="pan who" id="w1"></div><div class="ali" id="a0"></div><div class="ali" id="a1"></div><button id="poti" class="hid"></button><div id="botes" class="hid"></div><div class="gda" id="g0"></div><div class="gda" id="g1"></div><div id="dice" aria-live="polite"></div><div class="mald" id="m0"></div><div class="mald" id="m1"></div><div id="bandeja"></div><div id="diario"></div><div id="fase"><div class="pasf" id="f1"></div><div class="pasf" id="f2">2 · Tienda</div></div><div id="tienda"><h2>Tienda</h2><p>Compra cartas para tu mazo. Te saldrán en tu próximo turno</p><div class="din"></div><div class="pre"></div></div><div class="pan" id="mon">${ic('luz')}<b>0</b><small>monedas (se guardan)</small></div><button class="pan" id="mazo"><i class="mz"></i><span><b></b><small></small></span></button><button id="defi" class="hid"></button><button id="diana" class="hid">Al mago</button>`;
+  S3 = new Escena($('#tres'));
+  if (!S3.g) {
+    document.body.textContent = 'Este juego necesita WebGL 2. Activa la aceleración por hardware y recarga.';
+    return;
+  }
+  fx.c = $('#fx').getContext('2d');
+  $('#endb').onclick = () => {
+    if (!bloqueado && finTurno) {
+      S.carta();
+      finTurno();
+    }
+  };
+  $('#allb').onclick = pasa;
+  $('#camb').onclick = cambia;
+  $('#defi').onclick = suelta;
+  for (const i of [0, 1])
+    $('#m' + i).onclick = (e) => {
+      const b = e.target.closest('button');
+      if (b && G) previa(i, b.dataset.m, b);
+    };
+  $('#diana').onclick = () => G?.elige?.(null);
+  $('#mazo').onclick = verMazo;
+  {
+    /* en el móvil los mandos pequeños se recogen en un botón */ const b = document.createElement('button');
+    b.className = 'tb pan';
+    b.id = 'mas';
+    b.setAttribute('aria-label', 'Opciones');
+    b.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
+    $('#tools').prepend(b);
+    b.onclick = () => {
+      $('#tools').classList.toggle('ab_');
+      S.carta();
+    };
+    addEventListener('click', (e) => {
+      if (!e.target.closest('#tools')) $('#tools').classList.remove('ab_');
+    });
+    if (!document.documentElement.requestFullscreen) $('#bf').classList.add('hid');
+  }
+  $('#br').onclick = reglas;
+  const ico = () =>
+    ($('#bs').innerHTML =
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500Z" fill="currentColor"/>${son ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`);
+  ico();
+  $('#bs').onclick = () => {
+    son = !son;
+    mem.set('son', son ? '1' : '0');
+    ico();
+    S.luz();
+  };
+  {
+    const p = () => ($('#bm').innerHTML = ICO_MUS(MUSICA.on));
+    p();
+    $('#bm').onclick = () => {
+      MUSICA.activa(!MUSICA.on);
+      p();
+      S.luz();
+    };
+  }
+  $('#bf').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}));
+  addEventListener('resize', encaja);
+  addEventListener('keydown', (e) => {
+    if (e.key >= '1' && e.key <= '9' && G && !$('.ov')) {
+      const y = G.j[G.turno];
+      if (y?.hum) pulsa(G.tienda && !y.mano.length ? [...G.claustro, G.archivo.at(-1)][e.key - 1] : y.mano[e.key - 1]);
+    }
+    if (e.key === 'Escape') $('#rul')?.closest('.ov').remove();
+  });
+  NAT = Math.max(1, Math.min(1.9, (devicePixelRatio || 1) * Math.min(innerWidth / 1600, innerHeight / 900)));
+  S3.dpr = DPR = NAT * CALIDAD[0][2];
+  S3.fino = CALIDAD[0][1];
+  encaja();
+  Promise.all([S3.carga(PIEZAS_IMG), S3.cargaMonte(MONTE_IMG), S3.cargaBase(window.FONDO.base).catch((e) => console.warn(e))])
+    .then(() => {
+      titulo(true);
+      calienta();
+      LOGO.prepara();
+      titulo();
+      bucle();
+      setTimeout(precarga, 600);
+    })
+    .catch((e) => {
+      console.error(e);
+      document.body.innerHTML =
+        '<p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:22px system-ui">No se ha podido cargar el juego. Recarga la página.</p>';
+    });
+})();
