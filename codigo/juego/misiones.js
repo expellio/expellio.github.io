@@ -1,24 +1,291 @@
 /* ═════════════ MISIONES ═════════════ las lleva el caballero de la tablilla. Tres diarias, tres semanales y las especiales, que se hacen una vez.
    id: [qué hay que hacer, cuántas veces, monedas, experiencia, qué cuenta] */
-const MDIA={ jugar:{due2:['Juega 2 duelos',2,40,20,'due'],gan1:['Gana un duelo',1,50,25,'gan'],hec12:['Lanza 12 hechizos',12,40,20,'hec']}, cartas:{poc2:['Usa 2 cartas de poción',2,30,15,'poc'],esc3:['Usa 3 cartas de escudo',3,30,15,'esc'],sab3:['Usa 3 cartas de Sabiduría',3,30,15,'sab'],ali2:['Llama a 2 aliados',2,30,15,'ali'],tra4:['Haz 4 trabajos',4,30,15,'tra'],mal1:['Echa una maldición con una carta',1,30,15,'mal']}, otras:{com1:['Compra algo en el Mercado',1,40,20,'com'],poi1:['Bébete una poción en un duelo',1,50,25,'poi'],don5:['Usa el don de tu orden 5 veces',5,40,20,'don'],def1:['Lanza tu definitivo',1,40,20,'def']} };
-const MSEM={ jugar:{gan6:['Gana 6 duelos',6,180,90,'gan'],due10:['Juega 10 duelos',10,150,80,'due'],seg3:['Gana 3 duelos seguidos',3,200,100,'seg'],dif2:['Gana 2 duelos en Difícil',2,200,100,'dif']}, cartas:{hec60:['Lanza 60 hechizos',60,140,70,'hec'],ali10:['Llama a 10 aliados',10,130,70,'ali'],esc15:['Usa 15 cartas de escudo',15,130,70,'esc'],don25:['Usa el don de tu orden 25 veces',25,140,70,'don']}, otras:{gas400:['Gasta 400 monedas en el Mercado',400,150,80,'gas'],poi4:['Bébete 4 pociones en duelos',4,150,80,'poi'],def6:['Lanza tu definitivo 6 veces',6,140,70,'def'],com4:['Compra 4 cosas en el Mercado',4,140,70,'com']} };
-const cuanto_=p=>Object.keys(BOL.c).filter(k=>p.test(k)).length; const MESP={ gan5:['Gana 5 duelos',5,100,60,()=>EST.victorias], esco2:['Compra tu segunda escoba',2,150,80,()=>cuanto_(/^escoba_/)], niv3:['Llega al nivel 3',3,120,0,()=>nivelJ()], car5:['Compra 5 cartas',5,120,60,'car'], rop3:['Compra 3 prendas',3,120,60,()=>cuanto_(/^(sombrero|bufanda|broche|capa|torso|gafas)_/)], var2:['Compra otra varita',2,200,100,()=>cuanto_(/^varita_/)], poi5:['Bébete 5 pociones',5,120,60,'poi'], fam2:['Ten dos compañeros',2,150,80,()=>cuanto_(/^fam_/)], dif3:['Gana 3 duelos en Difícil',3,200,120,'dif'], gan25:['Gana 25 duelos',25,300,150,()=>EST.victorias], car20:['Compra 20 cartas',20,350,150,'car'], niv8:['Llega al nivel 8',8,400,0,()=>nivelJ()], fam3:['Ten los tres compañeros',3,250,120,()=>cuanto_(/^fam_/)], esco5:['Consigue todas las escobas',5,500,200,()=>cuanto_(/^escoba_/)] };
-const ponD=g=>Object.assign({},...Object.values(g)), LDIA=ponD(MDIA), LSEM=ponD(MSEM), IMIS={don:()=>escudo(ORD?.c||'clar'),def:()=>ic('doble'),due:()=>ic('varita'),gan:()=>ic('poder'),seg:()=>ic('poder'),dif:()=>ic('imp'),com:()=>ic('luz'),gas:()=>ic('luz'),poi:()=>ic('frasco'),car:()=>ic('roba')}, IESP={esco:'esquiva',niv:'poder',rop:'luz',var:'varita',fam:'pata',gan:'poder'};
-/* el día y la semana, con la hora del jugador */ const hoy_=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, lunes_=()=>{ const d=new Date(); d.setDate(d.getDate()-(d.getDay()+6)%7); return hoy_(d); };
-/* salen de la fecha: las mismas en todos tus aparatos */ const sorteo_=(g,txt)=>{ let h=2166136261; for(const c of txt+(ORD?.n||''))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0; return Object.values(g).map(o=>{ h=Math.imul(h^(h>>>13),1540483477)>>>0; const K=Object.keys(o); return [K[h%K.length],0,0]; }); };
-const saneaMis=o=>{ const lim=(L,T)=>(Array.isArray(L)?L:[]).filter(m=>Array.isArray(m)&&Object.hasOwn(T,m[0])).slice(0,3).map(([k,n,c])=>[k,Math.max(0,Math.min(T[k][1],n|0)),c?1:0]), t={}; for(const k in o?.t||{})if(Number.isFinite(o.t[k]))t[k]=Math.max(0,o.t[k]); return {d:String(o?.d||''),w:String(o?.w||''),D:lim(o?.D,LDIA),W:lim(o?.W,LSEM),C:(Array.isArray(o?.C)?o.C:[]).filter(k=>Object.hasOwn(MESP,k)),t}; };
-let MIS=saneaMis((()=>{ try{return JSON.parse(mem.get('mis')||'{}');}catch{return {};} })());
-const MISION={ guarda(){ mem.set('mis',JSON.stringify(MIS)); },
-  /* cada día y cada lunes llegan nuevas */ alDia(){ const d=hoy_(),w=lunes_(); let t=false; if(MIS.d!==d||MIS.D.length<3){ MIS.d=d; MIS.D=sorteo_(MDIA,d); t=true; } if(MIS.w!==w||MIS.W.length<3){ MIS.w=w; MIS.W=sorteo_(MSEM,'s'+w); t=true; } if(t)this.guarda(); },
-  suma(que,n=1){ this.alDia(); MIS.t[que]=(MIS.t[que]||0)+n; for(const [L,T] of [[MIS.D,LDIA],[MIS.W,LSEM]])for(const m of L)if(T[m[0]][4]===que)m[1]=Math.min(T[m[0]][1],m[1]+n); this.guarda(); },
-  fin(gana,nivel){ this.suma('due'); if(gana){ this.suma('gan'); this.suma('seg'); if(nivel===2)this.suma('dif'); } else { for(const [L,T] of [[MIS.D,LDIA],[MIS.W,LSEM]])for(const m of L)if(T[m[0]][4]==='seg'&&m[1]<T[m[0]][1])m[1]=0; this.guarda(); } },
-  /* todo junto y masticado para enseñarlo */ lista(p){ this.alDia(); if(p==='E')return Object.entries(MESP).map(([k,[t,n,mo,xp,q]])=>({k,t,n,mo,xp,que:typeof q==='string'?q:k.replace(/\d+$/,''),v:Math.min(n,typeof q==='string'?MIS.t[q]||0:q()),cob:MIS.C.includes(k)})).sort((a,b)=>(a.cob-b.cob)||((b.v>=b.n)-(a.v>=a.n))); const T=p==='D'?LDIA:LSEM; return MIS[p].map(([k,v,c])=>{ const [t,n,mo,xp,que]=T[k]; return {k,t,n,mo,xp,que,v,cob:!!c}; }); },
-  premios(p){ return (p?[p]:['D','W','E']).reduce((s,x)=>s+this.lista(x).filter(m=>m.v>=m.n&&!m.cob).length,0); },
-  cobra(p,k){ const m=this.lista(p).find(x=>x.k===k); if(!m||m.cob||m.v<m.n)return null; if(p==='E')MIS.C.push(k); else MIS[p].find(x=>x[0]===k)[2]=1; BOL.m+=m.mo; guardaBol(); this.guarda(); m.sube=ganaXP(m.xp); return m; } };
-let pesM_='D';
-function misiones(alCerrar){ MISION.alDia(); const o=capaOv(`<div class="mis_" role="dialog" aria-label="Misiones"><div class="cabm_"></div><div class="pest_ pmi_" role="tablist"></div><div class="lis_"></div><div class="piem_"><small></small><button class="btn" data-x>Cerrar</button></div></div>`); o.classList.add('movis_'); const q=x=>o.querySelector(x), NP={D:'Diarias',W:'Semanales',E:'Especiales'};
-  const fila=(m,i)=>{ const ya=m.v>=m.n&&!m.cob; return `<div class="msi_ ${ya?'ya':''} ${m.cob?'cob_':''}" data-f="${m.k}" style="--i:${Math.min(i,6)}"><i>${IMIS[m.que]?.()||ic(IESP[m.que]||TIPO[m.que]?.i||'luz')}</i><div><b>${m.t}</b><span class="bar_m"><u style="width:${m.v/m.n*100}%"></u></span><small>${m.v} de ${m.n}</small></div><p>${m.cob?'Hecha':`+${m.mo}${ic('luz')}${m.xp?`<em>+${m.xp} XP</em>`:''}`}</p>${ya?`<button class="btn pri" data-co="${m.k}">Recoger</button>`:''}</div>`; };
-  const pinta=()=>{ q('.cabm_').innerHTML=`<h2>Misiones</h2>${barraN()}<div class="bol_">${mon_(BOL.m)}</div>`; q('.pmi_').innerHTML=Object.entries(NP).map(([k,t])=>{ const n=MISION.premios(k); return `<button role="tab" aria-selected="${k===pesM_}" data-p="${k}">${t}${n?`<small class="sob_">${n}</small>`:''}</button>`; }).join(''); const y=q('.lis_').scrollTop; q('.lis_').innerHTML=MISION.lista(pesM_).map(fila).join(''); q('.lis_').scrollTop=y; const f=new Date(); f.setHours(24,0,0,0); const h=Math.ceil((f-Date.now())/36e5); q('.piem_ small').textContent=pesM_==='D'?`Mañana habrá nuevas (en ${h} ${h===1?'hora':'horas'})`:pesM_==='W'?'El lunes habrá nuevas':'Se hacen una vez y dan más'; };
-  const cierra=()=>{ S.carta(); removeEventListener('keydown',tecla,true); o.remove(); alCerrar?.(); }, tecla=e=>{ if(!o.isConnected)return removeEventListener('keydown',tecla,true); if(e.key==='Escape'&&!o.nextElementSibling?.classList.contains('ov')){ e.stopPropagation(); cierra(); } }; addEventListener('keydown',tecla,true);
-  o.onclick=e=>{ const b=e.target.closest('button'); if(!b){ if(e.target===o)cierra(); return; } const d=b.dataset; if('x' in d)return cierra(); if(d.p){ pesM_=d.p; S.carta(); pinta(); q('.lis_').scrollTop=0; q(`[data-p=${pesM_}]`).focus({preventScroll:true}); return; } if(d.co){ const f=q(`[data-f="${d.co}"]`),r=f.getBoundingClientRect(),z=$('#stage').getBoundingClientRect(),m=MISION.cobra(pesM_,d.co); if(!m)return; b.disabled=true; S.luz(); campanas([784,988,1319,1568],.07,{d:.8,v:.05}); fx.burst((r.right-90*escala-z.left)/escala,(r.top+r.height/2-z.top)/escala,['#ffd9f4','#c98bff','#8fe2ff'],50,420); f.classList.add('fuera_'); setTimeout(()=>{ if(!o.isConnected)return; pinta(); if(m.sube)avisoNivel(()=>o.isConnected&&pinta()); },quieto?0:380); } };
-  if(!MISION.premios(pesM_))for(const k in NP)if(MISION.premios(k)){ pesM_=k; break; } pinta(); (q('[data-co]')||q('[data-x]')).focus({preventScroll:true}); S.turno(); return o; }
+const MDIA = {
+  jugar: { due2: ['Juega 2 duelos', 2, 40, 20, 'due'], gan1: ['Gana un duelo', 1, 50, 25, 'gan'], hec12: ['Lanza 12 hechizos', 12, 40, 20, 'hec'] },
+  cartas: {
+    poc2: ['Usa 2 cartas de poción', 2, 30, 15, 'poc'],
+    esc3: ['Usa 3 cartas de escudo', 3, 30, 15, 'esc'],
+    sab3: ['Usa 3 cartas de Sabiduría', 3, 30, 15, 'sab'],
+    ali2: ['Llama a 2 aliados', 2, 30, 15, 'ali'],
+    tra4: ['Haz 4 trabajos', 4, 30, 15, 'tra'],
+    mal1: ['Echa una maldición con una carta', 1, 30, 15, 'mal'],
+  },
+  otras: {
+    com1: ['Compra algo en el Mercado', 1, 40, 20, 'com'],
+    poi1: ['Bébete una poción en un duelo', 1, 50, 25, 'poi'],
+    don5: ['Usa el don de tu orden 5 veces', 5, 40, 20, 'don'],
+    def1: ['Lanza tu definitivo', 1, 40, 20, 'def'],
+  },
+};
+const MSEM = {
+  jugar: {
+    gan6: ['Gana 6 duelos', 6, 180, 90, 'gan'],
+    due10: ['Juega 10 duelos', 10, 150, 80, 'due'],
+    seg3: ['Gana 3 duelos seguidos', 3, 200, 100, 'seg'],
+    dif2: ['Gana 2 duelos en Difícil', 2, 200, 100, 'dif'],
+  },
+  cartas: {
+    hec60: ['Lanza 60 hechizos', 60, 140, 70, 'hec'],
+    ali10: ['Llama a 10 aliados', 10, 130, 70, 'ali'],
+    esc15: ['Usa 15 cartas de escudo', 15, 130, 70, 'esc'],
+    don25: ['Usa el don de tu orden 25 veces', 25, 140, 70, 'don'],
+  },
+  otras: {
+    gas400: ['Gasta 400 monedas en el Mercado', 400, 150, 80, 'gas'],
+    poi4: ['Bébete 4 pociones en duelos', 4, 150, 80, 'poi'],
+    def6: ['Lanza tu definitivo 6 veces', 6, 140, 70, 'def'],
+    com4: ['Compra 4 cosas en el Mercado', 4, 140, 70, 'com'],
+  },
+};
+const cuanto_ = (p) => Object.keys(BOL.c).filter((k) => p.test(k)).length;
+const MESP = {
+  gan5: ['Gana 5 duelos', 5, 100, 60, () => EST.victorias],
+  esco2: ['Compra tu segunda escoba', 2, 150, 80, () => cuanto_(/^escoba_/)],
+  niv3: ['Llega al nivel 3', 3, 120, 0, () => nivelJ()],
+  car5: ['Compra 5 cartas', 5, 120, 60, 'car'],
+  rop3: ['Compra 3 prendas', 3, 120, 60, () => cuanto_(/^(sombrero|bufanda|broche|capa|torso|gafas)_/)],
+  var2: ['Compra otra varita', 2, 200, 100, () => cuanto_(/^varita_/)],
+  poi5: ['Bébete 5 pociones', 5, 120, 60, 'poi'],
+  fam2: ['Ten dos compañeros', 2, 150, 80, () => cuanto_(/^fam_/)],
+  dif3: ['Gana 3 duelos en Difícil', 3, 200, 120, 'dif'],
+  gan25: ['Gana 25 duelos', 25, 300, 150, () => EST.victorias],
+  car20: ['Compra 20 cartas', 20, 350, 150, 'car'],
+  niv8: ['Llega al nivel 8', 8, 400, 0, () => nivelJ()],
+  fam3: ['Ten los tres compañeros', 3, 250, 120, () => cuanto_(/^fam_/)],
+  esco5: ['Consigue todas las escobas', 5, 500, 200, () => cuanto_(/^escoba_/)],
+};
+const ponD = (g) => Object.assign({}, ...Object.values(g)),
+  LDIA = ponD(MDIA),
+  LSEM = ponD(MSEM),
+  IMIS = {
+    don: () => escudo(ORD?.c || 'clar'),
+    def: () => ic('doble'),
+    due: () => ic('varita'),
+    gan: () => ic('poder'),
+    seg: () => ic('poder'),
+    dif: () => ic('imp'),
+    com: () => ic('luz'),
+    gas: () => ic('luz'),
+    poi: () => ic('frasco'),
+    car: () => ic('roba'),
+  },
+  IESP = { esco: 'esquiva', niv: 'poder', rop: 'luz', var: 'varita', fam: 'pata', gan: 'poder' };
+/* el día y la semana, con la hora del jugador */ const hoy_ = (d = new Date()) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+  lunes_ = () => {
+    const d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return hoy_(d);
+  };
+/* salen de la fecha: las mismas en todos tus aparatos */ const sorteo_ = (g, txt) => {
+  let h = 2166136261;
+  for (const c of txt + (ORD?.n || '')) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return Object.values(g).map((o) => {
+    h = Math.imul(h ^ (h >>> 13), 1540483477) >>> 0;
+    const K = Object.keys(o);
+    return [K[h % K.length], 0, 0];
+  });
+};
+const saneaMis = (o) => {
+  const lim = (L, T) =>
+      (Array.isArray(L) ? L : [])
+        .filter((m) => Array.isArray(m) && Object.hasOwn(T, m[0]))
+        .slice(0, 3)
+        .map(([k, n, c]) => [k, Math.max(0, Math.min(T[k][1], n | 0)), c ? 1 : 0]),
+    t = {};
+  for (const k in o?.t || {}) if (Number.isFinite(o.t[k])) t[k] = Math.max(0, o.t[k]);
+  return {
+    d: String(o?.d || ''),
+    w: String(o?.w || ''),
+    D: lim(o?.D, LDIA),
+    W: lim(o?.W, LSEM),
+    C: (Array.isArray(o?.C) ? o.C : []).filter((k) => Object.hasOwn(MESP, k)),
+    t,
+  };
+};
+let MIS = saneaMis(
+  (() => {
+    try {
+      return JSON.parse(mem.get('mis') || '{}');
+    } catch {
+      return {};
+    }
+  })(),
+);
+const MISION = {
+  guarda() {
+    mem.set('mis', JSON.stringify(MIS));
+  },
+  /* cada día y cada lunes llegan nuevas */ alDia() {
+    const d = hoy_(),
+      w = lunes_();
+    let t = false;
+    if (MIS.d !== d || MIS.D.length < 3) {
+      MIS.d = d;
+      MIS.D = sorteo_(MDIA, d);
+      t = true;
+    }
+    if (MIS.w !== w || MIS.W.length < 3) {
+      MIS.w = w;
+      MIS.W = sorteo_(MSEM, 's' + w);
+      t = true;
+    }
+    if (t) this.guarda();
+  },
+  suma(que, n = 1) {
+    this.alDia();
+    MIS.t[que] = (MIS.t[que] || 0) + n;
+    for (const [L, T] of [
+      [MIS.D, LDIA],
+      [MIS.W, LSEM],
+    ])
+      for (const m of L) if (T[m[0]][4] === que) m[1] = Math.min(T[m[0]][1], m[1] + n);
+    this.guarda();
+  },
+  fin(gana, nivel) {
+    this.suma('due');
+    if (gana) {
+      this.suma('gan');
+      this.suma('seg');
+      if (nivel === 2) this.suma('dif');
+    } else {
+      for (const [L, T] of [
+        [MIS.D, LDIA],
+        [MIS.W, LSEM],
+      ])
+        for (const m of L) if (T[m[0]][4] === 'seg' && m[1] < T[m[0]][1]) m[1] = 0;
+      this.guarda();
+    }
+  },
+  /* todo junto y masticado para enseñarlo */ lista(p) {
+    this.alDia();
+    if (p === 'E')
+      return Object.entries(MESP)
+        .map(([k, [t, n, mo, xp, q]]) => ({
+          k,
+          t,
+          n,
+          mo,
+          xp,
+          que: typeof q === 'string' ? q : k.replace(/\d+$/, ''),
+          v: Math.min(n, typeof q === 'string' ? MIS.t[q] || 0 : q()),
+          cob: MIS.C.includes(k),
+        }))
+        .sort((a, b) => a.cob - b.cob || (b.v >= b.n) - (a.v >= a.n));
+    const T = p === 'D' ? LDIA : LSEM;
+    return MIS[p].map(([k, v, c]) => {
+      const [t, n, mo, xp, que] = T[k];
+      return { k, t, n, mo, xp, que, v, cob: !!c };
+    });
+  },
+  premios(p) {
+    return (p ? [p] : ['D', 'W', 'E']).reduce((s, x) => s + this.lista(x).filter((m) => m.v >= m.n && !m.cob).length, 0);
+  },
+  cobra(p, k) {
+    const m = this.lista(p).find((x) => x.k === k);
+    if (!m || m.cob || m.v < m.n) return null;
+    if (p === 'E') MIS.C.push(k);
+    else MIS[p].find((x) => x[0] === k)[2] = 1;
+    BOL.m += m.mo;
+    guardaBol();
+    this.guarda();
+    m.sube = ganaXP(m.xp);
+    return m;
+  },
+};
+let pesM_ = 'D';
+function misiones(alCerrar) {
+  MISION.alDia();
+  const o = capaOv(
+    `<div class="mis_" role="dialog" aria-label="Misiones"><div class="cabm_"></div><div class="pest_ pmi_" role="tablist"></div><div class="lis_"></div><div class="piem_"><small></small><button class="btn" data-x>Cerrar</button></div></div>`,
+  );
+  o.classList.add('movis_');
+  const q = (x) => o.querySelector(x),
+    NP = { D: 'Diarias', W: 'Semanales', E: 'Especiales' };
+  const fila = (m, i) => {
+    const ya = m.v >= m.n && !m.cob;
+    return `<div class="msi_ ${ya ? 'ya' : ''} ${m.cob ? 'cob_' : ''}" data-f="${m.k}" style="--i:${Math.min(i, 6)}"><i>${IMIS[m.que]?.() || ic(IESP[m.que] || TIPO[m.que]?.i || 'luz')}</i><div><b>${m.t}</b><span class="bar_m"><u style="width:${(m.v / m.n) * 100}%"></u></span><small>${m.v} de ${m.n}</small></div><p>${m.cob ? 'Hecha' : `+${m.mo}${ic('luz')}${m.xp ? `<em>+${m.xp} XP</em>` : ''}`}</p>${ya ? `<button class="btn pri" data-co="${m.k}">Recoger</button>` : ''}</div>`;
+  };
+  const pinta = () => {
+    q('.cabm_').innerHTML = `<h2>Misiones</h2>${barraN()}<div class="bol_">${mon_(BOL.m)}</div>`;
+    q('.pmi_').innerHTML = Object.entries(NP)
+      .map(([k, t]) => {
+        const n = MISION.premios(k);
+        return `<button role="tab" aria-selected="${k === pesM_}" data-p="${k}">${t}${n ? `<small class="sob_">${n}</small>` : ''}</button>`;
+      })
+      .join('');
+    const y = q('.lis_').scrollTop;
+    q('.lis_').innerHTML = MISION.lista(pesM_).map(fila).join('');
+    q('.lis_').scrollTop = y;
+    const f = new Date();
+    f.setHours(24, 0, 0, 0);
+    const h = Math.ceil((f - Date.now()) / 36e5);
+    q('.piem_ small').textContent =
+      pesM_ === 'D'
+        ? `Mañana habrá nuevas (en ${h} ${h === 1 ? 'hora' : 'horas'})`
+        : pesM_ === 'W'
+          ? 'El lunes habrá nuevas'
+          : 'Se hacen una vez y dan más';
+  };
+  const cierra = () => {
+      S.carta();
+      removeEventListener('keydown', tecla, true);
+      o.remove();
+      alCerrar?.();
+    },
+    tecla = (e) => {
+      if (!o.isConnected) return removeEventListener('keydown', tecla, true);
+      if (e.key === 'Escape' && !o.nextElementSibling?.classList.contains('ov')) {
+        e.stopPropagation();
+        cierra();
+      }
+    };
+  addEventListener('keydown', tecla, true);
+  o.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) {
+      if (e.target === o) cierra();
+      return;
+    }
+    const d = b.dataset;
+    if ('x' in d) return cierra();
+    if (d.p) {
+      pesM_ = d.p;
+      S.carta();
+      pinta();
+      q('.lis_').scrollTop = 0;
+      q(`[data-p=${pesM_}]`).focus({ preventScroll: true });
+      return;
+    }
+    if (d.co) {
+      const f = q(`[data-f="${d.co}"]`),
+        r = f.getBoundingClientRect(),
+        z = $('#stage').getBoundingClientRect(),
+        m = MISION.cobra(pesM_, d.co);
+      if (!m) return;
+      b.disabled = true;
+      S.luz();
+      campanas([784, 988, 1319, 1568], 0.07, { d: 0.8, v: 0.05 });
+      fx.burst((r.right - 90 * escala - z.left) / escala, (r.top + r.height / 2 - z.top) / escala, ['#ffd9f4', '#c98bff', '#8fe2ff'], 50, 420);
+      f.classList.add('fuera_');
+      setTimeout(
+        () => {
+          if (!o.isConnected) return;
+          pinta();
+          if (m.sube) avisoNivel(() => o.isConnected && pinta());
+        },
+        quieto ? 0 : 380,
+      );
+    }
+  };
+  if (!MISION.premios(pesM_))
+    for (const k in NP)
+      if (MISION.premios(k)) {
+        pesM_ = k;
+        break;
+      }
+  pinta();
+  (q('[data-co]') || q('[data-x]')).focus({ preventScroll: true });
+  S.turno();
+  return o;
+}
