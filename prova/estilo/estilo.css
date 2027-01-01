@@ -10732,3 +10732,144 @@ button.amp_:hover {
 .movil.justo .var9 .ar_ small {
   font-size: 15px;
 }
+/* mascotas: Guardia, veneno y protegidas */
+.med > s {
+  position: absolute;
+  left: -7px;
+  top: -5px;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #1a0f05;
+  box-shadow:
+    0 0 0 1.5px #ffd98a,
+    0 0 12px #ffb53c90;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+.med > s .ic {
+  width: 20px;
+  height: 20px;
+}
+.med.gua_m {
+  box-shadow:
+    0 0 0 2.5px #ffd98a,
+    0 0 22px 2px #ffb53c90;
+}
+.med > s.vn_ {
+  left: auto;
+  right: -7px;
+  background: #06210a;
+  box-shadow:
+    0 0 0 1.5px #6df06a,
+    0 0 12px #35d84a;
+}
+.med.ven_m .ret {
+  filter: hue-rotate(-150deg) saturate(1.15);
+}
+.med.ven_m {
+  box-shadow:
+    0 0 0 2px #6df06a,
+    0 0 22px 2px #35d84a80;
+}
+.med.gua_m.ven_m {
+  box-shadow:
+    0 0 0 2.5px #ffd98a,
+    0 0 22px 4px #35d84a90;
+}
+.ali.manto_ .med:before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 2px solid #e6f2fa;
+  background: radial-gradient(circle, #dff0fa00 55%, #dff0fa50 78%, #dff0fa00 100%);
+  box-shadow: 0 0 18px #cfe8f6a0;
+  z-index: 2;
+  pointer-events: none;
+  animation: mant_ 2.4s ease-in-out infinite alternate;
+}
+@keyframes mant_ {
+  from {
+    opacity: 0.65;
+    scale: 0.98;
+  }
+  to {
+    opacity: 1;
+    scale: 1.03;
+  }
+}
+.gua_ {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  margin: 0 auto;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #5a3a0a90, #5a3a0a30);
+  font:
+    500 13px/1.1 'Alegreya Sans',
+    sans-serif;
+  color: #ffeccb;
+}
+.gua_ span {
+  font-size: 13px !important;
+  line-height: 1.1 !important;
+}
+.gua_ .ic {
+  width: 25px;
+  height: 25px;
+  flex: none;
+}
+.gua_ b {
+  display: block;
+  color: #ffd98a;
+  font:
+    800 15px/1 'Alegreya Sans',
+    sans-serif !important;
+  margin-bottom: 2px;
+}
+.ofre_ {
+  gap: 26px !important;
+}
+.ofre_ .opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 26px;
+}
+.ofre_ .opt i {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--c) 30%, #fff),
+    0 0 26px var(--c);
+}
+.ofre_ .opt i .ret {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ofre_ .opt b {
+  font:
+    600 27px/1 'Grenze',
+    serif;
+}
+.ofre_ .opt span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    800 26px/1 'Alegreya Sans',
+    sans-serif;
+  color: #bfe6ff;
+}
+.ofre_ .opt .ic {
+  width: 28px;
+  height: 28px;
+}

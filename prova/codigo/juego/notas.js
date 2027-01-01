@@ -1,6 +1,21 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 14,
+    f: '1 de enero de 2027',
+    t: '16 cartas nuevas',
+    L: [
+      '8 aliados: Duende, Mono Pillo, Murciélago, Serpiente, Pulpo, Unicornio, Dragón e Hipogrifo',
+      'El Pulpo y el Hipogrifo tienen Guardia: reciben los golpes que van a tus otras mascotas',
+      '4 hechizos: Sacrificio, Hostis Bestiarium, Toxicum y Detonata',
+      'Toxicum y la Serpiente envenenan: la mascota pierde 1 de vida cada turno',
+      '3 maldiciones: Rompescudos, Sin Escudo y Retorno. Si te guardas Retorno, puedes devolver un hechizo',
+      'Escudo de Mascotas: nadie las puede dañar hasta tu próximo turno',
+      'Todos los aliados tienen retrato nuevo',
+      'En el móvil ya no se corta nada, y las secciones se cambian con flechas',
+    ],
+  },
+  {
     v: 13,
     f: '1 de enero de 2027',
     t: 'Arreglo en el móvil',

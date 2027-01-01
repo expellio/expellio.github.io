@@ -68,7 +68,10 @@ const MALES = {
   eco: { n: 'Aliados Dormidos', s: 'Aliados no ayudan', txt: 'Sus aliados no le ayudan', y: 'Tus aliados no te ayudan' },
   titere: { n: 'Inmovilizado', s: 'Solo 2 cartas', txt: 'Solo puede usar 2 cartas', y: 'Solo puedes usar 2 cartas' },
   ojo: { n: 'Mal de Ojo', s: 'Hechizo: −1 vida', txt: 'Cada hechizo que lance le quita 1 de vida', y: 'Cada hechizo que lances te quita 1 de vida' },
+  sinesc: { n: 'Sin Escudo', s: 'Sin escudos', txt: 'No puede ponerse escudo', y: 'No te puedes poner escudo' },
+  retorno: { n: 'Retorno', s: 'Primer hechizo: vuelve', txt: 'Su primer hechizo se vuelve contra él', y: 'Tu primer hechizo se vuelve contra ti' },
 };
+/* cuánto escudo da sacrificar a cada mascota: cuanto mejor es, más */ const OFRENDA = (id) => ({ c: 2, r: 3, e: 3, l: 4 })[D[id].r] || 1;
 /* cada varita tiene un poder fijo: se carga con tus hechizos y al lanzar el número n salta solo. Nada de suerte */
 const VARITAS = [
     { n: 'Roble Firme', e: 'fuerza', c: 3, v: 1, t: 'uno quita 1 más', i: 'imp' },
@@ -107,6 +110,9 @@ const D = {
   lazo: { n: 'Serpentis Vincula', k: 'hec', coste: 2, r: 'r', fx: { imp: 2, luz: 1 } },
   danza: { n: 'Spinae', k: 'hec', coste: 2, r: 'r', fx: { imp: 2, roba: 1 } },
   energia: { n: 'Fulmen Arcanum', k: 'hec', b: 'clar', coste: 2, r: 'r', fx: { imp: 2 }, extra: { vida: 2 } },
+  sacrificio: { n: 'Sacrificio', k: 'hec', coste: 2, r: 'r', fx: { sacri: 1 } },
+  hostis: { n: 'Hostis Bestiarium', k: 'hec', coste: 2, r: 'r', fx: { bestia: 4 } },
+  toxicum: { n: 'Toxicum', k: 'hec', coste: 2, r: 'r', fx: { veneno: 1 } },
   /* élite, quitan 3 y se dibujan */
   juicio: { n: 'Tempestas Fulminis', k: 'hec', coste: 3, r: 'e', fx: { imp: 3, roba: 1 } },
   ruptura: { n: 'Fractura Arcana', k: 'hec', b: 'oscu', coste: 3, r: 'e', fx: { imp: 3 }, extra: { mal: 1, hurta: 1 } },
@@ -114,6 +120,7 @@ const D = {
   perforante: { n: 'Lux Perforans', k: 'hec', b: 'clar', coste: 3, r: 'e', fx: { imp: 3 }, extra: { vida: 3 } },
   cortes: { n: 'Sectum Furor', k: 'hec', coste: 3, r: 'e', fx: { imp: 3, escudo: 2 } },
   espiral: { n: 'Turbinis', k: 'hec', coste: 3, r: 'e', fx: { imp: 3, poder: 1 } },
+  detonata: { n: 'Detonata', k: 'hec', coste: 3, r: 'e', fx: { imp: 3, onda: 1 } },
   /* legendarios, quitan 4 y se dibujan */
   simbolos: { n: 'Sigillum Arcanum', k: 'hec', b: 'oscu', coste: 4, r: 'l', fx: { imp: 4 }, extra: { mal: 2 } },
   ejecucion: { n: 'Astralis Ruina', k: 'hec', b: 'clar', coste: 4, r: 'l', fx: { imp: 4 }, extra: { vida: 3 } },
@@ -126,6 +133,7 @@ const D = {
   muralla: { n: 'Muralla Mágica', k: 'esc', coste: 3, r: 'c', fx: { escudo: 7 } },
   sombra_: { n: 'Paso de Sombra', k: 'esc', b: 'oscu', coste: 3, r: 'r', fx: { esquiva: 1 }, extra: { hurta: 1 } },
   halo: { n: 'Halo de Luz', k: 'esc', b: 'clar', coste: 3, r: 'r', fx: { esquiva: 1 }, extra: { vida: 2 } },
+  mantomas: { n: 'Escudo de Mascotas', k: 'esc', coste: 2, r: 'r', fx: { manto: 1 } },
   /* sabiduría */
   grimorios: { n: 'Biblioteca Mágica', k: 'sab', coste: 3, r: 'c', arch: 1, fx: { poder: 3 } },
   mapaest: { n: 'Mapa Estelar', k: 'sab', coste: 2, r: 'c', fx: { roba: 2 } },
@@ -147,7 +155,18 @@ const D = {
   susurros: { n: 'Fantasma', k: 'ali', coste: 4, r: 'e', pv: 2, fx: { roba: 1 } },
   fenix: { n: 'Fénix', k: 'ali', b: 'clar', coste: 5, r: 'l', pv: 3, fx: { imp: 1, vida: 2 } },
   lago: { n: 'Sombra', k: 'ali', b: 'oscu', coste: 5, r: 'l', pv: 4, fx: { imp: 2 } },
+  duende: { n: 'Duende', k: 'ali', coste: 3, r: 'c', pv: 2, fx: { luz: 2 } },
+  mono: { n: 'Mono Pillo', k: 'ali', coste: 3, r: 'c', pv: 3, fx: { robaesc: 1 } },
+  murcielago: { n: 'Murciélago', k: 'ali', coste: 4, r: 'r', pv: 2, fx: { drena: 1 } },
+  serpiente: { n: 'Serpiente', k: 'ali', coste: 4, r: 'r', pv: 3, fx: { muerde: 1 } },
+  pulpo: { n: 'Pulpo', k: 'ali', coste: 4, r: 'e', pv: 7, guardia: 1, fx: {} },
+  unicornio: { n: 'Unicornio', k: 'ali', b: 'clar', coste: 4, r: 'e', pv: 3, fx: { vida: 1, mima: 1 } },
+  draco: { n: 'Dragón', k: 'ali', coste: 5, r: 'l', pv: 4, fx: { imp: 1, onda: 1 } },
+  hipogrifo: { n: 'Hipogrifo', k: 'ali', coste: 5, r: 'l', pv: 5, guardia: 1, fx: { imp: 1 } },
   /* maldiciones */
+  rompescudos: { n: 'Rompescudos', k: 'mal', coste: 2, r: 'c', fx: { quitaesc: 4 } },
+  sinescudos: { n: 'Sin Escudo', k: 'mal', coste: 2, r: 'r', fx: { mald: 'sinesc' } },
+  retornos: { n: 'Retorno', k: 'mal', coste: 4, r: 'e', fx: { mald: 'retorno' } },
   tropiezos: { n: 'Tropiezo', k: 'mal', coste: 2, r: 'c', fx: { mald: 'tropiezo' } },
   nieblas: { n: 'Niebla', k: 'mal', coste: 1, r: 'c', fx: { mald: 'niebla' } },
   heladas: { n: 'Helada', k: 'mal', coste: 2, r: 'c', fx: { mald: 'helada' } },
@@ -155,6 +174,26 @@ const D = {
   ojos: { n: 'Mal de Ojo', k: 'mal', b: 'oscu', coste: 3, r: 'e', fx: { mald: 'ojo' }, extra: { roba: 1 } },
 };
 const ICO = {
+  guardia:
+    '<path d="M12 1.500 21.500 5v7c0 5.500-4.500 9-9.500 11C7 21 2.500 17.500 2.500 12V5Z" fill="#ffd98a"/><g fill="#5a3205"><ellipse cx="12" cy="14.800" rx="3.600" ry="3"/><circle cx="7.800" cy="11" r="1.500"/><circle cx="10.500" cy="8.300" r="1.600"/><circle cx="13.500" cy="8.300" r="1.600"/><circle cx="16.200" cy="11" r="1.500"/></g>',
+  manto:
+    '<path d="M12 1.500 21.500 5v7c0 5.500-4.500 9-9.500 11C7 21 2.500 17.500 2.500 12V5Z" fill="#dfeaf2"/><g fill="#3c5568"><ellipse cx="12" cy="14.800" rx="3.600" ry="3"/><circle cx="7.800" cy="11" r="1.500"/><circle cx="10.500" cy="8.300" r="1.600"/><circle cx="13.500" cy="8.300" r="1.600"/><circle cx="16.200" cy="11" r="1.500"/></g>',
+  veneno:
+    '<path d="M12 1.500C15 7 19.500 10.300 19.500 15.200A7.500 7.500 0 0 1 12 22.500a7.500 7.500 0 0 1-7.500-7.300C4.500 10.300 9 7 12 1.500Z" fill="#6df06a"/><circle cx="9.300" cy="14.500" r="1.800" fill="#0c3a12"/><circle cx="14.700" cy="14.500" r="1.800" fill="#0c3a12"/><path d="M9.500 18.800h5" stroke="#0c3a12" stroke-width="1.600" stroke-linecap="round"/>',
+  muerde:
+    '<path d="M12 1.500C15 7 19.500 10.300 19.500 15.200A7.500 7.500 0 0 1 12 22.500a7.500 7.500 0 0 1-7.500-7.300C4.500 10.300 9 7 12 1.500Z" fill="#6df06a"/><path d="M8.500 12.500 10 18l1.500-5.500M12.500 12.500 14 18l1.500-5.500" fill="#fff"/>',
+  bestia:
+    '<g fill="#ff7a6b"><ellipse cx="11" cy="17" rx="5.300" ry="4.500"/><circle cx="4.500" cy="11.500" r="2.200"/><circle cx="8.600" cy="7.400" r="2.300"/><circle cx="13.600" cy="7.400" r="2.300"/><circle cx="17.600" cy="11.500" r="2.200"/></g><path d="M21.500 1 15 8.200h3.200L16.400 14 23 6.600h-3.200Z" fill="#fff"/>',
+  onda: '<circle cx="12" cy="12" r="3.600" fill="#ffb35c"/><g stroke="#ff8a5c" stroke-width="2.600" stroke-linecap="round"><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4M4.600 4.600l2.800 2.800M16.600 16.600l2.800 2.800M19.400 4.600l-2.800 2.800M7.400 16.600l-2.800 2.800"/></g>',
+  sacri:
+    '<path d="M12 1.500 21.500 5v7c0 5.500-4.500 9-9.500 11C7 21 2.500 17.500 2.500 12V5Z" fill="#7fd4ff"/><path d="M12.500 5c.7 3 3.700 4.300 3.700 8.200A4.200 4.200 0 0 1 12 17.500a4.200 4.200 0 0 1-4.200-4.300c0-2.400 1.700-3 4.700-8.200Z" fill="#ff8a3c"/>',
+  drena:
+    '<path d="M12 21.600C4 16 1.600 11.700 1.600 8.100 1.600 4.900 4 2.900 6.700 2.900c2.200 0 4 1.200 5.300 3.300 1.300-2.100 3.100-3.300 5.300-3.300 2.700 0 5.100 2 5.100 5.200 0 3.600-2.400 7.900-10.400 13.500Z" fill="#ff6f8e"/><path d="M8 7.500 9.800 13l1.700-5.500M12.800 7.500l1.700 5.500L16.300 7.500" fill="#fff"/>',
+  mima: '<g fill="#6fe39a"><ellipse cx="11" cy="17" rx="5.300" ry="4.500"/><circle cx="4.500" cy="11.500" r="2.200"/><circle cx="8.600" cy="7.400" r="2.300"/><circle cx="13.600" cy="7.400" r="2.300"/><circle cx="17.600" cy="11.500" r="2.200"/></g><path d="M20 1v7M16.500 4.500h7" stroke="#fff" stroke-width="2.300" stroke-linecap="round"/>',
+  robaesc:
+    '<path d="M9 3.500 16.500 6v5.500c0 4.300-3.500 7-7.500 8.800-4-1.800-7.500-4.500-7.500-8.800V6Z" fill="#7fd4ff"/><path d="M15 4h7m0 0-3-3m3 3-3 3" fill="none" stroke="#ffd98a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>',
+  quitaesc:
+    '<path d="M11 2 2.500 5v7c0 5.500 4 8.800 8 10.700L9 16l3.500-4L9.500 8Z" fill="#7fd4ff"/><path d="M14 2.200 21.500 5v7c0 5-3.700 8.300-8 10.400L12.500 16l3.500-4-3-4Z" fill="#ff96e2"/>',
   varita:
     '<path d="M4 21 16.500 7.500" stroke="#e3ccff" stroke-width="3.200" stroke-linecap="round"/><path d="M18 1.500 19.300 4.700 22.500 6 19.300 7.300 18 10.500 16.700 7.300 13.500 6 16.700 4.700Z" fill="#fff"/><circle cx="9" cy="6" r="1.400" fill="#fff"/>',
   libro:
@@ -206,6 +245,17 @@ const NOMB = {
   frasco: 'poción',
   ojo: 'maldición',
   pata: 'aliado',
+  guardia: 'guardia',
+  manto: 'mascotas protegidas',
+  veneno: 'veneno',
+  muerde: 'veneno',
+  bestia: 'daño a una mascota',
+  onda: 'daño a todas las mascotas',
+  sacri: 'sacrificio',
+  drena: 'robar vida',
+  mima: 'curar a tus mascotas',
+  robaesc: 'robar escudo',
+  quitaesc: 'romper escudo',
 };
 const ic = (k, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" role="img" aria-label="${NOMB[k] || CASAS[k]?.n || k}">${ICO[k]}</svg>`;
 /* cada efecto, con número, dibujo y una frase que dice lo que hace */
@@ -222,8 +272,19 @@ const pl = (v, a) => (v > 1 ? `${v} ${a}s` : `1 ${a}`),
     poder: () => 'de daño en tu próximo hechizo',
     doble: () => 'Tu próximo hechizo quita el doble',
     esquiva: () => 'Esquivas el próximo hechizo que te lancen',
+    bestia: (v) => `Quita ${v} a una mascota del rival`,
+    onda: (v) => `y ${v} a cada mascota suya`,
+    veneno: () => 'Envenena a las mascotas del rival: pierden 1 de vida cada turno',
+    muerde: () => 'Envenena a una mascota del rival. Si no puede, le quita 1 a él',
+    sacri: () => 'Pierdes una mascota y ganas de 1 a 4 de escudo: cuanto mejor sea, más',
+    manto: () => 'Nadie puede dañar a tus mascotas hasta tu próximo turno',
+    drena: (v) => `Le quita ${v} de vida al rival y te la da`,
+    mima: (v) => `Cura ${v} a tus mascotas y les quita el veneno`,
+    robaesc: (v) => `Roba ${v} de escudo al rival`,
+    quitaesc: (v) => `Rompe ${v} de escudo del rival`,
   };
-const cif = (k, v) => (k === 'quita' ? '' : k === 'esquiva' ? '' : k === 'doble' ? '×2' : k === 'poder' ? `+${v}` : v),
+const cif = (k, v) =>
+    ['quita', 'esquiva', 'veneno', 'muerde', 'sacri', 'manto'].includes(k) ? '' : k === 'doble' ? '×2' : k === 'poder' ? `+${v}` : v,
   fila_ = ([k, v]) => `<div class="ef k-${k}"><b>${cif(k, v)}${ic(k)}</b><span>${DICE[k](v)}</span></div>`;
 const extra_ = (d) =>
   `<div class="com">${ic(d.b)}${CASAS[d.b].n}: ${Object.entries(d.extra)
@@ -232,10 +293,12 @@ const extra_ = (d) =>
 function texto(id) {
   const d = D[id];
   if (d.fx.mald)
-    return `${d.fx.imp ? `<div class="efs n1 con">${fila_(['imp', d.fx.imp])}</div>` : ''}<div class="mtx ${d.fx.imp ? 'min' : ''}"><small>En su próximo turno</small>${MALES[d.fx.mald].txt}</div>${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja</div>' : ''}`;
+    return `${d.fx.imp ? `<div class="efs n1 con">${fila_(['imp', d.fx.imp])}</div>` : ''}<div class="mtx ${d.fx.imp ? 'min' : ''}"><small>En su próximo turno</small>${MALES[d.fx.mald].txt}</div>${id === 'retornos' ? '<div class="tz">O guárdala y devuelve un hechizo</div>' : ''}${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja</div>' : ''}`;
   const q = d.fx.elige,
     e = q ? q.flatMap((o) => Object.entries(o)) : Object.entries(d.fx);
-  return `<div class="efs n${e.length}">${q ? e.map(fila_).join('<div class="oo">o</div>') : e.map(fila_).join('')}</div>${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja</div>' : ''}${d.k === 'ali' ? `<div class="cada">${d.dura ? `y lo repite ${d.dura} turnos más` : 'y lo repite cada turno'}</div>` : ''}`;
+  const gu = d.guardia ? `<div class="gua_">${ic('guardia')}<span><b>Guardia</b> Recibe los golpes que van a tus otras mascotas</span></div>` : '';
+  if (d.guardia && !e.length) return gu + '<div class="cada">mientras siga en pie</div>';
+  return `${gu}<div class="efs n${e.length + (gu ? 1 : 0)}">${q ? e.map(fila_).join('<div class="oo">o</div>') : e.map(fila_).join('')}</div>${d.extra ? extra_(d) : ''}${dibujada(id) ? '<div class="tz">Se dibuja</div>' : ''}${d.k === 'ali' ? `<div class="cada">${d.dura ? `y lo repite ${d.dura} turnos más` : 'y lo repite cada turno'}</div>` : ''}`;
 }
 /* los hechizos élite de ataque los dibujas tú */
 const dibujada = (id) => D[id].k === 'hec' && 'el'.includes(D[id].r);

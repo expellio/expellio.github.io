@@ -260,7 +260,12 @@ deriva('velo', 'luna', 'Velo de Humo', ['#4a5468', '#eef4ff', '#8a97b0', '#c4ced
 deriva('sombra_', 'luna', 'Paso de Sombra', ['#2a0a58', '#d8a0ff', '#5a1fb0', '#a35cff', '#f0e0ff'], ['#8a3cff', '#ecd4ff'], 'zeta');
 deriva('campana', 'luna', 'Campana de Luna', ['#c08a1a', '#fffbe0', '#f0c040', '#ffe99a', '#ffffff'], ['#ffdf6a', '#ffffff'], 'corona');
 deriva('halo', 'luna', 'Halo de Luz', ['#ff9a2a', '#fffbe0', '#ffc85a', '#ffe9a0', '#ffffff'], ['#ffd36a', '#ffffff'], 'aro');
-for (const k of ['muralla', 'espejo_', 'capa', 'velo', 'sombra_', 'campana', 'halo']) VOZ[k] = S.escudo;
+deriva('sacrificio', 'luna', 'Sacrificio', ['#c8480a', '#fff0c0', '#ff8a2a', '#b98cff', '#fff8e6'], ['#ff9a3a', '#f0e0ff'], 'llama');
+deriva('mantomas', 'luna', 'Escudo de Mascotas', ['#4a6a7c', '#ffffff', '#9cc0d0', '#d8eaf2', '#ffffff'], ['#d0e8f4', '#ffffff'], 'flor');
+deriva('hostis', 'electro', 'Hostis Bestiarium', ['#8a0410', '#ffd0b0', '#ff1a2a', '#ff6a5a', '#fff0ea'], ['#ff2a30', '#ffe0d8'], 'garra');
+deriva('toxicum', 'danza', 'Toxicum', ['#0a6a1a', '#e8ff9a', '#2ad83a', '#8cff5a', '#f6ffe0'], ['#4cff3c', '#eaffc8'], 'remolino');
+deriva('detonata', 'impacto', 'Detonata', ['#5a1fc0', '#ffe08a', '#ff7a1e', '#6ac8ff', '#fff8ea'], ['#ff9a3a', '#e4f0ff'], 'astro');
+for (const k of ['sacrificio', 'mantomas', 'muralla', 'espejo_', 'capa', 'velo', 'sombra_', 'campana', 'halo']) VOZ[k] = S.escudo;
 /* segundos de gesto antes de que salga */
 /* lanza y devuelve cuándo impacta (ms); el gesto va a su ritmo natural */
 const RITMO = 1.05,
@@ -688,7 +693,8 @@ function pinta() {
           (j.poder || j.doble
             ? `<button data-m="poder" class="pod">${ic('libro')}${j.poder ? '+' + j.poder : ''}${j.doble ? ' ×2' : ''}</button>`
             : '') +
-          (j.esq ? `<button data-m="esq" class="esq_">${ic('esquiva')}Esquiva${j.esq > 1 ? ' ×2' : ''}</button>` : '');
+          (j.esq ? `<button data-m="esq" class="esq_">${ic('esquiva')}Esquiva${j.esq > 1 ? ' ×2' : ''}</button>` : '') +
+          (j.manto ? `<button data-m="manto" class="esq_">${ic('manto')}Mascotas a salvo</button>` : '');
       if (M.dataset.k !== q) {
         M.dataset.k = q;
         M.innerHTML = q;
@@ -709,14 +715,15 @@ function pinta() {
         L = G.turno === i && !j.don && !G.fin;
       e && e.classList.toggle('donya', L);
     }
-    const key = j.aliados.map((c) => c.u + '.' + c.pv).join(),
+    $('#a' + i).classList.toggle('manto_', !!j.manto);
+    const key = j.aliados.map((c) => c.u + '.' + c.pv + (c.vn ? 'v' : '')).join(),
       A = $('#a' + i);
     if (A.dataset.k !== key) {
       A.dataset.k = key;
       A.innerHTML = j.aliados
         .map(
           (c) =>
-            `<button class="med" data-u="${c.u}" style="--c:${colorDe(c.id)}" aria-label="${D[c.id].n}"><div class="ar">${retrato(c.id)}</div><em>${c.pv}</em><div class="tip">${estatica(c.id)}</div></button>`,
+            `<button class="med ${D[c.id].guardia ? 'gua_m' : ''} ${c.vn ? 'ven_m' : ''}" data-u="${c.u}" style="--c:${colorDe(c.id)}" aria-label="${D[c.id].n}"><div class="ar">${retrato(c.id)}</div><em>${c.pv}</em>${D[c.id].guardia ? `<s title="Guardia: recibe los golpes por las demás">${ic('guardia')}</s>` : ''}${c.vn ? `<s class="vn_" title="Envenenada: pierde 1 de vida cada turno">${ic('veneno')}</s>` : ''}<div class="tip">${estatica(c.id)}</div></button>`,
         )
         .join('');
       A.querySelectorAll('.med').forEach(
@@ -724,7 +731,7 @@ function pinta() {
           (b.onclick = () => {
             if (MOV.on && !G?.elige) {
               const c = j.aliados.find((c) => c.u == b.dataset.u);
-              if (c) MOV.lupa(c.id, null, `Le quedan ${c.pv} de vida`);
+              if (c) MOV.lupa(c.id, null, `Le quedan ${c.pv} de vida${c.vn ? '. Está envenenada: pierde 1 cada turno' : ''}`);
               return;
             }
             if (G?.elige && i !== G.turno) G.elige(j.aliados.find((c) => c.u == b.dataset.u));
@@ -772,12 +779,13 @@ function pinta() {
   pintaPoti(act, yo, tienda);
   const R = rival(de),
     dn = $('#diana');
-  dn.classList.toggle('hid', !G.elige);
+  dn.classList.toggle('hid', !G.elige || !!G.solo);
+  $('#stage').classList.toggle('solo_', !!G.solo && !!G.elige);
   if (G.elige) {
     const b = CUERPO(R.i); /* el sitio se pone en cada fotograma, donde de verdad está el mago: ver sigueDiana */
   }
   $('#hint').innerHTML = G.elige
-    ? '<span>¿A quién atacas? Toca al mago o a un aliado</span>'
+    ? `<span>${G.solo ? '¿A qué mascota atacas? Tócala' : '¿A quién atacas? Toca al mago o a una mascota'}</span>`
     : act && G.guarda
       ? '<span class="gu">Guárdate una carta para el próximo turno. Un escudo te puede salvar antes</span>'
       : act && !G.tienda && yo.mano.length && yo.usos > 0
@@ -819,7 +827,21 @@ const hacia = (c, x, y) => {
 const nueva = (id) => ({ id, u: ++uid, pv: D[id].pv || 0, dur: D[id].dura || 0 }),
   rival = (j) => G.j[1 - j.i],
   META = () => G.meta,
-  VACIO = () => ({ don: 0, perd: 0, poder: 0, doble: 0, niebla: 0, helada: 0, eco: 0, ojo: 0, usos: USOS, fila: [] });
+  VACIO = () => ({
+    don: 0,
+    perd: 0,
+    poder: 0,
+    doble: 0,
+    niebla: 0,
+    helada: 0,
+    eco: 0,
+    ojo: 0,
+    sinesc: 0,
+    retorno: 0,
+    manto: 0,
+    usos: USOS,
+    fila: [],
+  });
 const compras = (j) => [...G.claustro.filter(Boolean), ...(G.archivo.length ? [G.archivo.at(-1)] : [])].filter((c) => D[c.id].coste <= j.luz);
 /* saca del mazo la primera carta que cumpla; si no queda ninguna, baraja las usadas que cumplan */
 function toma(j, f) {
@@ -955,20 +977,188 @@ async function dana(j, n, rompe, atra, hechizo) {
   }
   if (!G.ronda_fin) await W(420);
 }
-/* la carta guardada: si es un escudo, se puede usar en el turno del otro cuando te atacan */
-async function defiende(r, n, nom, o) {
+/* ── mascotas ── la que tiene Guardia recibe los golpes que van a las demás */
+const guardian = (r) => r.aliados.find((a) => D[a.id].guardia),
+  deja_ = (j, a) => {
+    const k = j.aliados.indexOf(a);
+    if (k >= 0) j.aliados.splice(k, 1);
+    a.pv = D[a.id].pv;
+    a.dur = D[a.id].dura || 0;
+    a.vn = 0;
+    j.desc.push(a);
+  },
+  medalla = (a) => (SIM ? null : $(`.med[data-u="${a.u}"]`)),
+  /* ¿sirve de algo jugar esta carta ahora? */ sirve = (c, j) => {
+    const f = D[c.id].fx,
+      r = rival(j);
+    return f.sacri
+      ? j.aliados.length > 0
+      : f.bestia || f.veneno
+        ? r.aliados.length > 0 && !r.manto && !(f.veneno && !f.imp && ((g) => (g ? g.vn : r.aliados.every((a) => a.vn)))(guardian(r)))
+        : f.manto
+          ? j.aliados.length > 0
+          : true;
+  },
+  noSirve = (c, j) => {
+    const f = D[c.id].fx,
+      r = rival(j);
+    return f.sacri || f.manto
+      ? 'No tienes ninguna mascota'
+      : r.manto && r.aliados.length
+        ? 'Sus mascotas están protegidas este turno'
+        : r.aliados.length
+          ? 'Sus mascotas ya están envenenadas'
+          : 'El rival no tiene mascotas';
+  };
+async function hiere(r, a, n, col = '#ff8a7a') {
+  a.pv -= n;
+  S.imp(n);
+  if (!SIM) {
+    const e = medalla(a),
+      q = blancoDe(a, r.i);
+    if (q) {
+      fx.burst(q.x, q.y, ['#fff', col, colorDe(a.id)], 60, 420);
+      fx.anillo(q.x, q.y, '#fff', 130);
+      flota(q.x, q.y + 100, '−' + n, col === '#ff8a7a' ? '#ff9a8c' : '#a8ff9a');
+      e.animate(
+        [
+          { transform: 'none' },
+          { transform: 'translate(-14px,5px) rotate(-14deg) scale(1.2)' },
+          { transform: 'translate(11px,-3px) rotate(9deg)' },
+          { transform: 'none' },
+        ],
+        { duration: 460 },
+      );
+    }
+  }
+  await W(520);
+  if (a.pv <= 0) {
+    medalla(a)?.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translateY(150px) rotate(70deg) scale(.4)', opacity: 0 },
+      ],
+      { duration: 520, easing: 'ease-in', fill: 'forwards' },
+    );
+    di(r.hum ? `Tu ${D[a.id].n} ha caído` : `Su ${D[a.id].n} ha caído`, '#d9c9ff', 'pata');
+    await W(480);
+    deja_(r, a);
+  }
+  pinta();
+  await W(200);
+}
+/* a todas a la vez: la de Guardia se lleva también lo de las demás mientras aguante */
+async function onda_(j, n) {
+  const r = rival(j);
+  if (!r.aliados.length) return;
+  if (r.manto) {
+    di(r.hum ? 'Tus mascotas están protegidas' : 'Sus mascotas están protegidas', '#dfeaf2', 'manto');
+    await W(500);
+    return;
+  }
+  const D_ = new Map(),
+    pv = new Map(r.aliados.map((a) => [a, a.pv]));
+  for (const a of r.aliados) {
+    const g = r.aliados.find((x) => D[x.id].guardia && pv.get(x) > 0) || a;
+    pv.set(g, pv.get(g) - n);
+    D_.set(g, (D_.get(g) || 0) + n);
+  }
+  if (guardian(r) && r.aliados.length > 1) di(`${D[guardian(r).id].n} protege a las demás`, '#ffd98a', 'guardia');
+  await Promise.all([...D_].map(([a, k]) => hiere(r, a, k, '#ffb35c')));
+}
+async function envenena(j, L) {
+  const r = rival(j);
+  for (const a of L) {
+    a.vn = 1;
+    const q = SIM ? null : blancoDe(a, r.i);
+    if (q) {
+      fx.burst(q.x, q.y, ['#6df06a', '#d8ff9a', '#1f8a2a'], 50, 320);
+      fx.anillo(q.x, q.y, '#6df06a', 120);
+    }
+  }
+  S.sombra();
+  pinta();
+  di(
+    L.length > 1
+      ? `${r.hum ? 'Tus' : 'Sus'} mascotas están envenenadas: pierden 1 cada turno`
+      : `${r.hum ? 'Tu' : 'Su'} ${D[L[0].id].n} se envenena: pierde 1 cada turno`,
+    '#a8ff9a',
+    'veneno',
+  );
+  await W(600);
+}
+/* un hechizo que se vuelve contra quien lo lanza */
+async function vuelve_(j, n, h, nom) {
+  const r = rival(j);
+  if (!SIM) {
+    voz(j.i, nom);
+    S3.mags[j.i].falla = 'para';
+    const m = S3.magos[r.i],
+      id = juego;
+    setTimeout(
+      () => {
+        if (id !== juego) return;
+        m.esc = 1;
+        m.para = true;
+        m.vel = 1.1;
+        m.vel2 = 0;
+        m.haz('escudo');
+        S.escudo();
+        setTimeout(() => (m.esc = 0), 700);
+      },
+      Math.max(0, ((sale(j.i, h) + IMPACTO[h]) / RIT(j.i)) * 1000 - 380),
+    );
+  }
+  await hechiza(j.i, h);
+  if (!SIM) {
+    S3.mags[j.i].falla = null;
+    S3.magos[r.i].esc = 0;
+  }
+  di(j.hum ? `¡${nom} se vuelve contra ti!` : `¡${nom} se vuelve contra el rival!`, '#ff9fe0', 'ojo');
+  S.combo();
+  if (!SIM) S3.mags[r.i].falla = j.esc >= n ? 'para' : null;
+  await hechiza(r.i, h, 1.5);
+  if (!SIM) S3.mags[r.i].falla = null;
+  await dana(r, n, false, false, true);
+  return 'falla';
+}
+/* la carta guardada: si es un escudo (o Retorno), se puede usar en el turno del otro cuando te atacan. El Escudo de Mascotas salva a la que te van a pegar */
+async function defiende(r, n, nom, o, a) {
   const c = r.guarda,
-    d = D[c.id];
-  if (d.k !== 'esc' || r.esq || n <= 0 || !(await cerebro(r).defiende(r, c, n, nom, o))) return;
+    d = D[c.id],
+    ret = d.fx.mald === 'retorno',
+    man = !!d.fx.manto;
+  if (
+    n <= 0 ||
+    !(ret || (man ? !!a || (!!o.onda && r.aliados.length) : d.k === 'esc' && !a)) ||
+    (r.esq && !a && !man) ||
+    (r.sinesc && d.fx.escudo && !d.fx.esquiva) ||
+    !(await cerebro(r).defiende(r, c, n, nom, o, a))
+  )
+    return;
   r.guarda = null;
   G.focoDe = r.i;
   G.foco = c;
   S.rara('r');
   pinta();
-  di(r.hum ? 'Te defiendes con tu carta guardada' : 'El rival se defiende con su carta guardada', '#bfe6ff', 'escudo');
+  di(
+    ret
+      ? r.hum
+        ? 'Le devuelves el hechizo'
+        : 'El rival te devuelve el hechizo'
+      : r.hum
+        ? 'Te defiendes con tu carta guardada'
+        : 'El rival se defiende con su carta guardada',
+    ret ? '#ff9fe0' : '#bfe6ff',
+    ret ? 'ojo' : 'escudo',
+  );
   await W(850);
   G.foco = null;
   pinta();
+  if (ret) {
+    r.desc.push(c);
+    return 'vuelve';
+  }
   const f = { ...d.fx };
   if (hayCombo(r, c.id)) for (const k in d.extra) f[k] = (f[k] || 0) + d.extra[k];
   await efectos(r, f, c);
@@ -1036,8 +1226,26 @@ async function ataca(j, n, h, nom, o = {}) {
     di(j.hum ? 'Maldición: tu hechizo pega 2 menos' : 'Maldición: su hechizo pega 2 menos', '#ff9fe0', 'ojo');
   }
   if (!o.defi) n += don(j, 'oscu');
-  const a = r.aliados.length && !o.defi ? await cerebro(j).blanco(j, n) : null;
-  /* los élite y el definitivo se dibujan, pero solo contra el rival: contra un aliado salen sin más */ if (o.fig && !a) {
+  let vu = !!j.retorno && !o.defi;
+  if (vu) j.retorno = 0;
+  if (o.solo && !vu && (r.manto || !r.aliados.length)) return;
+  let a =
+    vu || o.defi || o.onda || r.manto || !r.aliados.length
+      ? null
+      : o.solo && r.aliados.length === 1
+        ? r.aliados[0]
+        : await cerebro(j).blanco(j, n, o.solo);
+  if (o.solo && !a && !vu) a = r.aliados[0];
+  if (a) {
+    const g = guardian(r);
+    if (g && g !== a) {
+      di(`${D[g.id].n} se pone delante de ${D[a.id].n}`, '#ffd98a', 'guardia');
+      medalla(g)?.animate([{ scale: 1 }, { scale: 1.5 }, { scale: 1 }], { duration: 600, easing: 'ease-out' });
+      a = g;
+      await W(500);
+    }
+  }
+  /* los élite y el definitivo se dibujan, pero solo contra el rival: contra un aliado salen sin más */ if (o.fig && !a && !vu) {
     const q = await traza_(j, o.fig, nom, o.defi ? j.casa : null);
     /* perfecto: la mitad de las veces quita 1 más. Mal o sin dibujar: puede fallar */ if (q === 'perf' && azar() < TRAZO_P.mas) {
       n++;
@@ -1079,7 +1287,29 @@ async function ataca(j, n, h, nom, o = {}) {
       avisa(j, v, '+1 y atraviesa el escudo');
     }
   }
-  if (!a && !o.defi && r.guarda) await defiende(r, n, nom, o);
+  if (!vu && !o.defi && r.guarda && (await defiende(r, n, nom, o, a)) === 'vuelve') vu = true;
+  if (vu) {
+    const q = await vuelve_(j, n, h, nom);
+    if (!G.ronda_fin) await varaTras(j);
+    return q;
+  }
+  if (a && r.manto) {
+    di(r.hum ? 'Tus mascotas están protegidas' : 'Sus mascotas están protegidas', '#dfeaf2', 'manto');
+    if (!SIM) {
+      S3.mags[j.i].blanco = blancoDe(a, r.i);
+      voz(j.i, nom);
+    }
+    await hechiza(j.i, h);
+    if (!SIM) {
+      S3.mags[j.i].blanco = null;
+      const q = blancoDe(a, r.i);
+      if (q) fx.anillo(q.x, q.y, '#dfeaf2', 150);
+      S.bloqueo();
+    }
+    await W(500);
+    await varaTras(j);
+    return;
+  }
   /* si no va a quitar lo que pone en la carta, se dice por qué */ if (!SIM) {
     const P = [...por];
     let q = n;
@@ -1163,50 +1393,13 @@ async function ataca(j, n, h, nom, o = {}) {
   }
   setTimeout(() => $('#stage').classList.remove('noche'), 900);
   if (a) {
-    a.pv -= n;
-    S.imp(n);
-    if (!SIM) {
-      const e = $(`.med[data-u="${a.u}"]`),
-        q = blancoDe(a, r.i);
-      if (q) {
-        fx.burst(q.x, q.y, ['#fff', '#ff8a7a', colorDe(a.id)], 60, 420);
-        fx.anillo(q.x, q.y, '#fff', 130);
-        flota(q.x, q.y + 100, '−' + n, '#ff9a8c');
-        e.animate(
-          [
-            { transform: 'none' },
-            { transform: 'translate(-14px,5px) rotate(-14deg) scale(1.2)' },
-            { transform: 'translate(11px,-3px) rotate(9deg)' },
-            { transform: 'none' },
-          ],
-          { duration: 460 },
-        );
-      }
-    }
-    await W(520);
-    if (a.pv <= 0) {
-      if (!SIM) {
-        const e = $(`.med[data-u="${a.u}"]`);
-        e?.animate(
-          [
-            { transform: 'none', opacity: 1 },
-            { transform: 'translateY(150px) rotate(70deg) scale(.4)', opacity: 0 },
-          ],
-          { duration: 520, easing: 'ease-in', fill: 'forwards' },
-        );
-      }
-      di(r.hum ? `Han derribado a tu ${D[a.id].n}` : `Has derribado a su ${D[a.id].n}`, '#d9c9ff', 'pata');
-      await W(480);
-      r.aliados.splice(r.aliados.indexOf(a), 1);
-      a.pv = D[a.id].pv;
-      r.desc.push(a);
-    }
-    pinta();
-    await W(380);
+    await hiere(r, a, n);
+    await W(180);
     await varaTras(j);
     return;
   }
   await dana(j, n, o.rompe, o.atra, true);
+  if (o.onda && !G.ronda_fin) await onda_(j, o.onda);
   if (!o.defi && !G.ronda_fin) await varaTras(j);
   if (cine && !G.ronda_fin) {
     await W(500);
@@ -1226,9 +1419,8 @@ async function varaTras(j) {
     if (k) S.vida();
     avisa(j, v, k ? `+${k} de vida` : 'no había nada que curar');
   } else if ((v = vara(j, 'escudo'))) {
-    j.esc = Math.min(ESMAX, j.esc + v.v);
-    S.escudo();
     avisa(j, v, `+${v.v} de escudo`);
+    await masEsc(j, v.v);
   } else if ((v = vara(j, 'carta'))) {
     avisa(j, v, '+1 carta');
     await roba(j, v.v);
@@ -1286,18 +1478,139 @@ async function maldice(j, n, cual, anima, por) {
     await W(550);
   }
 }
+async function masEsc(j, n) {
+  if (j.sinesc) {
+    di(j.hum ? 'Maldición: no te puedes poner escudo' : 'Maldición: el rival no se puede poner escudo', '#ff9fe0', 'ojo');
+    await W(450);
+    return;
+  }
+  j.esc = Math.min(ESMAX, j.esc + n);
+  S.escudo();
+  flota(...enc(j), `+${n} ${ic('escudo')}`, '#bfe6ff');
+  pinta();
+  await W(300);
+}
 async function efectos(j, f, c, ali) {
   const d = c && D[c.id];
   if (f.elige) {
     const o = f.elige[await cerebro(j).elige(f.elige, j, c)];
     f = { ...f, ...o };
   }
+  if (f.sacri) {
+    const a = j.aliados.length < 2 ? j.aliados[0] : await cerebro(j).ofrece(j, c);
+    if (a) {
+      const n = OFRENDA(a.id);
+      if (!SIM) {
+        const q = blancoDe(a, j.i);
+        if (q) {
+          fx.burst(q.x, q.y, ['#ffb35c', '#fff', '#b98cff'], 90, 520);
+          estela((u) => ({ x: lerp(q.x, CUERPO(j.i).x, u), y: lerp(q.y, CUERPO(j.i).y, u) - Math.sin(u * 3.14) * 60 }), 620, '#ffb35c', 18);
+        }
+        medalla(a)?.animate(
+          [
+            { opacity: 1, scale: 1 },
+            { opacity: 0, scale: 1.8 },
+          ],
+          { duration: 480, fill: 'forwards' },
+        );
+      }
+      S.sombra();
+      di(j.hum ? `Sacrificas a tu ${D[a.id].n}` : `El rival sacrifica a su ${D[a.id].n}`, '#ffc98a', 'pata');
+      await W(560);
+      deja_(j, a);
+      pinta();
+      if (!SIM) await hechiza(j.i, HZ[c.id], 1.3);
+      await masEsc(j, n + don(j, 'clar'));
+    }
+  }
+  if (f.bestia && (await ataca(j, f.bestia, HZ[c.id], d.n, { solo: 1 })) === 'falla') return;
+  if (f.veneno) {
+    const r = rival(j);
+    if (j.retorno) {
+      j.retorno = 0;
+      di(j.hum ? `¡${d.n} se vuelve contra ti!` : `¡${d.n} se vuelve contra el rival!`, '#ff9fe0', 'ojo');
+      await hechiza(j.i, 'vahido', 1.3);
+      if (j.aliados.length) await envenena(r, j.aliados.slice());
+    } else if (r.aliados.length && !r.manto) {
+      const g = guardian(r),
+        L = g ? [g] : r.aliados.filter((a) => !a.vn);
+      if (!SIM) S3.mags[j.i].blanco = blancoDe(L[0] || r.aliados[0], r.i);
+      await hechiza(j.i, HZ[c.id]);
+      if (!SIM) S3.mags[j.i].blanco = null;
+      if (L.length) await envenena(j, L);
+    }
+  }
   if (f.imp) {
     if (ali) {
       await dana(j, f.imp);
-    } else if ((await ataca(j, f.imp, HZ[c.id], d.n, dibujada(c.id) ? { fig: FIGURA(c.id) } : {})) === 'falla') return;
+    } else if ((await ataca(j, f.imp, HZ[c.id], d.n, { ...(dibujada(c.id) ? { fig: FIGURA(c.id) } : {}), onda: f.onda || 0 })) === 'falla') return;
   }
   if (G.ronda_fin) return;
+  if (f.onda && ali) await onda_(j, f.onda);
+  if (f.drena) {
+    const r = rival(j),
+      p = r.pos;
+    await dana(j, f.drena);
+    if (G.ronda_fin) return;
+    const k = r.pos - p;
+    if (k > 0 && j.pos && !j.helada) await cura(j, k, null);
+  }
+  if (f.muerde) {
+    const r = rival(j),
+      g = guardian(r),
+      L = (g ? [g] : r.aliados).filter((a) => !a.vn);
+    if (L.length && !r.manto) await envenena(j, [L[0]]);
+    else await dana(j, f.muerde);
+    if (G.ronda_fin) return;
+  }
+  if (f.mima) {
+    const L = j.aliados.filter((a) => a.vn || a.pv < D[a.id].pv);
+    for (const a of L) {
+      a.vn = 0;
+      a.pv = Math.min(D[a.id].pv, a.pv + f.mima);
+      const q = SIM ? null : blancoDe(a, j.i);
+      if (q) {
+        fx.anillo(q.x, q.y, '#6fe39a', 110);
+        flota(q.x, q.y + 100, '+' + f.mima, '#8ff5b5');
+      }
+    }
+    if (L.length) {
+      S.vida();
+      pinta();
+      await W(350);
+    }
+  }
+  if (f.robaesc) {
+    const r = rival(j),
+      k = Math.min(r.esc, f.robaesc);
+    if (k) {
+      r.esc -= k;
+      flota(...enc(r), `−${k} ${ic('escudo')}`, '#bfe6ff');
+      await masEsc(j, k);
+    }
+  }
+  if (f.quitaesc) {
+    const r = rival(j),
+      k = Math.min(r.esc, f.quitaesc);
+    await hechiza(j.i, 'vahido', 1.3);
+    r.esc -= k;
+    if (k) {
+      S.bloqueo();
+      flota(...enc(r), `${ic('escudo')} −${k}`, '#ff9fe0');
+      if (!SIM) fx.burst(...enc(r, 60), ['#7fd4ff', '#fff', '#ff96e2'], 70, 460);
+    }
+    di(k ? (r.hum ? `Te rompen ${k} de escudo` : `Le rompes ${k} de escudo`) : 'No tenía escudo que romper', '#ff9fe0', 'ojo');
+    pinta();
+    await W(500);
+  }
+  if (f.manto) {
+    j.manto = 1;
+    (j.porq ??= {}).manto = c?.id;
+    if (!SIM) await hechiza(j.i, HZ[c.id], 1.3);
+    di(j.hum ? 'Tus mascotas están a salvo hasta tu próximo turno' : 'Sus mascotas están a salvo hasta su próximo turno', '#dfeaf2', 'manto');
+    pinta();
+    await W(350);
+  }
   if (f.poder) {
     j.poder += f.poder;
     (j.porq ??= {}).poder = c?.id;
@@ -1335,12 +1648,15 @@ async function efectos(j, f, c, ali) {
     const cu = f.vida && j.pos && !j.helada,
       n = cu || f.escudo ? don(j, 'clar') : 0;
     if (n) {
-      const k = cu && (!f.escudo || j.pos >= f.vida + n) ? 'vida' : 'escudo';
+      const k = cu && (!f.escudo || j.sinesc || j.pos >= f.vida + n) ? 'vida' : 'escudo';
       f[k] += n;
     }
   }
   if (f.vida) await cura(j, f.vida, ali || f.imp || f.escudo ? null : 'cura');
-  if (f.escudo) {
+  if (f.escudo && j.sinesc) {
+    di(j.hum ? 'Maldición: no te puedes poner escudo' : 'Maldición: el rival no se puede poner escudo', '#ff9fe0', 'ojo');
+    await W(450);
+  } else if (f.escudo) {
     j.esc = Math.min(ESMAX, j.esc + f.escudo);
     if (!ali && 'hec esc'.includes(d.k) && !f.imp) {
       await hechiza(j.i, d.k === 'esc' ? HZ[c.id] : HZ.guardia, 1.3);
@@ -1396,7 +1712,7 @@ async function quita(j) {
   await W(550);
 }
 async function juega(j, c) {
-  if (j.usos <= 0 || !j.mano.includes(c)) return;
+  if (j.usos <= 0 || !j.mano.includes(c) || !sirve(c, j)) return;
   if (j.hum) SALA.di('j', j.mano.indexOf(c));
   j.usos--;
   const d = D[c.id],
@@ -1430,6 +1746,7 @@ async function juega(j, c) {
       )[0];
       v.pv = D[v.id].pv;
       v.dur = D[v.id].dura || 0;
+      v.vn = 0;
       j.desc.push(v);
     }
     if (d.dura) c.dur = d.dura - 1;
@@ -1454,7 +1771,7 @@ function previa(i, m, b) {
     if (v.dataset.k === i + m) return;
   }
   const j = G.j[i],
-    mio = m === 'poder' || m === 'esq',
+    mio = m === 'poder' || m === 'esq' || m === 'manto',
     o = mio ? j : rival(j),
     q = j.porq?.[m],
     e = document.createElement('div');
@@ -1733,6 +2050,13 @@ async function partida() {
       for (const m of ms) await sufre(j, m);
       await reparte(j);
       await W(250);
+      /* el veneno hace lo suyo antes de que ayuden */ {
+        const L = j.aliados.filter((a) => a.vn);
+        if (L.length && !G.ronda_fin) {
+          di(j.hum ? 'El veneno daña a tus mascotas' : 'El veneno daña a sus mascotas', '#a8ff9a', 'veneno');
+          await Promise.all(L.map((a) => hiere(j, a, 1, '#6df06a')));
+        }
+      }
       for (const c of [...j.aliados])
         if (!G.ronda_fin && !j.eco) {
           if (!SIM)
@@ -1742,9 +2066,8 @@ async function partida() {
             });
           await efectos(j, D[c.id].fx, c, true);
           if (D[c.id].dura && --c.dur < 0) {
-            j.aliados.splice(j.aliados.indexOf(c), 1);
-            c.pv = D[c.id].pv;
-            j.desc.push(c);
+            if (!j.aliados.includes(c)) continue;
+            deja_(j, c);
             di(j.hum ? `Tu ${D[c.id].n} se marcha` : `Su ${D[c.id].n} se marcha`, '#d9c9ff', 'pata');
             pinta();
           }
@@ -1761,7 +2084,10 @@ async function partida() {
       if (G.fin) break;
       if (G.ronda_fin) {
         /* se baraja siempre en el mismo orden en los dos ordenadores */ for (const q of G.red && !G.red.host ? [G.j[1], G.j[0]] : G.j) {
-          q.aliados.forEach((c) => (c.pv = D[c.id].pv));
+          q.aliados.forEach((c) => {
+            c.pv = D[c.id].pv;
+            c.vn = 0;
+          });
           q.mazo = mezcla([...q.mazo, ...q.desc, ...q.aliados, ...q.mano, ...(q.guarda ? [q.guarda] : [])]);
           q.guarda = null;
           q.desc = [];
@@ -1827,52 +2153,92 @@ const vale = (f, j) =>
     0,
   );
 /* cuánto le vale una carta ahora mismo al ordenador, y cuánto le vale guardársela */
-const puntua = (c, j) => {
-  const d = D[c.id],
-    f = { ...d.fx, ...(d.fx.elige?.[0] || {}) },
-    r = rival(j),
-    falta = VIDA - j.pos,
-    H = j.mano.filter((x) => x !== c && D[x.id].fx.imp).map((x) => D[x.id].fx.imp),
-    mejor = Math.max(0, ...H);
-  if (hayCombo(j, c.id)) for (const k in d.extra) f[k] = (f[k] || 0) + (+d.extra[k] || 1);
-  let s = 0;
-  for (const [k, v] of Object.entries(f))
-    s +=
-      k === 'imp'
-        ? v * (r.pos + v >= VIDA ? 9 : 1.7)
-        : k === 'vida'
-          ? Math.min(v, j.pos) * (falta <= VIDA * 0.4 ? 1.7 : 0.75)
-          : k === 'escudo'
-            ? v * (falta <= VIDA * 0.4 ? 1 : 0.6)
-            : k === 'esquiva'
-              ? falta <= VIDA * 0.4
-                ? 3.6
-                : 2.2
-              : k === 'poder'
-                ? mejor && j.usos > 1
-                  ? v * 1.3
-                  : 0.2
-                : k === 'doble'
+const valM = (a) => 1.5 + OFRENDA(a.id) * 0.9 + a.pv * 0.3 - (a.vn ? 1.5 : 0),
+  puntua = (c, j) => {
+    if (!sirve(c, j)) return -99;
+    const d = D[c.id],
+      f = { ...d.fx, ...(d.fx.elige?.[0] || {}) },
+      r = rival(j),
+      falta = VIDA - j.pos,
+      H = j.mano.filter((x) => x !== c && D[x.id].fx.imp).map((x) => D[x.id].fx.imp),
+      mejor = Math.max(0, ...H);
+    if (hayCombo(j, c.id)) for (const k in d.extra) f[k] = (f[k] || 0) + (+d.extra[k] || 1);
+    let s = 0;
+    for (const [k, v] of Object.entries(f))
+      s +=
+        k === 'imp'
+          ? v * (r.pos + v >= VIDA ? 9 : 1.7)
+          : k === 'vida'
+            ? Math.min(v, j.pos) * (falta <= VIDA * 0.4 ? 1.7 : 0.75)
+            : k === 'escudo'
+              ? v * (falta <= VIDA * 0.4 ? 1 : 0.6)
+              : k === 'esquiva'
+                ? falta <= VIDA * 0.4
+                  ? 3.6
+                  : 2.2
+                : k === 'poder'
                   ? mejor && j.usos > 1
-                    ? (mejor + j.poder) * 1.6
+                    ? v * 1.3
                     : 0.2
-                  : k === 'luz'
-                    ? v * (G.vueltas < 10 ? 0.95 : 0.55)
-                    : k === 'hurta'
-                      ? Math.min(r.luz, v) * 1.1
-                      : k === 'roba'
-                        ? v * 2
-                        : k === 'mal' || k === 'mald'
-                          ? 2.1
-                          : k === 'quita'
-                            ? 1
-                            : 0;
-  if (d.k !== 'ali' && toDon(j, 'clar') && (f.escudo || (f.vida && j.pos))) s += DON.clar.n;
-  return d.k === 'ali' ? s * 2.3 + 1 : s;
-};
+                  : k === 'doble'
+                    ? mejor && j.usos > 1
+                      ? (mejor + j.poder) * 1.6
+                      : 0.2
+                    : k === 'luz'
+                      ? v * (G.vueltas < 10 ? 0.95 : 0.55)
+                      : k === 'hurta'
+                        ? Math.min(r.luz, v) * 1.1
+                        : k === 'roba'
+                          ? v * 2
+                          : k === 'mal' || k === 'mald'
+                            ? v === 'retorno'
+                              ? 2.9
+                              : v === 'sinesc'
+                                ? 1.7
+                                : 2.1
+                            : k === 'sacri'
+                              ? OFRENDA(peor_(j).id) * (falta <= VIDA * 0.4 ? 1.5 : 0.8) - valM(peor_(j)) * 0.7
+                              : k === 'bestia'
+                                ? Math.max(...r.aliados.map((a) => (a.pv <= v ? 1 : 0.5) * valM(a))) * 1.1
+                                : k === 'veneno'
+                                  ? r.aliados.filter((a) => !a.vn).length * 1.7
+                                  : k === 'onda'
+                                    ? r.manto
+                                      ? 0
+                                      : r.aliados.length * v * 0.9
+                                    : k === 'manto'
+                                      ? j.aliados.length * 0.8
+                                      : k === 'drena'
+                                        ? 2.6
+                                        : k === 'muerde'
+                                          ? 1.7
+                                          : k === 'robaesc'
+                                            ? 0.5 + Math.min(1, r.esc)
+                                            : k === 'quitaesc'
+                                              ? Math.min(r.esc, v) * 0.9
+                                              : k === 'mima'
+                                                ? j.aliados.length * 0.5
+                                                : k === 'quita'
+                                                  ? 1
+                                                  : 0;
+    if (d.k !== 'ali' && toDon(j, 'clar') && (f.escudo || (f.vida && j.pos))) s += DON.clar.n;
+    if (d.guardia) s += 1.8;
+    /* con Retorno encima, primero se gasta el hechizo más flojo */ if (j.retorno && d.k === 'hec' && (f.imp || f.bestia || f.veneno))
+      s = (f.imp || 1) <= Math.min(9, ...H) ? 1.2 : 0.1;
+    return d.k === 'ali' ? s * 2.3 + 1 : s;
+  },
+  peor_ = (j) => [...j.aliados].sort((a, b) => valM(a) - valM(b))[0];
 const reserva = (c, j) => {
   const d = D[c.id];
-  return d.k === 'esc' ? 7 + (d.fx.esquiva ? 2 : 0) : d.fx.doble ? 6 : (d.fx.imp || 0) * 1.6 + (d.fx.poder || 0) * 0.8 + (d.k === 'ali' ? 3 : 0);
+  return d.fx.mald === 'retorno'
+    ? 8.5
+    : d.fx.manto
+      ? 4
+      : d.k === 'esc'
+        ? 7 + (d.fx.esquiva ? 2 : 0)
+        : d.fx.doble
+          ? 6
+          : (d.fx.imp || 0) * 1.6 + (d.fx.poder || 0) * 0.8 + (d.k === 'ali' ? 3 : 0);
 };
 /* lo listo que es el rival: cuánto se equivoca al elegir cartas, cuánto compra y cómo dibuja (perfecto, mal) */ const DIFI = {
   ruido: [9, 5.5, 0],
@@ -1881,8 +2247,14 @@ const reserva = (c, j) => {
   flojo: [0.45, 0.25, 0.06],
 };
 const IA = {
-  async defiende(r, c, n) {
+  async ofrece(j) {
+    return peor_(j);
+  },
+  async defiende(r, c, n, nom, o, a) {
     const e = D[c.id].fx;
+    if (e.manto) return a ? a.pv <= n && Math.random() < [0.4, 0.7, 0.9][G.nivel] : r.aliados.length > 1;
+    if (a) return n >= 3 && Math.random() < 0.5;
+    if (e.mald) return r.pos + n >= VIDA || (n >= (G.nivel === 0 ? 3 : 2) && r.esc < n);
     return (
       r.pos + n >= VIDA || (G.nivel === 0 ? Math.random() < 0.5 : r.esc >= n ? false : e.esquiva ? n >= 3 || (r.pos > VIDA * 0.6 && n >= 2) : n >= 2)
     );
@@ -1896,9 +2268,15 @@ const IA = {
   /* responder con su definitivo: siempre si el golpe lo tumba */ async responde(r, q) {
     return r.pos + (q.fx.imp || 0) >= VIDA || Math.random() < [0.5, 0.75, 0.9][G.nivel];
   },
-  async blanco(j, n) {
-    const r = rival(j),
-      L = [...r.aliados].sort((a, b) => (D[b.id].coste || 1) - (D[a.id].coste || 1));
+  async blanco(j, n, solo) {
+    const r = rival(j);
+    if (solo) {
+      const g = guardian(r);
+      return g || [...r.aliados].sort((a, b) => (b.pv <= n) - (a.pv <= n) || valM(b) - valM(a))[0];
+    }
+    const g_ = guardian(r);
+    if (g_ && r.pos + n < VIDA && g_.pv > n) return null;
+    const L = [...r.aliados].sort((a, b) => (D[b.id].coste || 1) - (D[a.id].coste || 1));
     if (r.perd >= TOPE) return L[0];
     if (r.pos + n >= VIDA) return null;
     const k = L.find((a) => a.pv <= n && (a.id !== r.fam || G.vueltas > 4));
@@ -1908,14 +2286,17 @@ const IA = {
   async turno(j) {
     let n = 0;
     const r = rival(j);
-    while (j.mano.length && j.usos > 0 && n++ < 40 && !G.ronda_fin) {
+    while (j.mano.some((c) => sirve(c, j)) && j.usos > 0 && n++ < 40 && !G.ronda_fin) {
       if (!j.usado && j.carga >= CARGA && !r.perd && (r.pos >= VIDA * 0.3 || Math.random() < 0.3)) {
         await definitivo(j);
         continue;
       }
       const ruido = DIFI.ruido[G.nivel] * (G.suave ? 1.7 : 1),
         P = new Map(j.mano.map((c) => [c, puntua(c, j) + Math.random() * ruido])),
-        T = [...j.mano].sort((a, b) => P.get(b) - P.get(a)).slice(0, j.usos);
+        T = j.mano
+          .filter((c) => sirve(c, j))
+          .sort((a, b) => P.get(b) - P.get(a))
+          .slice(0, j.usos);
       await juega(j, G.nivel === 0 ? T[rnd(T.length)] : T.sort((a, b) => orden(b, j) - orden(a, j))[0]);
     }
     if (G.fin || G.ronda_fin) return;
@@ -1991,20 +2372,38 @@ const YO = {
       o.querySelector('[data-s]').onclick = () => fin(true);
       o.querySelector('[data-n]').onclick = () => fin(false);
     }),
-  blanco: () =>
+  blanco: (j, n, solo) =>
     new Promise((r) => {
+      G.solo = !!solo;
       G.elige = (a) => {
+        if (solo && !a) return;
         G.elige = null;
+        G.solo = false;
         pinta();
         r(a);
       };
       pinta();
     }),
-  defiende: (r, c, n, nom, o) =>
+  ofrece: (j, c) =>
+    new Promise((r) => {
+      const o = capaOv(
+        `<h2>¿A quién sacrificas?</h2><p>Se va y te deja su fuerza en forma de escudo.</p><div class="opts ofre_">${j.aliados.map((a, i) => `<button class="opt" data-i="${i}" style="--c:${colorDe(a.id)}"><i>${retrato(a.id)}</i><b>${D[a.id].n}</b><span>+${OFRENDA(a.id)} ${ic('escudo')}</span></button>`).join('')}</div>`,
+      );
+      o.querySelectorAll('.opt').forEach(
+        (b) =>
+          (b.onclick = () => {
+            S.carta();
+            o.remove();
+            r(j.aliados[+b.dataset.i]);
+          }),
+      );
+    }),
+  defiende: (r, c, n, nom, o, a) =>
     new Promise((ok) => {
       S.turno();
-      const v = capaOv(
-          `<div class="pan defp"><h2>${G.amigo ? limpio(r.nom) + ', te' : 'Te'} lanzan ${nom}</h2><p>Te quitaría <b>${n}</b>${o.atra ? '. Trazo perfecto: atraviesa los escudos' : ''}${r.esc && !o.atra ? `. Ya tienes ${r.esc} de escudo` : ''}</p>${estatica(c.id)}<div class="opts"><button class="btn pri">Defenderme</button><button class="btn">Aguantar y guardarla</button></div></div>`,
+      const ret = D[c.id].fx.mald === 'retorno',
+        v = capaOv(
+          `<div class="pan defp"><h2>${G.amigo ? limpio(r.nom) + ', te' : 'Te'} lanzan ${nom}</h2><p>${a ? `Va contra tu ${D[a.id].n}: le quitaría` : 'Te quitaría'} <b>${n}</b>${o.atra ? '. Trazo perfecto: atraviesa los escudos' : ''}${ret ? '. Puedes devolvérselo' : ''}${r.esc && !a && !o.atra ? `. Ya tienes ${r.esc} de escudo` : ''}</p>${estatica(c.id)}<div class="opts"><button class="btn pri">${ret ? '¡Devolver el hechizo!' : a || D[c.id].fx.manto ? 'Proteger a mis mascotas' : 'Defenderme'}</button><button class="btn">Aguantar y guardarla</button></div></div>`,
         ),
         b = v.querySelectorAll('.opts .btn'),
         z = (x) => () => {
@@ -2121,7 +2520,10 @@ function pulsa(c) {
     return;
   }
   if (j.mano.includes(c)) {
-    if (j.usos > 0) accion(() => juega(j, c));
+    if (j.usos > 0 && !sirve(c, j)) {
+      flota(800, 560, noSirve(c, j), '#ffd9f4');
+      S.mal();
+    } else if (j.usos > 0) accion(() => juega(j, c));
     else S.mal();
   } else if (G.tienda) {
     if (compras(j).includes(c)) accion(() => compra(j, c));
