@@ -727,3 +727,6 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 .movil #dibujo h2{font-size:70px}.movil #dibujo p{margin-top:26px;font-size:33px}
 .movil #cole{grid-template-columns:390px minmax(0,1fr)}.movil #cole .tipos{overflow:auto;scrollbar-width:none;touch-action:pan-x}.movil.justo.comprando #defi{top:736px}.movil.justo #btns{width:216px}.movil.justo #btns .btn{font-size:27px}.movil.justo.comprando #btns .btn{font-size:34px}
 .movil.justo.comprando #btns{width:800px}
+/* al entrar en una tienda o acercarse a algo, se quita todo lo que flota encima: la cámara avanza sobre la escena limpia (manda también cuando se ha llegado con el viaje) */
+#mercado.abre_ .tmer,#mercado.abre_>.vol_,#mercado.abre_>.bol_,#mercado.abre_ .guia_,#castillo.cerca>.tmer,#castillo.cerca>.vol_,#castillo.cerca .guia_,#castillo.enmis_>.tmer,#castillo.enmis_>.vol_,#castillo.enmis_ .guia_,#castillo.ennot_>.tmer,#castillo.ennot_>.vol_,#castillo.ennot_ .guia_{opacity:0!important;pointer-events:none;transition:opacity .28s!important}
+#stage:has(#mercado.abre_) #tools{opacity:0;pointer-events:none;transition:opacity .28s}
