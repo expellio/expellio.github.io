@@ -868,6 +868,44 @@ async function dibujaCalle(c) {
   }
   return capas;
 }
+/* para acercarse, toda la calle se junta en una sola imagen (menos la puerta, que se está abriendo): así la tarjeta gráfica mueve una capa y no cuarenta */
+function unaSola_(s, k) {
+  try {
+    const E = s.querySelector('.esc_'),
+      L = [...E.querySelectorAll('canvas')].filter((c) => c.width && !(c.classList.contains('z_' + k) && /\b(hu_|pu_|sa_)\b/.test(c.className)));
+    if (!L.length) return;
+    const q = Math.min(2, Math.max(...L.map((c) => c.width / c.offsetWidth || 0))),
+      B = document.createElement('canvas');
+    B.width = Math.round(1640 * q);
+    B.height = Math.round(923 * q);
+    const x = B.getContext('2d');
+    x.fillStyle = '#020108';
+    x.fillRect(0, 0, B.width, B.height);
+    for (const c of L) {
+      const z = getComputedStyle(c);
+      x.globalAlpha = +z.opacity;
+      if (x.globalAlpha < 0.004) continue;
+      x.save();
+      x.scale(q, q);
+      const w = c.offsetWidth,
+        h = c.offsetHeight;
+      x.translate(c.offsetLeft + w / 2, c.offsetTop + h / 2);
+      if (z.transform !== 'none') {
+        const m = new DOMMatrix(z.transform);
+        x.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+      }
+      x.drawImage(c, -w / 2, -h / 2, w, h);
+      x.restore();
+    }
+    B.style.cssText = 'left:0;top:0;width:1640px;height:923px';
+    B.className = 'todo_';
+    E.prepend(B);
+    L.forEach((c) => (c.style.display = 'none'));
+    s.querySelectorAll('.mundo_ s').forEach((e) => e.remove());
+  } catch (e) {
+    console.warn(e);
+  }
+}
 /* volando = la cámara viene desde el menú: la calle aparece al fondo sin cortar lo que hay */
 function mercado(volando) {
   if (!volando) {
@@ -983,6 +1021,7 @@ function mercado(volando) {
       () => {
         if (id !== juego) return;
         SONP.pasos();
+        if (!quieto) unaSola_(s, t.k);
         if (!quieto)
           M.animate(
             [

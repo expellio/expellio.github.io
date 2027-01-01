@@ -225,7 +225,7 @@ function abreMazo(fin) {
   o.querySelector('.paq').focus({ preventScroll: true });
 }
 /* todas las cartas: se filtran por tipo y por rareza. Los hechizos y aliados van a tu mazo; el resto sale en la tienda del duelo */
-const FNAI = { tipo: '', rar: '', mias: false };
+const FNAI = { tipo: '', rar: '', mias: false, nue: false };
 function catalogo() {
   limpia();
   const vest = vestuario();
@@ -253,11 +253,13 @@ function catalogo() {
     O = 'crel',
     lista = () =>
       COLECC.filter(
-        (k) => D[k].k !== 'ali' && (FNAI.mias || !tengo(k)) && (!FNAI.tipo || D[k].k === FNAI.tipo) && (!FNAI.rar || D[k].r === FNAI.rar),
-      ).sort(
-        (a, b) =>
-          RECIEN.includes(b) - RECIEN.includes(a) || O.indexOf(D[a].r) - O.indexOf(D[b].r) || D[a].k.localeCompare(D[b].k) || D[a].coste - D[b].coste,
-      );
+        (k) =>
+          D[k].k !== 'ali' &&
+          (!FNAI.nue || RECIEN.includes(k)) &&
+          (FNAI.mias || FNAI.nue || !tengo(k)) &&
+          (!FNAI.tipo || D[k].k === FNAI.tipo) &&
+          (!FNAI.rar || D[k].r === FNAI.rar),
+      ).sort((a, b) => O.indexOf(D[a].r) - O.indexOf(D[b].r) || D[a].k.localeCompare(D[b].k) || D[a].coste - D[b].coste);
   const grande = (anima) => {
     const X = q('.ex_');
     X.innerHTML = toca ? `<div class="cgr_">${cartaCol(toca)}</div>` : '<div class="maz_"><i></i><i></i><b>' + INSIG_() + '</b></div>';
@@ -295,7 +297,8 @@ function catalogo() {
     q('.fra_').innerHTML =
       Object.entries(RAR)
         .map(([k, r]) => `<button data-r="${k}" aria-pressed="${FNAI.rar === k}" style="--c:${KR[k]}">${r.n}</button>`)
-        .join('') + `<button data-m aria-pressed="${FNAI.mias}">Ver también las mías</button>`;
+        .join('') +
+      `<button data-nu aria-pressed="${FNAI.nue}" style="--c:#ffe08a">Nuevas</button><button data-m aria-pressed="${FNAI.mias}">Ver también las mías</button>`;
     const L = lista(),
       y = q('.rejc_').scrollTop;
     q('.rejc_').innerHTML = L.length
@@ -327,9 +330,10 @@ function catalogo() {
       coleccion();
       return;
     }
-    if ('t' in d || 'r' in d || 'm' in d) {
+    if ('t' in d || 'r' in d || 'm' in d || 'nu' in d) {
       S.carta();
-      if ('t' in d) FNAI.tipo = d.t;
+      if ('nu' in d) FNAI.nue = !FNAI.nue;
+      else if ('t' in d) FNAI.tipo = d.t;
       else if ('r' in d) FNAI.rar = FNAI.rar === d.r ? '' : d.r;
       else FNAI.mias = !FNAI.mias;
       pinta();

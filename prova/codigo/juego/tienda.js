@@ -138,6 +138,7 @@ const SONT = {
     },
   },
 };
+/* por nivel y, dentro de cada nivel, por precio */ const orden_ = (L) => [...L].sort((a, b) => pideN(a[0]) - pideN(b[0]) || a[2] - b[2]);
 function tienda(cual) {
   if (cual === 'varitas' && !conVarita()) return eleccion();
   limpia();
@@ -181,12 +182,14 @@ function tienda(cual) {
     if (V.length > 1)
       q('.tpe_').innerHTML = V.map((g) => `<button role="tab" aria-selected="${g.k === pes}" data-p="${g.k}">${g.t}</button>`).join('');
     const g = V.find((x) => x.k === pes);
-    q('#ops').innerHTML = `<div class="art_ ${es ? 'esc4' : va ? 'var9' : ''}">${g.L.map(([id, n, pre]) => {
-      const mio = tengoO(id),
-        cie = es && etapa() < 3 && id !== 'escoba_1',
-        pu = mio && (es ? yo.escoba === +id.split('_')[1] : llevas(yo, id));
-      return `<button class="op ar_ ${mio ? 'mia' : ''} ${cie ? 'cie_' : ''}" data-id="${id}" aria-pressed="${toca === id}" ${cie ? 'disabled' : ''}><img alt="" src="${mini(id, yo.tinta)}"><b>${n}</b>${va ? ((v) => `<small><em>${CADA(v)}</em> ${v.t}</small>`)(VARITAS[id.split('_')[1] - 1]) : ''}<span class="pre ${!mio && BOL.m < pre && !cie ? 'no' : ''}">${cie ? CANDADO + 'Más adelante' : !mio && !abierto_(id) ? CANDADO + 'Nivel ' + pideN(id) : mio ? (pu ? (una ? 'La tuya' : 'Puesto') : una ? 'La tienes' : 'Lo tienes') : mon_(pre)}</span></button>`;
-    }).join('')}</div>`;
+    q('#ops').innerHTML = `<div class="art_ ${es ? 'esc4' : va ? 'var9' : ''}">${orden_(g.L)
+      .map(([id, n, pre]) => {
+        const mio = tengoO(id),
+          cie = es && etapa() < 3 && id !== 'escoba_1',
+          pu = mio && (es ? yo.escoba === +id.split('_')[1] : llevas(yo, id));
+        return `<button class="op ar_ ${mio ? 'mia' : ''} ${cie ? 'cie_' : ''}" data-id="${id}" aria-pressed="${toca === id}" ${cie ? 'disabled' : ''}><img alt="" src="${mini(id, yo.tinta)}"><b>${n}</b>${va ? ((v) => `<small><em>${CADA(v)}</em> ${v.t}</small>`)(VARITAS[id.split('_')[1] - 1]) : ''}<span class="pre ${!mio && BOL.m < pre && !cie ? 'no' : ''}">${cie ? CANDADO + 'Más adelante' : !mio && !abierto_(id) ? CANDADO + 'Nivel ' + pideN(id) : mio ? (pu ? (una ? 'La tuya' : 'Puesto') : una ? 'La tienes' : 'Lo tienes') : mon_(pre)}</span></button>`;
+      })
+      .join('')}</div>`;
     caja();
   };
   const caja = () => {
@@ -338,11 +341,14 @@ function pocimas() {
     F = q('.fras_'),
     I = F.querySelector('img');
   const pinta = () => {
-    q('#ops').innerHTML = `<div class="art_ poc5">${POCIONES.map(([f, n, c, p, nv], i) => {
-      const k = tienePo(f),
-        ab = nivelJ() >= nv;
-      return `<button class="op ar_ ${ab ? '' : 'cie_'}" data-i="${i}" aria-pressed="${i === toca}" style="--p:${c}"><img alt="" src="${window.FONDO[f]}"><b>${n}</b><span class="pre ${ab && k < TOPEP && BOL.m < p ? 'no' : ''}">${!ab && !k ? CANDADO + 'Nivel ' + nv : k >= TOPEP ? 'Tienes 4' : mon_(p)}</span>${k ? `<em class="cuan_">${k}</em>` : ''}</button>`;
-    }).join('')}</div>`;
+    q('#ops').innerHTML = `<div class="art_ poc5">${POCIONES.map((P, i) => [...P, i])
+      .sort((a, b) => a[4] - b[4] || a[3] - b[3])
+      .map(([f, n, c, p, nv, , i]) => {
+        const k = tienePo(f),
+          ab = nivelJ() >= nv;
+        return `<button class="op ar_ ${ab ? '' : 'cie_'}" data-i="${i}" aria-pressed="${i === toca}" style="--p:${c}"><img alt="" src="${window.FONDO[f]}"><b>${n}</b><span class="pre ${ab && k < TOPEP && BOL.m < p ? 'no' : ''}">${!ab && !k ? CANDADO + 'Nivel ' + nv : k >= TOPEP ? 'Tienes 4' : mon_(p)}</span>${k ? `<em class="cuan_">${k}</em>` : ''}</button>`;
+      })
+      .join('')}</div>`;
     const [f, n, c, p, nv, t] = POCIONES[toca],
       k = tienePo(f);
     q('.caja_').innerHTML =

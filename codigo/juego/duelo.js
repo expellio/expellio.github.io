@@ -914,12 +914,26 @@ const vara = (j, e) => {
     const v = VARITAS[j.mago?.varita];
     return v && v.e === e && j.salta ? v : null;
   },
+  /* la varita acaba de soltar su poder: su línea, bajo el nombre, crece, brilla y dice lo que ha hecho */ placaV_ = (j, v, t) => {
+    if (SIM) return;
+    const e = $('#w' + j.i + ' .var_'),
+      sp = e?.querySelector('span');
+    if (!e) return;
+    clearTimeout(e.t_);
+    e.classList.remove('salta_');
+    e.offsetWidth;
+    sp.innerHTML = `<small>Efecto de ${j.hum ? 'tu' : 'su'} varita</small><b>${ic(v.i)}${t}</b>`;
+    e.classList.add('salta_');
+    e.t_ = setTimeout(() => {
+      e.classList.remove('salta_');
+      sp.textContent = efV_(v);
+    }, 3000);
+  },
+  efV_ = (v) => `${CADA(v)} ${v.t}`,
   avisa = (j, v, t) => {
-    di(`${j.hum ? 'Tu varita' : 'La varita del rival'}: ${t}`, '#e3ccff', 'varita');
+    placaV_(j, v, t);
     if (!SIM) {
       S.combo();
-      const e = $('#w' + j.i + ' .var_');
-      e?.animate([{ transform: 'none' }, { transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 700 });
     }
     if (!SIM && S3.magos[j.i]) S3.magos[j.i].brillo = 5;
   },

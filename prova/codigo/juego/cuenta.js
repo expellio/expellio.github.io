@@ -24,6 +24,8 @@ const CUENTA = {
       col: COL.v,
       magos: sel.p,
       mazos: COL.maz,
+      mz: COL.mz,
+      ac: COL.ac,
       cartas: COL.c,
       sobres: COL.sob,
       estadisticas: EST,
@@ -46,7 +48,7 @@ const CUENTA = {
     EXPE = Math.max(0, c.exp | 0);
     mem.set('notas', String(c.notas | 0));
     sel.p = [perfil(0), perfil(1)];
-    Object.assign(COL, saneaCol({ v: c.col, nom: c.nom, maz: c.mazos, c: c.cartas || {}, sob: c.sobres ?? 3 }));
+    Object.assign(COL, saneaCol({ v: c.col, nom: c.nom, maz: c.mazos, mz: c.mz, ac: c.ac, c: c.cartas || {}, sob: c.sobres ?? 3 }));
     Object.assign(EST, EST0(), c.estadisticas);
     if (c.nom !== 2) EST.usos = renombra(EST.usos);
     this.guarda();

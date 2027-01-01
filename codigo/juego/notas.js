@@ -1,6 +1,17 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 17,
+    f: '1 de enero de 2027',
+    t: 'Tus mazos',
+    L: [
+      'Guarda hasta 6 mazos con su nombre, en tu Perfil, en «Cartas y mazo»',
+      '5 mazos recomendados para empezar: si te falta alguna carta, puedes jugar igual',
+      'Las tiendas están ordenadas por nivel y por precio',
+      'En el duelo, tu varita está bajo tu nombre con lo que hace. Cuando lanza su poder, se ilumina',
+    ],
+  },
+  {
     v: 16,
     f: '1 de enero de 2027',
     t: 'Cartas más equilibradas',
