@@ -617,3 +617,7 @@ button.sc{position:relative}button.sc:after{content:'';position:absolute;inset:0
 .libro_ s{position:absolute;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle,#ffe9c4,#ffcf8a00 70%);opacity:0;animation:mota 12s linear infinite;pointer-events:none}#castillo .libro_ .vol_{left:40px;opacity:0;transition:opacity .4s}#castillo .libro_.ya .vol_{opacity:1}
 #castillo .libro_ .vol_{position:absolute;top:auto;bottom:22px}
 .velo_{position:absolute;inset:-300px 0;background:#04030b;opacity:0;z-index:2;pointer-events:none}#castillo .libro_ .esc_ canvas.co_{opacity:0;transition:opacity .5s}#castillo .libro_.ya .esc_ canvas.co_{opacity:1}
+.libro_ .esc_ canvas.au1_{animation:aur1_ 17s ease-in-out infinite;will-change:transform,opacity}.libro_ .esc_ canvas.au2_{animation:aur2_ 23s ease-in-out infinite;will-change:transform,opacity}.libro_ .esc_ canvas.lib_re{animation:luna_ 7s ease-in-out infinite;will-change:opacity}
+@keyframes aur1_{0%,100%{transform:translateX(-46px) scaleY(1);opacity:.75}50%{transform:translateX(46px) scaleY(1.06);opacity:1}}@keyframes aur2_{0%,100%{transform:translateX(60px);opacity:1}50%{transform:translateX(-60px);opacity:.55}}
+.libro_ s{width:5px;height:5px;background:radial-gradient(circle,#fff,#b9a0ff 40%,#7fe0ff00 72%)}.libro_ s:nth-of-type(3n){background:radial-gradient(circle,#fff,#7ff0e0 40%,#7ff0e000 72%)}
+.libro_ .esc_ canvas.humo_{left:0;top:0;width:1640px;height:923px;opacity:.9}
