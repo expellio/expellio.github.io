@@ -1,6 +1,12 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 8,
+    f: '1 de enero de 2027',
+    t: 'Cambio de compañeros',
+    L: ['La lechuza ahora te cura 1 cada turno', 'La rata ahora te da 1 moneda cada turno'],
+  },
+  {
     v: 7,
     f: '1 de enero de 2027',
     t: 'Todo más fluido',

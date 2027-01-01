@@ -90,8 +90,8 @@ const D = {
   apuntes: { n: 'Página Arrancada', k: 'sab', ini: 1, fx: { poder: 2 } },
   infusion: { n: 'Mesa de Pociones', k: 'poc', ini: 1, fx: { vida: 3 } },
   gato: { n: 'Gato', k: 'ali', ini: 1, pv: 3, fx: { imp: 1 } },
-  rata: { n: 'Rata', k: 'ali', ini: 1, pv: 3, fx: { vida: 1 } },
-  lechuza: { n: 'Lechuza', k: 'ali', ini: 1, pv: 3, fx: { luz: 1 } },
+  rata: { n: 'Rata', k: 'ali', ini: 1, pv: 3, fx: { luz: 1 } },
+  lechuza: { n: 'Lechuza', k: 'ali', ini: 1, pv: 3, fx: { vida: 1 } },
   /* ── hechizos: 6 de cada rareza, cada jugador elige 3 ── */
   /* comunes, quitan 1 */
   arcano: { n: 'Vexaris', k: 'hec', coste: 1, r: 'c', fx: { imp: 1, luz: 1 } },

@@ -1979,9 +1979,9 @@ const pasa = () => {
 
 /* ═════════════ PANTALLAS ═════════════ */
 const MASC = [
-    ['lechuza', '+1 moneda por turno'],
+    ['lechuza', 'te cura 1 cada turno'],
     ['gato', 'ataca 1 cada turno'],
-    ['rata', 'te cura 1 cada turno'],
+    ['rata', '+1 moneda por turno'],
   ],
   cuantas = (k) => Object.keys(PIEZAS_IMG).filter((x) => x.startsWith(k + '_')).length;
 const PARTES = {
