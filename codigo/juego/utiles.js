@@ -5,4 +5,4 @@ const W=ms=>{ if(SIM) return Promise.resolve(); const id=juego; return new Promi
 /* la web de prueba guarda lo suyo aparte */ const PRE=window.PROVA?'prova.':'duelo.';
 /* prova/?orden = repetir solo la ceremonia */ if(window.PROVA&&/[?&]orden/.test(location.search)){ try{ localStorage.removeItem(PRE+'orden'); }catch{} history.replaceState(null,'',location.pathname); }
 /* prova/?nuevo = empezar de cero, como quien entra por primera vez */ if(window.PROVA&&/[?&]nuevo/.test(location.search)){ try{ Object.keys(localStorage).filter(k=>k.startsWith(PRE)).forEach(k=>localStorage.removeItem(k)); }catch{} history.replaceState(null,'',location.pathname); }
-const mem={get(k){try{return localStorage.getItem(PRE+k);}catch{return null;}},set(k,v){try{localStorage.setItem(PRE+k,v);}catch{} if(/^(col|est|mago2|bolsa|orden|mis)/.test(k))this.oye?.();}}, visto={};
+const mem={get(k){try{return localStorage.getItem(PRE+k);}catch{return null;}},set(k,v){try{localStorage.setItem(PRE+k,v);}catch{} if(/^(col|est|mago2|bolsa|orden|mis|tuto|exp|notas)/.test(k))this.oye?.();}}, visto={};
