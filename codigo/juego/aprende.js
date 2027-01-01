@@ -332,7 +332,7 @@ async function guion_() {
     await P({
       q: () => (G.elige ? [$('#diana'), ...document.querySelectorAll('#a1 .med')] : yo.mano.map((c) => els.get(c.u))),
       t: '¡Una carta más!',
-      x: `Spinae te hace robar otra carta y te deja usar una más. Usa la que quieras.`,
+      x: `Aún te queda una jugada. Usa la que quieras.`,
       hasta: () => G.guarda || G.tienda || G.turno === 1,
       ancho: 520,
     });

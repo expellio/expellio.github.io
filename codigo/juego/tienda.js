@@ -62,7 +62,7 @@ const POCIONES = [
     ['pocion_4', 'Medianoche', '#9a4dff', 55, 3, 'Echas una maldición al rival'],
     ['pocion_10', 'Marea Alta', '#4df0d4', 60, 3, 'Ganas 5 monedas para la tienda del duelo'],
     ['pocion_5', 'Cielo de Verano', '#4db4ff', 75, 4, 'Esquivas el próximo hechizo'],
-    ['pocion_9', 'Pétalo de Rosa', '#ff9db4', 75, 4, 'Robas 2 cartas y las puedes usar'],
+    ['pocion_9', 'Pétalo de Rosa', '#ff9db4', 75, 4, 'Robas 3 cartas más para elegir'],
     ['pocion_6', 'Savia del Bosque', '#46d873', 85, 5, 'Recuperas 6 de vida'],
     ['pocion_7', 'Aliento de Brasa', '#ff5a2a', 90, 5, 'Quita 3 de vida al rival'],
   ],
@@ -142,6 +142,7 @@ const SONT = {
 function tienda(cual) {
   if (cual === 'varitas' && !conVarita()) return eleccion();
   limpia();
+  NUEVO.entra(cual);
   const vest = vestuario();
   MUSICA.pon('mercado');
   escenario(false);
@@ -180,14 +181,16 @@ function tienda(cual) {
   const q = (x) => s.querySelector(x);
   const pinta = () => {
     if (V.length > 1)
-      q('.tpe_').innerHTML = V.map((g) => `<button role="tab" aria-selected="${g.k === pes}" data-p="${g.k}">${g.t}</button>`).join('');
+      q('.tpe_').innerHTML = V.map(
+        (g) => `<button role="tab" aria-selected="${g.k === pes}" data-p="${g.k}">${g.t}${g.L.some((x) => NUEVO.es(x[0])) ? NUEVO.p : ''}</button>`,
+      ).join('');
     const g = V.find((x) => x.k === pes);
     q('#ops').innerHTML = `<div class="art_ ${es ? 'esc4' : va ? 'var9' : ''}">${orden_(g.L)
       .map(([id, n, pre]) => {
         const mio = tengoO(id),
           cie = es && etapa() < 3 && id !== 'escoba_1',
           pu = mio && (es ? yo.escoba === +id.split('_')[1] : llevas(yo, id));
-        return `<button class="op ar_ ${mio ? 'mia' : ''} ${cie ? 'cie_' : ''}" data-id="${id}" aria-pressed="${toca === id}" ${cie ? 'disabled' : ''}><img alt="" src="${mini(id, yo.tinta)}"><b>${n}</b>${va ? ((v) => `<small><em>${CADA(v)}</em> ${v.t}</small>`)(VARITAS[id.split('_')[1] - 1]) : ''}<span class="pre ${!mio && BOL.m < pre && !cie ? 'no' : ''}">${cie ? CANDADO + 'Más adelante' : !mio && !abierto_(id) ? CANDADO + 'Nivel ' + pideN(id) : mio ? (pu ? (una ? 'La tuya' : 'Puesto') : una ? 'La tienes' : 'Lo tienes') : mon_(pre)}</span></button>`;
+        return `<button class="op ar_ ${mio ? 'mia' : ''} ${cie ? 'cie_' : ''}" data-id="${id}" aria-pressed="${toca === id}" ${cie ? 'disabled' : ''}><img alt="" src="${mini(id, yo.tinta)}">${NUEVO.es(id)}<b>${n}</b>${va ? ((v) => `<small><em>${CADA(v)}</em> ${v.t}</small>`)(VARITAS[id.split('_')[1] - 1]) : ''}<span class="pre ${!mio && BOL.m < pre && !cie ? 'no' : ''}">${cie ? CANDADO + 'Más adelante' : !mio && !abierto_(id) ? CANDADO + 'Nivel ' + pideN(id) : mio ? (pu ? (una ? 'La tuya' : 'Puesto') : una ? 'La tienes' : 'Lo tienes') : mon_(pre)}</span></button>`;
       })
       .join('')}</div>`;
     caja();
@@ -317,6 +320,7 @@ function tienda(cual) {
 /* pociones: la que tocas flota sobre la piedra */
 function pocimas() {
   limpia();
+  NUEVO.entra('pociones');
   const vest = vestuario();
   MUSICA.pon('mercado');
   escenario(false);
@@ -346,7 +350,7 @@ function pocimas() {
       .map(([f, n, c, p, nv, , i]) => {
         const k = tienePo(f),
           ab = nivelJ() >= nv;
-        return `<button class="op ar_ ${ab ? '' : 'cie_'}" data-i="${i}" aria-pressed="${i === toca}" style="--p:${c}"><img alt="" src="${window.FONDO[f]}"><b>${n}</b><span class="pre ${ab && k < TOPEP && BOL.m < p ? 'no' : ''}">${!ab && !k ? CANDADO + 'Nivel ' + nv : k >= TOPEP ? 'Tienes 4' : mon_(p)}</span>${k ? `<em class="cuan_">${k}</em>` : ''}</button>`;
+        return `<button class="op ar_ ${ab ? '' : 'cie_'}" data-i="${i}" aria-pressed="${i === toca}" style="--p:${c}"><img alt="" src="${window.FONDO[f]}">${NUEVO.es(f)}<b>${n}</b><span class="pre ${ab && k < TOPEP && BOL.m < p ? 'no' : ''}">${!ab && !k ? CANDADO + 'Nivel ' + nv : k >= TOPEP ? 'Tienes 4' : mon_(p)}</span>${k ? `<em class="cuan_">${k}</em>` : ''}</button>`;
       })
       .join('')}</div>`;
     const [f, n, c, p, nv, t] = POCIONES[toca],

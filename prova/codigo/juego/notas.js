@@ -1,6 +1,25 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 20,
+    f: '1 de enero de 2027',
+    t: 'Cartas que cambian de número',
+    L: [
+      'Los números de tus cartas son los de verdad: en verde si ahora mismo dan más, en rojo si dan menos, con el porqué al lado',
+      'Si ya le has quitado el máximo del turno, lo verás: tus hechizos marcan 0 en rojo',
+      'Robar cartas te da más donde elegir, pero ya no suma jugadas: son 3 por turno',
+      'Un puntito rojo avisa cuando hay novedades o cosas nuevas en una tienda',
+    ],
+    C: [
+      'El don de la Luz da 1 más (antes 2) y el Fénix aguanta 2',
+      'Catena Obscura roba 2 monedas y echa una maldición si eres Oscuro',
+      'Mal de Ojo roba 3 monedas si eres Oscuro; Fractura Arcana y Sigillum Arcanum roban 1 más',
+      'El Cuervo aguanta 4',
+      'Mapa Estelar también da 3 monedas y Encargo Real da 5',
+      'Pétalo de Rosa te da 3 cartas',
+    ],
+  },
+  {
     v: 19,
     f: '1 de enero de 2027',
     t: 'Arreglos del mercado, el móvil y la tienda',
@@ -206,3 +225,50 @@ function notas(alCerrar) {
   S.turno();
   return o;
 }
+
+/* ═════════════ PUNTITOS ═════════════ todo lo que se añada a una tienda sale marcado hasta que entras a verlo: no hay que apuntar nada, se compara con lo que ya habías visto */
+const NUEVO = (() => {
+  const S_ = {
+      ropa: () => VENTA.ropa.flatMap((g) => g.L.map((x) => x[0])),
+      varitas: () => VENTA.varitas[0].L.map((x) => x[0]),
+      escobas: () => VENTA.escobas[0].L.map((x) => x[0]),
+      pociones: () => POCIONES.map((p) => p[0]),
+      cartas: () => COLECC.filter((k) => D[k].k !== 'ali'),
+      mascotas: () => COLECC.filter((k) => D[k].k === 'ali'),
+    },
+    todo = () => Object.values(S_).flatMap((f) => f());
+  let v = null;
+  const lee = () => {
+    if (v) return v;
+    try {
+      v = JSON.parse(mem.get('vistos'));
+    } catch {}
+    if (!Array.isArray(v)) {
+      v = todo();
+      mem.set('vistos', JSON.stringify(v));
+    }
+    return v;
+  };
+  return {
+    de(k) {
+      const L = lee();
+      return etapa() < 3 ? [] : k === 'puerta' ? [...this.de('cartas'), ...this.de('mascotas')] : S_[k]?.().filter((id) => !L.includes(id)) || [];
+    },
+    hay() {
+      return Object.keys(S_).some((k) => this.de(k).length);
+    },
+    /* al entrar: dice qué era nuevo y lo da por visto */ entra(k) {
+      const n = this.de(k);
+      if (n.length) {
+        v = [...lee(), ...n];
+        mem.set('vistos', JSON.stringify(v));
+      }
+      this.ahora = new Set(n);
+    },
+    ahora: new Set(),
+    es(id) {
+      return this.ahora.has(id) ? this.p : '';
+    },
+    p: '<i class="pun_" role="img" aria-label="Nuevo"></i>',
+  };
+})();

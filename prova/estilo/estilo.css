@@ -13087,3 +13087,95 @@ button.tobj_:hover {
 .red_ .caja:has(.dosc_) {
   width: 1020px;
 }
+
+/* números que cambian: verde, da más de lo que pone; rojo, da menos */
+.ef b.sube_ {
+  color: #5dffa0 !important;
+  text-shadow:
+    0 0 14px #1fd07a,
+    0 1px 3px #000;
+}
+.ef b.baja_,
+#defi .baja_ {
+  color: #ff5b6e !important;
+  text-shadow:
+    0 0 14px #e0203a,
+    0 1px 3px #000;
+}
+#hint .tope_ {
+  color: #ffb9c2;
+  box-shadow: inset 0 0 0 1.5px #ff5b6e90;
+}
+/* puntito: hay algo nuevo */
+.pun_ {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ff4d6d;
+  box-shadow:
+    0 0 0 3px #0b0818,
+    0 0 16px #ff4d6d;
+  pointer-events: none;
+  animation: pun_ 2.2s ease-in-out infinite;
+  z-index: 6;
+}
+@keyframes pun_ {
+  50% {
+    transform: scale(1.22);
+  }
+}
+.mbt .pun_ {
+  right: 16px;
+  top: -5px;
+}
+.ar_ .pun_,
+.nc_ .pun_,
+.jau_ .pun_ {
+  right: 8px;
+  top: 8px;
+}
+.pest_ .pun_ {
+  right: 3px;
+  top: 3px;
+  width: 11px;
+  height: 11px;
+}
+.movil .pun_ {
+  width: 20px;
+  height: 20px;
+}
+#mercado .pup_ {
+  width: 22px;
+  height: 22px;
+}
+#mercado.abre_ .pup_ {
+  opacity: 0;
+}
+#castillo .pun_ {
+  display: none;
+}
+#castillo.hayn_:not(.ennot_):not(.cerca) .cz_ .pun_ {
+  display: block;
+}
+.cz_ .pun_ {
+  left: calc(50% - 10px);
+  top: -4px;
+  width: 22px;
+  height: 22px;
+}
+.ar_,
+.nc_,
+.jau_,
+.mbt {
+  position: relative;
+}
+.mbt:has(.sob_) .pun_ {
+  right: auto;
+  left: 18px;
+}
+#defi small .baja_ {
+  display: inline;
+  font: inherit;
+  font-size: 1.25em;
+}

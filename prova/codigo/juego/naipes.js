@@ -12,7 +12,10 @@ const PNAI = (v) =>
         ['cartas', 'Cartas'],
         ['comp', 'Mascotas'],
       ]
-        .map(([k, t]) => `<button role="tab" aria-selected="${k === v}" data-pn="${k}">${t}</button>`)
+        .map(
+          ([k, t]) =>
+            `<button role="tab" aria-selected="${k === v}" data-pn="${k}">${t}${NUEVO.de(k === 'comp' ? 'mascotas' : 'cartas').length ? NUEVO.p : ''}</button>`,
+        )
         .join('')}</div>`;
 function naipes(vista = 'cartas') {
   if (etapa() === 3) return vista === 'cartas' ? catalogo() : jaulas();
@@ -228,6 +231,7 @@ function abreMazo(fin) {
 const FNAI = { tipo: '', rar: '', mias: false, nue: false };
 function catalogo() {
   limpia();
+  NUEVO.entra('cartas');
   const vest = vestuario();
   MUSICA.pon('mercado');
   escenario(false);
@@ -305,7 +309,7 @@ function catalogo() {
       ? L.map((k) => {
           const t = tengo(k),
             ab = nivelJ() >= NIVR[D[k].r];
-          return `<button class="nc_ ${t ? 'mia_c' : ''} ${!t && !ab ? 'lej_' : ''}" data-id="${k}" aria-pressed="${k === toca}" aria-label="${D[k].n}"><div>${cartaCol(k)}</div>${RECIEN.includes(k) ? '<small class="rec_n">Nueva</small>' : ''}<span class="pre">${t ? 'La tienes' : ab ? mon_(PCAR[D[k].r]) : CANDADO + 'Nivel ' + NIVR[D[k].r]}</span></button>`;
+          return `<button class="nc_ ${t ? 'mia_c' : ''} ${!t && !ab ? 'lej_' : ''}" data-id="${k}" aria-pressed="${k === toca}" aria-label="${D[k].n}"><div>${cartaCol(k)}</div>${RECIEN.includes(k) ? '<small class="rec_n">Nueva</small>' : ''}${NUEVO.es(k)}<span class="pre">${t ? 'La tienes' : ab ? mon_(PCAR[D[k].r]) : CANDADO + 'Nivel ' + NIVR[D[k].r]}</span></button>`;
         }).join('')
       : '<p class="nada_">Ya tienes todas las de este grupo</p>';
     q('.rejc_').scrollTop = y;

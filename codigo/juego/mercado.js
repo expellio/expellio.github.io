@@ -924,7 +924,16 @@ function mercado(volando) {
   }
   const F = CALLE.f,
     pt = ([x, y]) => `${(CALLE.x + x * F).toFixed(1)}px ${(CALLE.y + y * F).toFixed(1)}px`;
-  s.innerHTML = `<div class="mundo_"><div class="esc_" style="left:${CALLE.x}px;top:${CALLE.y}px"></div>${Array.from({ length: 12 }, (_, i) => `<s style="left:${8 + ((i * 37 + 11) % 84)}%;top:${38 + ((i * 23) % 50)}%;animation-duration:${10 + (i % 5) * 2.4}s;animation-delay:${-i * 1.9}s"></s>`).join('')}</div><div class="nie_"></div>${TIENDAS.map((t, i) => `<button class="tnd" data-i="${i}" aria-label="${t.n}. ${t.t}" style="clip-path:polygon(${t.zona.map(pt).join(',')})"></button>`).join('')}<div class="ent_" aria-hidden="true"></div><button class="btn vol_" data-v>Volver al menú</button><h2 class="tmer">Mercado Mágico</h2><div class="bol_" aria-label="Tus monedas">${mon_(BOL.m)}</div>${
+  s.innerHTML = `<div class="mundo_"><div class="esc_" style="left:${CALLE.x}px;top:${CALLE.y}px"></div>${Array.from({ length: 12 }, (_, i) => `<s style="left:${8 + ((i * 37 + 11) % 84)}%;top:${38 + ((i * 23) % 50)}%;animation-duration:${10 + (i % 5) * 2.4}s;animation-delay:${-i * 1.9}s"></s>`).join('')}</div><div class="nie_"></div>${TIENDAS.map((t, i) => `<button class="tnd" data-i="${i}" aria-label="${t.n}. ${t.t}" style="clip-path:polygon(${t.zona.map(pt).join(',')})"></button>`).join('')}${TIENDAS.filter(
+    (t) => NUEVO.de(t.k === 'cartas' ? 'puerta' : t.k).length,
+  )
+    .map((t) => {
+      const Q = PUERTA[t.k][0];
+      return `<i class="pun_ pup_" role="img" aria-label="Hay algo nuevo en ${t.n}" style="left:${400 + CALLE.x + ((Q[0][0] + Q[1][0]) / 2) * F - 11}px;top:${CALLE.y + Math.min(Q[0][1], Q[1][1]) * F - 34}px"></i>`;
+    })
+    .join(
+      '',
+    )}<div class="ent_" aria-hidden="true"></div><button class="btn vol_" data-v>Volver al menú</button><h2 class="tmer">Mercado Mágico</h2><div class="bol_" aria-label="Tus monedas">${mon_(BOL.m)}</div>${
     etapa() === 3
       ? ''
       : equipo()

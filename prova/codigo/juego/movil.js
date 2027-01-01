@@ -125,6 +125,15 @@ const MOV = {
   toca(c) {
     const a = this.accion_(c);
     this.lupa(c.id, a?.t ? { t: a.t, f: () => pulsa(c) } : null, a?.no || (a ? '' : 'Ahora no la puedes usar'));
+    const j = G?.j[G.turno];
+    if (j?.hum && j.mano.includes(c)) {
+      const t = marcaN_($('#lupa'), j, c.id);
+      if (t) {
+        const e = document.createElement('small');
+        e.textContent = t;
+        $('#lupa .lt_ p').after(e);
+      }
+    }
   },
 };
 /* dedo sobre las cartas del duelo: tocar = ver de cerca, deslizar hacia arriba = usar */

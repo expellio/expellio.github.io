@@ -11,9 +11,10 @@ const esFam = (k) => FAMI.includes(k),
   nivelM = (k) => (esFam(k) ? 1 : NIVR[D[k].r]);
 /* txt = lo que pone el cartelito */
 const jaula_ = (k, i, { txt, mia, lej, sel, off } = {}) =>
-  `<button class="jau_ ${mia ? 'suya_' : ''} ${lej ? 'lej_' : ''}" data-id="${k}" aria-pressed="${!!sel}" ${off ? 'disabled' : ''} aria-label="${D[k].n}" style="--i:${i};--c:${esFam(k) ? '#a98bff' : KR[D[k].r]}"><span class="bal_"><i class="den_">${retrato(k)}</i><img class="bar_" alt="" src="${window.FONDO['jaula_' + (((i * 2) % 3) + 1)]}">${RECIEN.includes(k) && !mia ? '<small class="rec_n">Nueva</small>' : ''}<span class="cart_"><b>${D[k].n}</b><em>${txt}</em></span></span></button>`;
+  `<button class="jau_ ${mia ? 'suya_' : ''} ${lej ? 'lej_' : ''}" data-id="${k}" aria-pressed="${!!sel}" ${off ? 'disabled' : ''} aria-label="${D[k].n}" style="--i:${i};--c:${esFam(k) ? '#a98bff' : KR[D[k].r]}"><span class="bal_"><i class="den_">${retrato(k)}</i><img class="bar_" alt="" src="${window.FONDO['jaula_' + (((i * 2) % 3) + 1)]}">${RECIEN.includes(k) && !mia ? '<small class="rec_n">Nueva</small>' : ''}${NUEVO.es(k)}<span class="cart_"><b>${D[k].n}</b><em>${txt}</em></span></span></button>`;
 function jaulas() {
   limpia();
+  NUEVO.entra('mascotas');
   const vest = vestuario();
   MUSICA.pon('mercado');
   escenario(false);

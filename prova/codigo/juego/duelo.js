@@ -544,15 +544,11 @@ function pinta() {
     e.className = 'card ' + k + (D[c.id].r === 'l' ? ' leg' : D[c.id].r === 'e' ? ' eli' : '') + (hayCombo(de, c.id) ? ' cmb' : '');
     const a = /act/.test(k);
     {
-      /* si ahora mismo quitaría más o menos de lo que pone, se ve en la carta y se explica debajo */ const p =
-          de.hum && !tienda && /hand/.test(k) && D[c.id].k === 'hec' ? D[c.id].fx.imp || D[c.id].fx.elige?.[0].imp || 0 : 0,
-        q = p ? cuenta_hz(de, p) : null;
-      if (q?.L.length) {
-        e.dataset.p = q.n;
-        e.classList.add(q.n < p ? 'pmen_' : q.n > p ? 'pmas_' : 'pig_');
-      }
-      const t = q?.L.length ? q.L.map((x) => x.join(' ')).join(' · ') : '';
-      if (!t) delete e.dataset.p;
+      /* los números de la carta son los de verdad ahora mismo: en verde si dan más de lo que pone, en rojo si dan menos, y debajo el porqué */ const mk =
+          de.hum && !tienda && /hand/.test(k),
+        t = mk || e.dataset.mk ? marcaN_(e, mk ? de : null, c.id) : '';
+      if (mk) e.dataset.mk = 1;
+      else delete e.dataset.mk;
       let w = e.querySelector('.porq_');
       if (t) {
         if (!w) {
@@ -771,12 +767,14 @@ function pinta() {
     const q = defDe(yo),
       ll = yo.carga >= CARGA,
       es = yo.usado ? 'usada' : ll ? (df ? 'lista' : 'espera') : '',
-      k = [q.n, es, yo.carga].join();
+      /* si ya le has pegado, el máximo por turno también le afecta */ R_ = rival(yo),
+      menos = q.fx.imp && !q.rompe && TOPE - R_.perd + R_.esc < q.fx.imp ? TOPE - R_.perd + R_.esc + 1 : 0,
+      k = [q.n, es, yo.carga, menos].join();
     Z.disabled = !df;
     if (Z.dataset.k !== k) {
       Z.dataset.k = k;
       Z.className = 'ft ' + es;
-      Z.innerHTML = `<b>${q.n}</b><small>${yo.usado ? 'Ya lo has usado' : df ? q.txt : ll ? 'Listo para tu turno' : `Definitivo · ${Math.min(yo.carga, CARGA)} de ${CARGA}`}</small><i style="width:${yo.usado ? 0 : Math.min(1, yo.carga / CARGA) * 100}%"></i>`;
+      Z.innerHTML = `<b>${q.n}</b><small>${yo.usado ? 'Ya lo has usado' : df && menos ? `Ahora quitaría <b class="baja_">${menos - 1}</b>` : df ? q.txt : ll ? 'Listo para tu turno' : `Definitivo · ${Math.min(yo.carga, CARGA)} de ${CARGA}`}</small><i style="width:${yo.usado ? 0 : Math.min(1, yo.carga / CARGA) * 100}%"></i>`;
       Z.style.backgroundImage = `linear-gradient(180deg,#0a071800 20%,#0a0718f0 78%),url(${FOTO[q.h] || ''})`;
     }
   }
@@ -793,7 +791,7 @@ function pinta() {
     : act && G.guarda
       ? '<span class="gu">Guárdate una carta para el próximo turno. Un escudo te puede salvar antes</span>'
       : act && !G.tienda && yo.mano.length && yo.usos > 0
-        ? `<span class="us">${'<i></i>'.repeat(Math.max(0, yo.usos))}${yo.usos === 1 ? 'Puedes usar 1 carta más' : `Puedes usar ${yo.usos} cartas`}</span>${((v) => ((yo.cv || 0) === v.c - 1 ? `<span class="va_">${ic('varita')} Tu próximo hechizo activa la varita</span>` : ''))(VARITAS[yo.mago.varita || 0])}`
+        ? `${R.perd >= TOPE ? `<span class="tope_">Ya le has quitado ${TOPE}, el máximo por turno. Guarda tus golpes</span>` : ''}<span class="us">${'<i></i>'.repeat(Math.max(0, yo.usos))}${yo.usos === 1 ? 'Puedes usar 1 carta más' : `Puedes usar ${yo.usos} cartas`}</span>${((v) => ((yo.cv || 0) === v.c - 1 ? `<span class="va_">${ic('varita')} Tu próximo hechizo activa la varita</span>` : ''))(VARITAS[yo.mago.varita || 0])}`
         : '';
 }
 /* la señal para atacar va pegada al mago aunque aún esté andando. Si está al fondo, lo que tiene delante se aparta: se vuelve casi transparente y deja pasar el toque */
@@ -864,8 +862,7 @@ async function roba(j, n) {
     const c = toma(j, () => true);
     if (!c) return;
     j.mano.push(c);
-    j.usos++;
-    S.carta();
+    /* robar da más donde elegir, pero no más jugadas */ S.carta();
     pinta();
     await Pau(170);
   }
@@ -1217,6 +1214,94 @@ function cuenta_hz(j, n0) {
     }
   }
   return { n, L };
+}
+/* lo que haría esta carta si la usas ahora: {o: números que cambian, L: por qué} */
+function ahora_(j, id) {
+  const d = D[id],
+    r = rival(j),
+    ali = d.k === 'ali',
+    f = Object.assign({}, d.fx, ...(d.fx.elige || [])),
+    o = {},
+    L = [],
+    queda = Math.max(0, TOPE - r.perd);
+  if (G.ronda_fin) return { o, L };
+  const tope = (n, pasa) => {
+    if (r.esq && !ali) {
+      L.push(['Lo esquiva', '']);
+      return 0;
+    }
+    const m = queda + (pasa ? 0 : r.esc);
+    if (n <= m) return n;
+    L.push([queda ? `Máximo ${TOPE} por turno` : `Ya le has quitado ${TOPE} este turno`, '']);
+    return m;
+  };
+  if (f.imp || f.bestia) {
+    const k = f.imp ? 'imp' : 'bestia';
+    let n = f[k],
+      pasa = false;
+    if (!ali) {
+      const q = cuenta_hz(j, n),
+        v = VARITAS[j.mago?.varita || 0];
+      n = q.n;
+      L.push(...q.L);
+      if ((j.cv || 0) + 1 >= v.c) {
+        if (v.e === 'doble') {
+          n *= 2;
+          L.push(['Varita', '×2']);
+        } else if (v.e === 'fuerza' || v.e === 'atra') {
+          n += v.v;
+          pasa = v.e === 'atra';
+          L.push(['Varita', '+' + v.v]);
+        }
+      }
+    }
+    const t = n;
+    if (k === 'imp') {
+      n = tope(n, pasa);
+      if (n < t && !ali && r.aliados.length && !r.manto) L.push(['A una mascota:', t]);
+    }
+    o[k] = n;
+  }
+  if (f.drena) o.drena = tope(f.drena);
+  const cu = f.vida && j.pos && !j.helada,
+    n = !ali && (cu || (f.escudo && !j.sinesc)) && toDon(j, 'clar') ? DON.clar.n : 0,
+    ck = n ? (cu && (!f.escudo || j.sinesc || j.pos >= f.vida + n) ? 'vida' : 'escudo') : '';
+  if (n) L.push(['Tu orden', '+' + n]);
+  if (f.vida) {
+    o.vida = j.helada ? 0 : f.vida + (ck === 'vida' ? n : 0);
+    if (j.helada) L.push(['Maldición: no te curas', '']);
+  }
+  if (f.escudo) {
+    const v = f.escudo + (ck === 'escudo' ? n : 0),
+      m = ESMAX - j.esc;
+    o.escudo = j.sinesc ? 0 : Math.min(v, m);
+    if (j.sinesc) L.push(['Maldición: sin escudo', '']);
+    else if (v > m) L.push([`Máximo ${ESMAX} de escudo`, '']);
+  }
+  return { o, L };
+}
+/* los pone en la carta. Sin mago (j), la deja como estaba */
+function marcaN_(el, j, id) {
+  const A = j ? ahora_(j, id) : null;
+  let cam = false;
+  el.querySelectorAll('.ef').forEach((e) => {
+    const k = [...e.classList].find((c) => /^k-(imp|bestia|drena|vida|escudo)$/.test(c))?.slice(2);
+    if (!k) return;
+    const b = e.querySelector('b'),
+      t = b.firstChild,
+      sp = e.querySelector('span');
+    if (t?.nodeType !== 3) return;
+    const de = +(b.dataset.o ??= t.textContent),
+      v = A?.o[k] ?? de;
+    if (t.textContent !== String(v)) {
+      t.textContent = v;
+      if (sp) sp.textContent = DICE[k](v);
+    }
+    b.classList.toggle('sube_', v > de);
+    b.classList.toggle('baja_', v < de);
+    cam ||= v !== de;
+  });
+  return A && (cam || A.L.length) ? A.L.map((x) => x.filter((y) => y !== '').join(' ')).join(' · ') : '';
 }
 async function ataca(j, n, h, nom, o = {}) {
   const r = rival(j),

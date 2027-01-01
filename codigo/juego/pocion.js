@@ -115,7 +115,7 @@ async function bebe(id, j = G.j[0]) {
     (j.porq ??= {}).esq = id;
     S.sombra();
     flota(...enc(j), `${ic('esquiva')} +1`, '#d9c9ff');
-  } else if (id === 'pocion_9') await roba(j, 2);
+  } else if (id === 'pocion_9') await roba(j, 3);
   else if (id === 'pocion_10') {
     j.luz += 5;
     S.luz();

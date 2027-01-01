@@ -825,7 +825,7 @@ function titulo(solo) {
     M.innerHTML = MENUS[n]
       .map(
         ([t, i, f], k) =>
-          `<button class="mbt${n === 'principal' && t === gran_() ? ' gran' : ''}" style="--i:${k}" ${f ? '' : 'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">${IMENU[i]}</svg><b>${t}</b>${f ? (t === 'Perfil' && !LIBRE && COL.sob ? `<small class="sob_">${COL.sob} ${COL.sob > 1 ? 'sobres' : 'sobre'}</small>` : t === gran_() && n === 'principal' && etapa() && (etapa() < 3 || !EST.duelos) ? '<small class="sob_">Nuevo</small>' : t === 'Castillo' && etapa() === 3 && MISION.premios() ? `<small class="sob_">${MISION.premios() > 1 ? MISION.premios() + ' premios' : 'Tienes un premio'}</small>` : '') : '<small>Próximamente</small>'}</button>`,
+          `<button class="mbt${n === 'principal' && t === gran_() ? ' gran' : ''}" style="--i:${k}" ${f ? '' : 'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">${IMENU[i]}</svg><b>${t}</b>${f ? (t === 'Perfil' && !LIBRE && COL.sob ? `<small class="sob_">${COL.sob} ${COL.sob > 1 ? 'sobres' : 'sobre'}</small>` : t === gran_() && n === 'principal' && etapa() && (etapa() < 3 || !EST.duelos) ? '<small class="sob_">Nuevo</small>' : t === 'Castillo' && etapa() === 3 && MISION.premios() ? `<small class="sob_">${MISION.premios() > 1 ? MISION.premios() + ' premios' : 'Tienes un premio'}</small>` : '') : '<small>Próximamente</small>'}${n === 'principal' && etapa() === 3 && ((t === 'Castillo' && notasNuevas()) || (t === 'Mercado' && NUEVO.hay())) ? NUEVO.p : ''}</button>`,
       )
       .join('');
     M.querySelectorAll('.mbt').forEach((b, k) => {
