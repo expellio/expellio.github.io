@@ -142,6 +142,11 @@ const hace_ = (t) => {
     const v = m?.[k] | 0;
     r[k] = v >= 0 && v < PARTES[k] ? v : 0;
   }
+  /* bufanda, broche y capa van aparte: se pueden combinar */ for (const k of ['bufanda', 'broche', 'capa']) {
+    const v = m?.[k] | 0;
+    r[k] = v > 0 && v <= cuantas(k) ? v : 0;
+  }
+  if (r.bufanda || r.capa) r.broche = 0;
   return r;
 };
 function escenaPerfil_(mago) {

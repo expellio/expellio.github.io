@@ -6,7 +6,7 @@ const ACAB = ['Tinta', 'Aurora', 'Estelar'],
   /* tu mazo: 3 hechizos de cada rareza y 3 aliados. LLEGAN = turno tuyo en que entran (los aliados, de uno en uno) */
   HUE = (k) => (D[k].ini ? null : D[k].k === 'hec' ? D[k].r : D[k].k === 'ali' ? 'a' : null),
   CUPO = { c: 3, r: 3, e: 3, l: 3, a: 3 },
-  LLEGAN = { r: 2, e: 4, l: 5, a: [1, 3, 5] },
+  LLEGAN = { r: 2, e: 4, l: 5, a: [1, 2, 3] },
   MAZO0 = [
     {
       c: ['arcano', 'electro', 'empuje'],

@@ -878,6 +878,8 @@ const clubT_ = (k) =>
       .join('')}</div>`,
   caidas_ = (v) =>
     `<div class="pasos_"><button data-pa="-1" aria-label="Una menos" ${v <= 1 ? 'disabled' : ''}>−</button><b>${v} ${v > 1 ? 'veces' : 'vez'}</b><button data-pa="1" aria-label="Una más" ${v >= 9 ? 'disabled' : ''}>+</button></div>`;
+/* tus dos definitivos, a elegir */ const defs_ = (p) =>
+  `<div class="lados defs_">${CASAS[p.casa].defs.map((d, i) => `<button data-d="${i}" aria-pressed="${(p.def?.[p.casa] || 0) === i}" class="${FOTO[d.h] ? 'ft' : ''}" style="--c:${CASAS[p.casa].c};--c2:${claro(p.casa)}${FOTO[d.h] ? `;background-image:linear-gradient(90deg,#0a0718e8 10%,#0a071830 75%),url(${FOTO[d.h]})` : ''}"><span><b>${d.n}</b><small>${d.t}</small></span></button>`).join('')}</div>`;
 /* antes del duelo: de qué lado, con qué definitivo y cómo de difícil */
 function antes(M, ya, volver) {
   const p = sel.p[0];
@@ -890,7 +892,8 @@ function antes(M, ya, volver) {
     const f = (k, L, v) =>
       `<div class="fila_">${L.map(([x, t]) => `<button data-${k}="${x}" aria-pressed="${v === x}">${t}</button>`).join('')}</div>`;
     M.innerHTML = `<div class="caja">${clubT_('ia')}<div class="miord_" style="--c:${CASAS[p.casa].c};--c2:${claro(p.casa)}">${escudo(p.casa)}<span><b>${NORD[p.casa].join(' ')}</b><small>${DON[p.casa].t}</small></span></div>
-    <h3>Tu definitivo</h3><div class="lados defs_">${CASAS[p.casa].defs.map((d, i) => `<button data-d="${i}" aria-pressed="${(p.def?.[p.casa] || 0) === i}" class="${FOTO[d.h] ? 'ft' : ''}" style="--c:${CASAS[p.casa].c};--c2:${claro(p.casa)}${FOTO[d.h] ? `;background-image:linear-gradient(90deg,#0a0718e8 10%,#0a071830 75%),url(${FOTO[d.h]})` : ''}"><span><b>${d.n}</b><small>${d.t}</small></span></button>`).join('')}</div>
+    <h3>Tu definitivo</h3>${defs_(p)}
+    <div class="lmz_"><h3>Tu mazo</h3>${eligeM_()}</div>
     <div class="dos_"><div><h3>Dificultad</h3>${f(
       'n',
       [
@@ -922,6 +925,7 @@ function antes(M, ya, volver) {
       ya();
       return;
     }
+    if (d.mzp) pasaM_(+d.mzp);
     if (d.d) p.def = { ...p.def, [p.casa]: +d.d };
     if (d.n) sel.nivel = +d.n;
     if (d.pa) sel.meta = metaOk(sel.meta + +d.pa);

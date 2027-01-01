@@ -153,7 +153,7 @@ const D = {
   impacto: { n: 'Impetus Maximus', k: 'hec', coste: 4, r: 'l', fx: { imp: 4, mald: 'helada' } },
   /* escudos */
   velo: { n: 'Velo de Humo', k: 'esc', coste: 3, r: 'c', fx: { esquiva: 1 } },
-  muralla: { n: 'Muralla Mágica', k: 'esc', coste: 3, r: 'c', fx: { escudo: 7 } },
+  muralla: { n: 'Muralla Mágica', k: 'esc', coste: 3, r: 'c', fx: { escudo: 6 } },
   sombra_: { n: 'Paso de Sombra', k: 'esc', b: 'oscu', coste: 3, r: 'r', fx: { esquiva: 1 }, extra: { hurta: 1 } },
   halo: { n: 'Halo de Luz', k: 'esc', b: 'clar', coste: 3, r: 'r', fx: { esquiva: 1 }, extra: { vida: 2 } },
   mantomas: { n: 'Escudo de Mascotas', k: 'esc', coste: 2, r: 'r', fx: { manto: 1 } },

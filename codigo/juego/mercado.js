@@ -356,11 +356,12 @@ function ponFoto_(s, F) {
 async function pintaCalle(v, c) {
   const L = await calle(c);
   if (!v.isConnected) return;
-  for (const e of L) {
+  v.querySelector('.esc_').replaceChildren(...L);
+  /* la calle se reutiliza: se deja como nueva, a la vista y con las puertas cerradas (ya colocada, que suelta no suelta sus movimientos) */ for (const e of L) {
+    e.style.display = '';
     e.getAnimations().forEach((a) => a instanceof CSSAnimation || a.cancel());
     e.classList.remove('z_on', 'z_ab');
   }
-  v.querySelector('.esc_').replaceChildren(...L);
   if (v.classList.contains('vuelo_')) ponFoto_(v, CALLE_?.foto);
   requestAnimationFrame(() => v.classList.add('ve'));
   setTimeout(() => v.classList.add('ve'), 60);

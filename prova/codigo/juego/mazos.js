@@ -1,4 +1,4 @@
-/* ═════════════ TUS MAZOS ═════════════ hasta seis, con nombre. El que dejas abierto es con el que juegas. Un mazo puede tener cartas que aún no son tuyas: mientras tanto juega otra en su sitio */
+/* ═════════════ TUS MAZOS ═════════════ hasta seis, con nombre. Juegas con el que lleva la marca; los demás se pueden mirar y cambiar. Un mazo puede tener cartas que aún no son tuyas: mientras tanto juega otra en su sitio */
 const TOPEM = 6;
 /* mazos recomendados, uno para cada orden. a|b = la primera si eres de la Luz, la segunda si eres Oscuro */
 const RECOM = [
@@ -92,6 +92,12 @@ const faltan_ = (z) =>
     p = (a ? PALI : PCAR)[D[k].r];
   return `${a ? 'En la tienda de mascotas' : 'En la tienda de cartas'}: ${p} monedas${nivelJ() < nv ? `, desde el nivel ${nv}` : ''}`;
 };
+/* elegir mazo antes de un duelo: flechas a los lados del nombre */ const eligeM_ = () =>
+    `<div class="pasos_ pmz_"><button data-mzp="-1" aria-label="Mazo anterior" ${COL.mz.length < 2 ? 'disabled' : ''}>‹</button><b>${nomMazo()}</b><button data-mzp="1" aria-label="Mazo siguiente" ${COL.mz.length < 2 ? 'disabled' : ''}>›</button></div>`,
+  pasaM_ = (n) => {
+    COL.ac = (COL.ac + n + COL.mz.length) % COL.mz.length;
+    guardaCol();
+  };
 function coleccion(abrir) {
   limpia();
   MUSICA.pon('inicio');
@@ -106,9 +112,10 @@ function coleccion(abrir) {
     carta = null,
     tipo = '',
     aviso = '',
-    ya = 0;
+    ya = -1,
+    ver = COL.ac;
   const PLUR = { c: 'Comunes', r: 'Raros', e: 'Élite', l: 'Legend.', a: 'Mascotas' },
-    Z = () => COL.mz[COL.ac].z,
+    Z = () => COL.mz[ver].z,
     di_ = (t, m) => {
       aviso = t;
       if (m) S.mal();
@@ -119,20 +126,20 @@ function coleccion(abrir) {
   const pinta = () => {
     const z = Z(),
       F = faltan_(z),
-      m = COL.mz[COL.ac],
+      m = COL.mz[ver],
       sob = sobran_();
     q('.mzt_').innerHTML =
       `<button class="btn" data-v>Volver al menú</button>${PEST_('cole')}<span class="hue_"></span>${sob ? `<button class="btn ven_" data-ven>Vender repetidas: +${sob} ${ic('luz')}</button>` : ''}${COL.sob ? `<button class="btn pri" data-s>Abrir sobre (${COL.sob})</button>` : ''}`;
     q('.mzi_').innerHTML =
-      `<div class="mzs_" role="tablist">${COL.mz.map((x, i) => `<button role="tab" data-mz="${i}" aria-selected="${i === COL.ac}">${limpio(x.n)}</button>`).join('')}${COL.mz.length < TOPEM ? '<button class="mas_" data-nuevo aria-label="Mazo nuevo">+</button>' : ''}</div>
-      <div class="mzn_"><input maxlength="18" value="${limpio(m.n)}" aria-label="Nombre del mazo" spellcheck="false"><button class="btn" data-rec>Recomendados</button>${COL.mz.length > 1 ? `<button class="btn bor_" data-bor aria-label="Borrar este mazo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 4h4M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></svg></button>` : ''}</div>
+      `<div class="mzs_" role="tablist">${COL.mz.map((x, i) => `<button role="tab" data-mz="${i}" aria-selected="${i === ver}" class="${i === COL.ac ? 'uso_' : ''}">${i === COL.ac ? '<i aria-label="Juegas con este">✓</i>' : ''}${limpio(x.n)}</button>`).join('')}${COL.mz.length < TOPEM ? '<button class="mas_" data-nuevo aria-label="Mazo nuevo">+</button>' : ''}</div>
+      <div class="mzn_"><input maxlength="18" value="${limpio(m.n)}" aria-label="Nombre del mazo" spellcheck="false">${ver === COL.ac ? '<span class="enu_">✓ Juegas con este</span>' : '<button class="btn pri" data-usa>Usar este mazo</button>'}<button class="btn" data-rec>Recomendados</button>${COL.mz.length > 1 ? `<button class="btn bor_" data-bor aria-label="Borrar este mazo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 4h4M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></svg></button>` : ''}</div>
       <div class="mzr_">${Object.keys(CUPO)
         .map(
           (r) =>
             `<section style="--g:${r === 'a' ? '#b89cff' : KR[r]}" class="${carta && HUE(carta) === r ? 'pide_' : ''}"><h3>${PLUR[r]}</h3>${z[r].map((k, i) => `<button class="hz_ ${tengo(k) ? '' : 'nol_'}" data-h="${r}${i}" aria-pressed="${!!hueco && hueco[0] === r && hueco[1] === i}" aria-label="${D[k].n}${tengo(k) ? '' : '. Te falta'}"><i>${dibujo(k)}</i><b>${D[k].n}</b>${tengo(k) ? '' : '<em>Te falta</em>'}</button>`).join('')}</section>`,
         )
         .join('')}</div>
-      <p class="mza_" role="status"><span>${aviso || (carta ? `¿Qué carta quitas para poner <b>${D[carta].n}</b>?` : hueco ? 'Elige a la derecha la carta que quieres ahí' : F.length ? `<b>Te ${F.length > 1 ? `faltan ${F.length} cartas` : 'falta 1 carta'}.</b> Puedes jugar igual: de momento sale otra tuya en su sitio` : `Juegas con este mazo. Toca un hueco para cambiar una carta. Mantén pulsada cualquiera para verla grande`)}</span></p>`;
+      <p class="mza_" role="status"><span>${aviso || (carta ? `¿Qué carta quitas para poner <b>${D[carta].n}</b>?` : hueco ? 'Elige a la derecha la carta que quieres ahí' : F.length ? `<b>Te ${F.length > 1 ? `faltan ${F.length} cartas` : 'falta 1 carta'}.</b> Puedes jugar igual: de momento sale otra tuya en su sitio` : `${ver === COL.ac ? 'Juegas con este mazo.' : `Lo estás mirando. Ahora juegas con <b>${nomMazo()}</b>.`} Toca un hueco para cambiar una carta. Mantén pulsada cualquiera para verla grande`)}</span></p>`;
     const K = Object.entries(TIPO);
     q('.tipos').innerHTML = hueco
       ? `<button data-t="" aria-pressed="true" style="--c:${hueco[0] === 'a' ? '#7d4fdc' : KR[hueco[0]]}">${hueco[0] === 'a' ? 'Mascotas' : 'Hechizos ' + PLU[hueco[0]].toLowerCase()} · ver todas</button>`
@@ -159,8 +166,8 @@ function coleccion(abrir) {
       guarda();
       pinta();
     };
-    if (ya !== COL.ac) {
-      ya = COL.ac;
+    if (ya !== ver) {
+      ya = ver;
       q('.mzs_ [aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
   };
@@ -204,26 +211,33 @@ function coleccion(abrir) {
       return pinta();
     }
     if (d.mz) {
-      if (+d.mz !== COL.ac) {
-        COL.ac = +d.mz;
+      if (+d.mz !== ver) {
+        ver = +d.mz;
         hueco = carta = null;
-        guarda();
-        S.turno();
+        S.carta();
       }
       return pinta();
     }
+    if ('usa' in d) {
+      COL.ac = ver;
+      guarda();
+      S.perfecto?.();
+      di_(`Ahora juegas con <b>${nomMazo()}</b>`);
+      return pinta();
+    }
     if ('nuevo' in d) {
-      COL.mz.push({ n: nombreLibre_('Mi mazo'), z: JSON.parse(JSON.stringify(COL.maz[0])) });
-      COL.ac = COL.mz.length - 1;
+      COL.mz.push({ n: nombreLibre_('Mi mazo'), z: JSON.parse(JSON.stringify(Z())) });
+      ver = COL.mz.length - 1;
       hueco = carta = null;
       guarda();
       S.turno();
-      di_('Mazo nuevo, con las mismas cartas. Ponle nombre y cambia lo que quieras');
+      di_('Mazo nuevo, con las mismas cartas. Cambia lo que quieras y dale a «Usar este mazo»');
       return pinta();
     }
     if ('rec' in d) {
       S.carta();
-      return recomendados_((t) => {
+      return recomendados_(ver, (t) => {
+        ver = COL.ac;
         hueco = carta = null;
         di_(t);
         pinta();
@@ -247,13 +261,16 @@ function coleccion(abrir) {
         }, 3200);
         return;
       }
-      const n = COL.mz[COL.ac].n;
-      COL.mz.splice(COL.ac, 1);
-      COL.ac = Math.max(0, COL.ac - 1);
+      const n = COL.mz[ver].n;
+      const usa = ver === COL.ac;
+      COL.mz.splice(ver, 1);
+      if (ver < COL.ac) COL.ac--;
+      else if (usa) COL.ac = Math.max(0, ver - 1);
+      ver = usa ? COL.ac : Math.max(0, ver - 1);
       hueco = carta = null;
       guarda();
       S.carta();
-      di_(`«${limpio(n)}» borrado`);
+      di_(`«${limpio(n)}» borrado${usa ? `. Ahora juegas con <b>${nomMazo()}</b>` : ''}`);
       return pinta();
     }
     if ('t' in d) {
@@ -302,10 +319,10 @@ function coleccion(abrir) {
   if (abrir && COL.sob && !LIBRE) sobre(pinta);
 }
 /* elegir un mazo ya hecho: se guarda como uno más (o cambia el que tienes abierto si ya no caben) */
-function recomendados_(fin) {
+function recomendados_(ver, fin) {
   const lleno = COL.mz.length >= TOPEM,
     o = capaOv(
-      `<div class="rec_"><h2>Mazos recomendados</h2><p>${lleno ? `Ya tienes ${TOPEM} mazos: el que elijas cambiará <b>${nomMazo()}</b>.` : 'Se guarda como un mazo más. El tuyo no se toca.'} Si te falta alguna carta, puedes jugar igual y ya la conseguirás.</p><div class="recl_">${RECOM.map(
+      `<div class="rec_"><h2>Mazos recomendados</h2><p>${lleno ? `Ya tienes ${TOPEM} mazos: el que elijas cambiará <b>${limpio(COL.mz[ver].n)}</b>.` : 'Se guarda como un mazo más. El tuyo no se toca.'} Si te falta alguna carta, puedes jugar igual y ya la conseguirás.</p><div class="recl_">${RECOM.map(
         (R, i) => {
           const z = recom_(i),
             F = faltan_(z),
@@ -325,8 +342,10 @@ function recomendados_(fin) {
     const i = +d.r,
       z = recom_(i),
       F = faltan_(z);
-    if (lleno) COL.mz[COL.ac] = { n: RECOM[i].n, z };
-    else {
+    if (lleno) {
+      COL.mz[ver] = { n: RECOM[i].n, z };
+      COL.ac = ver;
+    } else {
       COL.mz.push({ n: nombreLibre_(RECOM[i].n), z });
       COL.ac = COL.mz.length - 1;
     }

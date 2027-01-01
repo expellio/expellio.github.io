@@ -1,7 +1,7 @@
 /* ═════════════ DUELO CON UN AMIGO ═════════════
    Los dos ordenadores juegan el mismo duelo a la vez. Solo se mandan las decisiones (qué carta, a quién, cómo ha salido el dibujo…), numeradas y en orden;
    el azar sale de una semilla común, así que a los dos les pasa exactamente lo mismo. Los mensajes van por un canal de Supabase con el nombre de la sala. */
-const RED_V = 5,
+const RED_V = 6,
   LETRAS_ = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
   codigo_ = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => LETRAS_[b % LETRAS_.length]).join('');
 /* un canal: avisa de lo que llega y se vuelve a conectar solo si se cae */
@@ -99,11 +99,7 @@ const fichaDuelo = () => {
 };
 function saneaFicha(f) {
   const casa = CASAS[f?.casa] ? f.casa : 'clar',
-    mago = {};
-  for (const k in PARTES) {
-    const v = f?.mago?.[k] | 0;
-    mago[k] = v >= 0 && v < PARTES[k] ? v : 0;
-  }
+    mago = saneaMago(f?.mago);
   if (f?.mago?.sinv) mago.sinv = 1;
   const maz = {};
   for (const [r, n] of Object.entries(CUPO)) {
@@ -486,20 +482,23 @@ function conAmigo(M, volver, cod) {
       volver();
     };
   const regl_ = () =>
-    `<div class="dos_ am2_"><div><h3>Gana quien tire al otro</h3>${caidas_(meta)}</div><div><h3>Pociones</h3><div class="fila_">${[
-      [0, 'No'],
-      [1, 'Sí'],
-    ]
-      .map(([v, t]) => `<button data-po="${v}" aria-pressed="${!!v === poc}">${t}</button>`)
-      .join('')}</div></div></div>`;
+      `<div class="dos_ am2_"><div><h3>Gana quien tire al otro</h3>${caidas_(meta)}</div><div><h3>Pociones</h3><div class="fila_">${[
+        [0, 'No'],
+        [1, 'Sí'],
+      ]
+        .map(([v, t]) => `<button data-po="${v}" aria-pressed="${!!v === poc}">${t}</button>`)
+        .join('')}</div></div></div>`,
+    yo_ = sel.p[0],
+    /* con qué vas: tu definitivo y tu mazo */ mio_ = () =>
+      `<div class="mio_"><h3>Tu definitivo</h3>${defs_(yo_)}<div class="lmz_"><h3>Tu mazo</h3>${eligeM_()}</div></div>`;
   const inicio = () => {
     SALA.cierra();
     if (reta_)
       return caja(
-        `<h3 class="tr_">Retas a ${limpio(reta_.nombre)}</h3>${regl_()}<button class="btn pri gra_" data-crea>Enviar reto</button><button class="btn" data-v>Volver</button>`,
+        `<h3 class="tr_">Retas a ${limpio(reta_.nombre)}</h3>${mio_()}${regl_()}<button class="btn pri gra_" data-crea>Enviar reto</button><button class="btn" data-v>Volver</button>`,
       );
     caja(
-      `${clubT_('ami')}${regl_()}<button class="btn pri gra_" data-crea>Crear sala</button><div class="o_"><span>o entra en la de tu amigo</span></div><form class="cod_"><input maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de la sala"><button class="btn">Entrar</button></form><p class="av_" role="alert"></p><button class="btn" data-v>Volver</button>`,
+      `${clubT_('ami')}<div class="dosc_"><div>${mio_()}${regl_()}</div><div class="dcha_"><button class="btn pri gra_" data-crea>Crear sala</button><div class="o_"><span>o entra en la de tu amigo</span></div><form class="cod_"><input maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de la sala"><button class="btn">Entrar</button></form><p class="av_" role="alert"></p></div></div><button class="btn" data-v>Volver</button>`,
     );
     const f = M.querySelector('form'),
       I = f.querySelector('input');
@@ -544,6 +543,12 @@ function conAmigo(M, volver, cod) {
                 : '',
       );
     av('Conectando…');
+  };
+  /* te han invitado: antes de entrar, eliges con qué */ const invita = (c) => {
+    caja(
+      `<h3 class="tr_">Te esperan en la sala</h3><div class="num_">${[...c].map((l) => `<b>${l}</b>`).join('')}</div>${mio_()}<button class="btn pri gra_" data-en="${c}">¡Al duelo!</button><button class="btn" data-v>Volver</button>`,
+    );
+    M.querySelector('[data-en]').focus({ preventScroll: true });
   };
   const entra = (c) => {
     caja(`<h3 class="tr_">Entrando en la sala</h3><div class="num_">${[...c].map((l) => `<b>${l}</b>`).join('')}</div>${pie}`);
@@ -600,6 +605,21 @@ function conAmigo(M, volver, cod) {
       M.querySelector(d.pa ? `[data-pa="${d.pa}"]` : `[data-po="${d.po}"]`)?.focus({ preventScroll: true });
       return;
     }
+    if (d.d || d.mzp) {
+      if (d.mzp) pasaM_(+d.mzp);
+      else {
+        yo_.def = { ...yo_.def, [yo_.casa]: +d.d };
+        mem.set('mago2.0', JSON.stringify(yo_));
+      }
+      S.carta();
+      M.querySelector('.mio_').outerHTML = mio_();
+      M.querySelector(d.mzp ? `[data-mzp="${d.mzp}"]` : `[data-d="${d.d}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    if (d.en) {
+      S.luz();
+      return entra(d.en);
+    }
     if ('crea' in d) {
       S.luz();
       return crea_();
@@ -622,7 +642,7 @@ function conAmigo(M, volver, cod) {
       navigator.clipboard?.writeText(t).then(ok, () => av(t));
     }
   };
-  cod?.crea ? crea_(cod.crea) : cod?.entra ? entra(cod.entra) : inicio();
+  cod?.crea ? crea_(cod.crea) : cod?.entra ? invita(cod.entra) : inicio();
 }
 /* se entra con un enlace: …?sala=ABCDE */ let SALA_URL = (new URLSearchParams(location.search).get('sala') || '').toUpperCase();
 if (!/^[A-Z0-9]{5}$/.test(SALA_URL)) SALA_URL = '';

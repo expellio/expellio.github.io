@@ -336,3 +336,90 @@ function firmaGrande(TR, k, listo) {
     }
   };
 }
+
+/* el dedo no acierta siempre justo ni se queda quieto: un toque corto vale aunque resbale un poco, y los botones de volver y las pestañas se pueden tocar también por su alrededor */
+if (MOV.tac)
+  (() => {
+    let t = null;
+    const mm = () =>
+        (document.documentElement.clientWidth || innerWidth) /
+        Math.max(
+          320,
+          innerWidth > innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height),
+        ) /* puntos de la página por cada punto de pantalla */,
+      NO = '#dibujo,#pulso,#cards,form,.pad_,.play',
+      busca = (x, y, el) => {
+        if (el?.closest?.(NO + ',input')) return null;
+        const b = el?.closest?.('button');
+        if (b) return b.disabled ? null : b;
+        /* lo que está encima de verdad manda: solo se ayuda si el botón más cercano es de la misma capa */ const k = 14 * mm();
+        let m = null,
+          d = k;
+        for (const q of document.querySelectorAll('#stage .vol_,#stage [role=tab],#stage .mzt_ .btn,#tools button')) {
+          if (q.disabled) continue;
+          const r = q.getBoundingClientRect();
+          if (!r.width) continue;
+          const e = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+          if (e >= d) continue;
+          const c = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (c && q.contains(c)) {
+            m = q;
+            d = e;
+          }
+        }
+        return m;
+      };
+    addEventListener(
+      'touchstart',
+      (e) => {
+        t = null;
+        if (e.touches.length > 1) return;
+        const q = e.touches[0],
+          b = busca(q.clientX, q.clientY, e.target);
+        if (b) {
+          let l = b.parentElement;
+          while (
+            l &&
+            l !== document.body &&
+            !(
+              (l.scrollWidth > l.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(l).overflowX)) ||
+              (l.scrollHeight > l.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(l).overflowY))
+            )
+          )
+            l = l.parentElement;
+          const sc = l && l !== document.body ? l : null;
+          t = { b, x: q.clientX, y: q.clientY, h: e.timeStamp, k: (sc ? 11 : 26) * mm(), sc, s: sc && sc.scrollLeft + sc.scrollTop };
+        }
+      },
+      { passive: true, capture: true },
+    );
+    addEventListener(
+      'touchmove',
+      (e) => {
+        const q = e.touches[0];
+        if (t && (e.touches.length > 1 || Math.hypot(q.clientX - t.x, q.clientY - t.y) > t.k)) t = null;
+      },
+      { passive: true, capture: true },
+    );
+    addEventListener('touchcancel', () => (t = null), { capture: true });
+    addEventListener(
+      'touchend',
+      (e) => {
+        const u = t;
+        t = null;
+        if (
+          !u ||
+          !e.cancelable ||
+          !u.b.isConnected ||
+          u.b.disabled ||
+          e.timeStamp - u.h > 1100 ||
+          (u.sc && Math.abs(u.sc.scrollLeft + u.sc.scrollTop - u.s) > 3)
+        )
+          return;
+        /* se pulsa aquí y el navegador ya no lo repite */ e.preventDefault();
+        document.activeElement?.matches?.('input') && document.activeElement.blur();
+        u.b.click();
+      },
+      { passive: false, capture: true },
+    );
+  })();

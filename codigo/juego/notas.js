@@ -1,6 +1,24 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 19,
+    f: '1 de enero de 2027',
+    t: 'Arreglos del mercado, el móvil y la tienda',
+    L: [
+      'Elige tu mazo con «Usar este mazo», o justo antes de cualquier duelo',
+      'En los duelos con amigos también eliges tu definitivo',
+      'Tu amigo ya ve tu capa, tu bufanda y tu broche en el duelo',
+      'El mercado ya no se queda en negro al volver de una tienda',
+      'En el móvil, los botones de volver y las pestañas responden mucho mejor al dedo',
+      'Cada ronda empieza limpia: no queda ningún efecto de la anterior',
+      'Si te esquivan un hechizo, ya no deja ninguna maldición ni hace nada más',
+      'Tus 3 aliados salen seguro, uno en cada uno de tus 3 primeros turnos',
+      'En cada turno verás la tienda, aunque no te lleguen las monedas',
+      'Si pasas del máximo de 6 de escudo, el juego te avisa',
+    ],
+    C: ['Muralla Mágica da 6 de escudo, que es el máximo (antes ponía 7)'],
+  },
+  {
     v: 18,
     f: '1 de enero de 2027',
     t: 'Tu perfil y el Versus',

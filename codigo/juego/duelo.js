@@ -1380,7 +1380,7 @@ async function ataca(j, n, h, nom, o = {}) {
     pinta();
     await W(700);
     await varaTras(j);
-    return;
+    /* esquivado entero: tampoco hace nada más de lo que pone en la carta */ return 'falla';
   }
   const lim = o.rompe ? VIDA : TOPE - r.perd,
     letal = !a && r.pos + Math.min(Math.max(0, n - (o.rompe || o.atra ? 0 : r.esc)), lim) >= VIDA,
@@ -1679,11 +1679,14 @@ async function efectos(j, f, c, ali) {
     di(j.hum ? 'Maldición: no te puedes poner escudo' : 'Maldición: el rival no se puede poner escudo', '#ff9fe0', 'ojo');
     await W(450);
   } else if (f.escudo) {
+    const antes_ = j.esc;
     j.esc = Math.min(ESMAX, j.esc + f.escudo);
+    if (j.hum && j.esc - antes_ < f.escudo) di(`Como mucho puedes tener ${ESMAX} de escudo`, '#bfe6ff', 'escudo');
+    f.escudo = j.esc - antes_;
     if (!ali && 'hec esc'.includes(d.k) && !f.imp) {
       await hechiza(j.i, d.k === 'esc' ? HZ[c.id] : HZ.guardia, 1.3);
     } else S.escudo();
-    flota(...enc(j), `+${f.escudo} ${ic('escudo')}`, '#bfe6ff');
+    if (f.escudo) flota(...enc(j), `+${f.escudo} ${ic('escudo')}`, '#bfe6ff');
     pinta();
     await W(300);
   }
@@ -1945,6 +1948,7 @@ async function aturde(r) {
   await cartel(`¡${limpio(r.nom)} cae!`, META() > 1 ? `${limpio(rival(r).nom)} lleva ${r.aturd} de ${META()}` : '', '#e2f2ff', 2000);
 }
 async function compra(j, c) {
+  G.comprado = true;
   j.luz -= D[c.id].coste;
   const k = G.claustro.indexOf(c);
   if (j.hum) SALA.di('c', k);
@@ -2011,7 +2015,7 @@ async function partida() {
       G.vueltas++;
       G.tienda = false;
       Object.assign(j, VACIO(), { cambio: 1 });
-      G.guarda = G.guardado = false;
+      G.guarda = G.guardado = G.comprado = false;
       j.uso = [];
       lento = RAPIDO() && !SIM ? 0.62 : 1;
       r.perd = 0;
@@ -2028,7 +2032,7 @@ async function partida() {
         v.forEach((x, i) => {
           x.c = nueva(x.id);
           j.mazo.push(x.c);
-          if (!i) j.prox.push(x.c);
+          if (!i || x.r === 'a') /* un aliado nuevo te sale seguro ese mismo turno */ j.prox.push(x.c);
         });
         if (v.length && !SIM && j.hum) {
           const { r, c } = v[0],
@@ -2119,10 +2123,16 @@ async function partida() {
             q.aliados = k < 0 ? [] : q.mazo.splice(k, 1);
           }
           q.mano = [];
-          q.pos = 0;
-          q.esc = 0;
-          q.esq = 0;
-          q.mald = [];
+          /* ronda nueva, todo limpio: ni protecciones, ni maldiciones, ni veneno, ni la cuenta de la varita. Solo siguen las cartas, las monedas y la carga del definitivo */ Object.assign(
+            q,
+            VACIO(),
+            { pos: 0, esc: 0, esq: 0, mald: [], porq: {}, titere: 0, salta: false, cv: 0 },
+          );
+          q.mazo.forEach((c) => {
+            c.vn = 0;
+            c.pv = D[c.id].pv || 0;
+            c.dur = D[c.id].dura || 0;
+          });
         }
         G.ronda++;
         G.v0 = G.vueltas;
@@ -2470,7 +2480,10 @@ async function sigue(pasa) {
     }
     return;
   }
-  if (!compras(j).length) {
+  /* la tienda se abre siempre, aunque no llegue para nada: así se ve qué hay y se pueden mirar otras cartas. Se cierra sola cuando ya has comprado y no te llega para más */ if (
+    !compras(j).length &&
+    (G.comprado || !G.claustro.some(Boolean))
+  ) {
     const f = finTurno,
       t = !G.tienda && j.luz ? `Guardas ${j.luz} ${ic('luz')} para otro turno` : '';
     bloqueado = true;
