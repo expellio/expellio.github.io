@@ -10,11 +10,16 @@ function escenario(m) {
 }
 function encaja() {
   if (MOV.pad) return;
-  escala = Math.min(innerWidth / 1600, innerHeight / 900);
+  if (scrollY || scrollX) scrollTo(0, 0);
+  const Z = medida();
+  escala = Math.min(Z.w / 1600, Z.h / 900);
   MOV.mide();
-  $('#stage').style.transform = `scale(${escala}) translate(-50%,-50%)`;
+  const E_ = $('#stage').style;
+  E_.left = Z.w / 2 + 'px';
+  E_.top = Z.y + Z.h / 2 + 'px';
+  E_.transform = `scale(${escala}) translate(-50%,-50%)`;
   if (!S3?.g) return;
-  const an = Math.round(Math.max(1600, Math.min(2300, innerWidth / escala)));
+  const an = Math.round(Math.max(1600, Math.min(2300, Z.w / escala)));
   if (an !== S3.an || !S3.listo) {
     S3.listo = true;
     S3.an = an;
@@ -287,6 +292,24 @@ function calienta() {
   }
   $('#bf').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}));
   addEventListener('resize', encaja);
+  /* el móvil esconde y saca sus barras sin avisar siempre: se vuelve a mirar al girar y de vez en cuando */ visualViewport?.addEventListener(
+    'resize',
+    encaja,
+  );
+  addEventListener('orientationchange', () => {
+    for (const t of [120, 450, 1000]) setTimeout(encaja, t);
+  });
+  if (MOV.tac) {
+    let u = '';
+    setInterval(() => {
+      const z = medida(),
+        k = [z.w, z.h, z.y].map(Math.round).join();
+      if (k !== u) {
+        u = k;
+        encaja();
+      }
+    }, 700);
+  }
   addEventListener('keydown', (e) => {
     if (e.key >= '1' && e.key <= '9' && G && !$('.ov')) {
       const y = G.j[G.turno];

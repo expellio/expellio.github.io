@@ -28,6 +28,12 @@ const POCA_ = (() => {
       ? 1
       : 0;
 })();
+/* lo que se ve de verdad, sin las barras del navegador. Se usa la proporción de la parte visible, que no cambia aunque la página esté ampliada */
+const medida = () => {
+  const v = window.visualViewport,
+    w = document.documentElement.clientWidth || innerWidth;
+  return { w, h: v && v.width ? Math.min((w * v.height) / v.width, innerHeight * 1.02) : innerHeight, y: v ? Math.max(0, v.pageTop) : 0 };
+};
 const MOV = {
   on: false,
   poca: POCA_,
@@ -40,7 +46,7 @@ const MOV = {
     s.classList.toggle('tactil', this.tac);
     s.classList.toggle('poca', this.poca);
     s.style.setProperty('--esc', escala);
-    this.lado = Math.max(0, Math.min(390, (innerWidth / escala - 1600) / 2));
+    this.lado = Math.max(0, Math.min(390, (medida().w / escala - 1600) / 2));
     s.style.setProperty('--lado', this.lado.toFixed(1) + 'px');
     /* justo = no sobra sitio a los lados */ this.justo = this.on && this.lado < 110;
     s.classList.toggle('justo', this.justo);
@@ -227,7 +233,7 @@ if (MOV.tac) {
   document.addEventListener(
     'touchmove',
     (e) => {
-      if (!e.target.closest?.('.lis_,#ops,.rejc_,.todas,.maz,.grid,#botes,#rul,.ficha,.tipos,.desl_')) e.preventDefault();
+      if (!e.target.closest?.('.lis_,.pesl_,.tpe_,#ops,.rejc_,.todas,.maz,.grid,#botes,#rul,.ficha,.tipos,.desl_')) e.preventDefault();
     },
     { passive: false },
   );

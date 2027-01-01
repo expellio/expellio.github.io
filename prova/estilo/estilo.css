@@ -36,6 +36,11 @@
   --or: #a99bff;
   --luz: #b676ff;
 }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+}
 html,
 body {
   height: 100%;
@@ -9176,8 +9181,20 @@ button.dato:hover {
   right: calc((28px - var(--ld)) / 1.36);
   top: 78px;
   width: calc((740px + var(--ld)) / 1.36);
-  height: calc(786px / 1.36);
+  height: calc(768px / 1.36);
   gap: 10px;
+}
+.movil .tie .tpe_ {
+  flex: none;
+  overflow: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.movil .tie .tpe_ button {
+  flex: none;
+  height: 56px;
+  padding: 0 15px;
+  font-size: 23px;
 }
 .movil #ops {
   flex: 1;
@@ -9256,9 +9273,12 @@ button.dato:hover {
 }
 .movil #perfil .pest_,
 .movil #amig .pest_ {
-  zoom: 1.35;
-  left: 330px;
-  top: 14px;
+  zoom: 1.75;
+  left: 255px;
+  top: 8px;
+}
+.movil #cole .pest_ {
+  zoom: 1.25;
 }
 .movil .ficha {
   zoom: 1.3;
@@ -9604,7 +9624,7 @@ button.dato:hover {
 .movil .ficha {
   gap: 12px;
   top: 78px;
-  max-height: 625px;
+  max-height: 600px;
 }
 .movil .ficha .est_ {
   display: none;
@@ -10591,4 +10611,124 @@ button.amp_:hover {
 #stage.quieta_ {
   background:
     radial-gradient(50% 62% at 50% 8%, #35206b 0%, transparent 98%), radial-gradient(30% 50% at 69% 44%, #0a3238 0%, transparent 98%), #030207;
+}
+.pesl_ {
+  display: contents;
+}
+.flp_ {
+  display: none !important;
+}
+/* móvil: secciones del mago grandes, con flechas a los lados */
+.movil #panel #pes {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  flex: none;
+}
+.movil .pesl_ {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.pesl_::-webkit-scrollbar,
+.tpe_::-webkit-scrollbar {
+  display: none;
+}
+.movil #panel #pes .pesl_ button {
+  flex: none;
+  min-width: 98px;
+  padding: 9px 6px 8px;
+  font-size: 18px;
+}
+.movil #pes .pesl_ svg {
+  width: 36px;
+  height: 36px;
+}
+.movil #panel #pes .flp_ {
+  display: grid !important;
+  place-items: center;
+  flex: none;
+  width: 58px;
+  padding: 0;
+  color: #e9dcff;
+  background: #1b1338e0;
+  box-shadow: inset 0 0 0 1.5px #b98cff50;
+}
+.movil #pes .flp_ svg {
+  width: 32px;
+  height: 32px;
+}
+/* móvil: el test de la varita cabe entero */
+.movil .elec .corro_,
+.movil #crea.elec .corro_ {
+  height: 212px;
+}
+.movil .elec .rueda_ {
+  scale: 0.56;
+}
+.movil .elec .corro_ > i {
+  width: 100px;
+  height: 100px;
+  margin: -50px;
+}
+.movil .elec .preg_ {
+  gap: 9px;
+}
+.movil #crea.elec .preg_ h3 {
+  font-size: 30px !important;
+  margin-bottom: 4px;
+}
+.movil .rsp_ {
+  height: 62px;
+  flex: none;
+  font-size: 23px;
+}
+.movil .tt_ {
+  top: 138px;
+}
+/* móvil: amigos, todo más grande para el dedo */
+.movil .amh_ {
+  padding-right: 86px;
+}
+.movil #amig .btn {
+  font-size: 28px;
+  padding: 17px 28px;
+}
+.movil .amp_ {
+  min-height: 84px;
+}
+.movil .amf_ h3,
+.movil .aml_ h3 {
+  font-size: 25px;
+}
+.movil .amc_ small {
+  font-size: 20px;
+}
+.movil .deam_ .ficha {
+  top: 66px;
+  gap: 10px;
+  max-height: 612px;
+}
+.movil .deam_ .entre_ {
+  padding: 10px 22px;
+  gap: 4px;
+}
+.movil .deam_ .entre_ b {
+  font-size: 42px;
+}
+.movil .deam_ .cifras b {
+  font-size: 44px;
+}
+.movil .deam_ .dato {
+  height: 68px;
+}
+.movil .deam_ .opts {
+  margin-top: 2px;
+}
+.movil.justo .var9 .ar_ small {
+  font-size: 15px;
 }

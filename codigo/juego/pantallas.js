@@ -96,10 +96,24 @@ function crea(n, vuelve) {
       vest.t = yo.tinta;
       vest.tinta(TINTAS[yo.tinta].c).catch(() => {});
     }
-    q('#pes').innerHTML = PES.map(
-      ([k, t]) =>
-        `<button role="tab" aria-selected="${k === pes}" data-p="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round">${IPES[k]}</svg>${t}</button>`,
-    ).join('');
+    const fl_ = (d, t, r) =>
+        `<button class="flp_" data-fl="${d}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="${r}"/></svg></button>`,
+      des = q('.pesl_')?.scrollLeft || 0;
+    q('#pes').innerHTML =
+      fl_(-1, 'Sección anterior', 'M15 5L8 12L15 19') +
+      '<div class="pesl_">' +
+      PES.map(
+        ([k, t]) =>
+          `<button role="tab" aria-selected="${k === pes}" data-p="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round">${IPES[k]}</svg>${t}</button>`,
+      ).join('') +
+      '</div>' +
+      fl_(1, 'Sección siguiente', 'M9 5L16 12L9 19');
+    /* en el móvil las secciones son grandes y corren: la elegida se pone en el centro */ if (MOV.on) {
+      const l = q('.pesl_'),
+        e = l.querySelector('[aria-selected=true]');
+      l.scrollLeft = des;
+      l.scrollTo({ left: e.offsetLeft - l.offsetLeft + e.offsetWidth / 2 - l.clientWidth / 2, behavior: quieto ? 'auto' : 'smooth' });
+    }
     const bt = (k, i, d, cl = '', t = '') => {
         const id = pieza(k, i),
           no = id && !tengoO(id);
@@ -146,6 +160,11 @@ function crea(n, vuelve) {
     if ('pr' in d) {
       pruebaMagia(M);
       return;
+    }
+    if (d.fl) {
+      const i = PES.findIndex((x) => x[0] === pes),
+        k = PES[(i + +d.fl + PES.length) % PES.length][0];
+      return q(`[data-p=${k}]`).click();
     }
     if ('ti' in d) {
       p.nom = q('input').value.trim() || `Jugador ${n + 1}`;
