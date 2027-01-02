@@ -1,7 +1,7 @@
 /* ═════════════ DUELO CON UN AMIGO ═════════════
    Los dos ordenadores juegan el mismo duelo a la vez. Solo se mandan las decisiones (qué carta, a quién, cómo ha salido el dibujo…), numeradas y en orden;
    el azar sale de una semilla común, así que a los dos les pasa exactamente lo mismo. Los mensajes van por un canal de Supabase con el nombre de la sala. */
-const RED_V = 7,
+const RED_V = 8,
   LETRAS_ = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
   codigo_ = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => LETRAS_[b % LETRAS_.length]).join('');
 /* un canal: avisa de lo que llega y se vuelve a conectar solo si se cae */

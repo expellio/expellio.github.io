@@ -1,6 +1,16 @@
 /* ═════════════ NOVEDADES ═════════════ las enseña el caballero del pergamino. Arriba, lo último. Al añadir una nota nueva con su número, el pergamino vuelve a brillar */
 const NOTAS = [
   {
+    v: 21,
+    f: '2 de enero de 2027',
+    t: '13 de vida',
+    L: [
+      'Cada mago empieza ahora con 13 de vida',
+      'La cámara lenta sale solo cuando un golpe tumba a alguien',
+      'El fondo ya no se apaga de golpe en medio del duelo',
+    ],
+  },
+  {
     v: 20,
     f: '1 de enero de 2027',
     t: 'Cartas que cambian de número',

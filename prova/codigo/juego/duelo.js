@@ -1469,7 +1469,7 @@ async function ataca(j, n, h, nom, o = {}) {
   }
   const lim = o.rompe ? VIDA : TOPE - r.perd,
     letal = !a && r.pos + Math.min(Math.max(0, n - (o.rompe || o.atra ? 0 : r.esc)), lim) >= VIDA,
-    cine = !SIM && !a && (letal || o.defi);
+    /* cámara lenta solo si este golpe lo tumba seguro */ cine = !SIM && letal;
   if (!SIM) {
     S3.magos[j.i].grita = n > 1;
     S3.magos[r.i].letal = letal;
@@ -1498,7 +1498,7 @@ async function ataca(j, n, h, nom, o = {}) {
     S3.mags[j.i].blanco = null;
     S3.mags[j.i].falla = null;
   }
-  setTimeout(() => $('#stage').classList.remove('noche'), 900);
+  if (cine) setTimeout(() => $('#stage').classList.remove('noche'), 900);
   if (a) {
     await hiere(r, a, n);
     await W(180);

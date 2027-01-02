@@ -57,7 +57,7 @@ const TIPO = {
   esc: { n: 'Escudo', s: 'Escudos', c: '#6f7fa8', i: 'escudo', t: 'Para golpes y dura hasta que se gasta' },
   mal: { n: 'Maldición', s: 'Maldiciones', c: '#a3237f', i: 'ojo', t: 'Fastidia el próximo turno del rival' },
 };
-const VIDA = 10,
+const VIDA = 13,
   TOPE = 5,
   ESMAX = 6;
 /* lo que hace cada maldición en el siguiente turno de quien la recibe */

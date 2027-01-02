@@ -632,6 +632,7 @@ void main(){vec2 q=(v-.5)*vec2(2.7,1.6);float t=uT*.24;vec3 A=(cor(q*.8+vec2(3.1
       cv.width = w;
       cv.height = Math.round((w * 304) / 512);
       g.viewport(0, 0, cv.width, cv.height);
+      /* cambiar el tamaño borra la aurora: se pinta en este mismo fotograma, sin saltárselo (se veía como un apagón) */ this.ya = true;
     },
     get ancho() {
       return cv?.width || 0;
@@ -665,7 +666,8 @@ void main(){vec2 q=(v-.5)*vec2(2.7,1.6);float t=uT*.24;vec3 A=(cor(q*.8+vec2(3.1
       if (cv.style.display) cv.style.display = E.style.display = '';
       const op = (a * 0.6).toFixed(2);
       if (E.style.opacity !== op) E.style.opacity = op;
-      /* durante el duelo la aurora va a la mitad de fotogramas */ if (on || (this.n = (this.n || 0) + 1) % 2) {
+      /* durante el duelo la aurora va a la mitad de fotogramas */ if (this.ya || on || (this.n = (this.n || 0) + 1) % 2) {
+        this.ya = false;
         g.uniform1f(u.uT, T);
         g.uniform1f(u.uA, a);
         g.uniform1f(u.uF, this.s || 0);
